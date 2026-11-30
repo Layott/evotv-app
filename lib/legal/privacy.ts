@@ -7,7 +7,7 @@
 // site's wording. The only additions are the things that are true of a phone
 // and not of a browser: push tokens, and where the session is kept on the
 // device. If you change one, change the other in the same commit.
-export const PRIVACY_BODY = `**Last updated:** 2026-08-14
+export const PRIVACY_BODY = `**Last updated:** 2026-11-30
 
 EVO TV is operated from Lagos, Nigeria. This explains what we collect, why, who we share it with, and how to make us delete it. It covers evotv.co and the EVO TV mobile apps.
 
@@ -60,7 +60,7 @@ We use a small number of processors. Each gets only what it needs to do its job,
 
 - **DigitalOcean** hosts the service, the database and uploaded files, in Frankfurt, Germany.
 - **Paystack** processes payments. Card details go to Paystack directly and never reach our servers, so we never hold them.
-- **Resend** and **Google** deliver transactional email such as sign-in codes and receipts.
+- **Google** delivers transactional email such as sign-in codes and receipts, sent from our Gmail account.
 - **Google** also receives your email address and name, but only if you choose to sign in with a Google account.
 - **Cloudflare** may deliver video when a broadcast is served from its network.
 - **Expo**, and through it **Apple** or **Google**, carry push notifications to your device if you have allowed them.

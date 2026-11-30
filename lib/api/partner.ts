@@ -44,6 +44,11 @@ export async function getMyMemberships(): Promise<PublisherMembership[]> {
 }
 
 export interface ChannelStreamKeyState {
+  /**
+   * Where the encoder (OBS) sends the stream, as the server knows it. Null when
+   * RTMP ingest is not set up; absent from servers older than this field.
+   */
+  ingestServer?: string | null;
   hasActiveKey: boolean;
   activeKey: {
     id: string;
@@ -61,6 +66,7 @@ export async function getChannelKeyState(
 }
 
 export interface RotatedKey {
+  ingestServer?: string | null;
   streamKey: string;
   id: string;
   createdAt: string;

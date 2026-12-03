@@ -14,9 +14,6 @@ import {
 } from "@/lib/api/partner";
 import { Button } from "@/components/ui/button";
 
-const RTMP_INGEST_URL =
-  process.env.EXPO_PUBLIC_RTMP_INGEST_URL ?? "rtmps://ingest.evotv.tv/live";
-
 export default function StreamKeyScreen() {
   const palette = useTokens();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,6 +25,10 @@ export default function StreamKeyScreen() {
     queryFn: () => getChannelKeyState(id),
     enabled: !!id,
   });
+  // The server owns this address (RTMP_INGEST_URL on the droplet). The app
+  // never carries its own copy, so a moved server is one .env edit.
+  const ingestServer =
+    revealed?.ingestServer ?? stateQ.data?.ingestServer ?? null;
 
   const onRotate = async () => {
     if (!id) return;
@@ -92,14 +93,19 @@ export default function StreamKeyScreen() {
                 className="flex-1 font-mono text-sm text-foreground"
                 numberOfLines={1}
               >
-                {RTMP_INGEST_URL}
+                {ingestServer ??
+                  (stateQ.isLoading
+                    ? "Loading"
+                    : "Not set up yet. Ask EVO TV for the server address.")}
               </Text>
-              <Pressable
-                onPress={() => onCopy(RTMP_INGEST_URL, "Ingest URL")}
-                className="h-8 w-8 items-center justify-center rounded-md   bg-background active:opacity-80"
-              >
-                <Copy size={14} color={palette.fg} />
-              </Pressable>
+              {ingestServer ? (
+                <Pressable
+                  onPress={() => onCopy(ingestServer, "Ingest URL")}
+                  className="h-8 w-8 items-center justify-center rounded-md   bg-background active:opacity-80"
+                >
+                  <Copy size={14} color={palette.fg} />
+                </Pressable>
+              ) : null}
             </View>
           </View>
 

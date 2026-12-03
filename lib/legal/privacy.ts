@@ -7,7 +7,7 @@
 // site's wording. The only additions are the things that are true of a phone
 // and not of a browser: push tokens, and where the session is kept on the
 // device. If you change one, change the other in the same commit.
-export const PRIVACY_BODY = `**Last updated:** 2026-08-14
+export const PRIVACY_BODY = `**Last updated:** 2026-12-03
 
 EVO TV is operated from Lagos, Nigeria. This explains what we collect, why, who we share it with, and how to make us delete it. It covers evotv.co and the EVO TV mobile apps.
 
@@ -45,6 +45,22 @@ We do not collect your location beyond the country you tell us, we do not buy da
 
 ---
 
+## Signing in with Google
+
+Signing in with Google is optional. If you choose it, Google shares three things with EVO TV: your name, your email address and your profile picture. Google also gives us a sign-in token, which proves the account is yours.
+
+We use them to create your EVO TV account and to sign you in. Your name and picture become your account's name and picture. That is the only use.
+
+- We do not ask for, and cannot see, your Gmail, Google Drive, contacts, calendar, photos or anything else in your Google account.
+- We do not sell this information, use it for advertising, or pass it to anyone outside the processors listed below.
+- We do not use it to train artificial intelligence. Nothing on EVO TV uses it, or any Google service, to generate images, video or intimate imagery of anyone.
+
+It is stored with your account on our servers in Frankfurt and deleted when you delete your account. You can also remove EVO TV's access from your Google account at any time, at myaccount.google.com/permissions.
+
+EVO TV's use of information received from Google APIs adheres to the Google API Services User Data Policy (developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
+
+---
+
 ## Why we are allowed to hold it
 
 - **To provide the service.** An account, a viewing history and an order cannot exist without the data that describes them. This is contractual necessity.
@@ -60,8 +76,9 @@ We use a small number of processors. Each gets only what it needs to do its job,
 
 - **DigitalOcean** hosts the service, the database and uploaded files, in Frankfurt, Germany.
 - **Paystack** processes payments. Card details go to Paystack directly and never reach our servers, so we never hold them.
-- **Resend** and **Google** deliver transactional email such as sign-in codes and receipts.
-- **Google** also receives your email address and name, but only if you choose to sign in with a Google account.
+- **Google** delivers transactional email such as sign-in codes and receipts, sent from our Gmail account.
+- **Google** also signs you in, if you choose that, as described under Signing in with Google.
+- **Google Drive** keeps our nightly backups. They are encrypted on our servers before they leave, with a key Google does not have, so Google cannot read them.
 - **Cloudflare** may deliver video when a broadcast is served from its network.
 - **Expo**, and through it **Apple** or **Google**, carry push notifications to your device if you have allowed them.
 
@@ -73,6 +90,8 @@ We do not sell your data. We will not share it with anyone else unless you ask u
 
 Our servers are in Frankfurt, Germany, so data about Nigerian users leaves Nigeria. Those transfers rest on the safeguards the Nigeria Data Protection Act 2023 provides for countries with adequate protection, and our processors are bound by contract to the standards we hold ourselves to.
 
+Encrypted backups of the database are kept in Google Drive, in Google's data centres, which may be outside Germany. They cannot be read without a key that Google does not hold.
+
 ---
 
 ## How long we keep it
@@ -82,6 +101,7 @@ Our servers are in Frankfurt, Germany, so data about Nigerian users leaves Niger
 - Chat messages: 12 months, or until the stream they belong to is deleted.
 - Orders and payment records: 7 years, because tax law requires it.
 - Sign-in sessions: in a browser, 3 hours from last use. In the app, 7 days from last use. Either way, immediately when you sign out.
+- Backups: each nightly backup is deleted after 30 days, so anything deleted from the service is gone from the backups within 30 days.
 
 ---
 

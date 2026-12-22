@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Animated, Easing, Image, Text, View, useWindowDimensions } from "react-native";
+import { LiveDot } from "@/components/common/live-dot";
 
 /**
  * The channel's on-air furniture, on a phone.
@@ -263,7 +264,7 @@ export function LowerThird({
       >
         {copy.nowTitle ? (
           <View className="flex-row items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1">
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#fff" }} />
+            <LiveDot color="#fff" />
             <Text numberOfLines={1} className="text-[9px] font-bold uppercase tracking-widest text-white">
               {`On now · ${copy.nowTitle}`}
             </Text>

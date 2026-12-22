@@ -20,6 +20,7 @@ import { listPlayers } from "@/lib/api/players";
 import { listLiveStreams } from "@/lib/api/streams";
 import { syncGet, syncSet } from "@/lib/storage/persist";
 import type { Team } from "@/lib/types";
+import { LiveDot } from "@/components/common/live-dot";
 
 const REMINDERS_KEY = "evotv_reminders_v1";
 
@@ -255,14 +256,7 @@ export default function EventDetailScreen() {
                     backgroundColor: "rgba(239,68,68,0.25)",
                   }}
                 >
-                  <View
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 4,
-                      backgroundColor: "#ef4444",
-                    }}
-                  />
+                  <LiveDot size={8} />
                   <Text
                     style={{
                       fontSize: 11,

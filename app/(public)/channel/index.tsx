@@ -12,6 +12,7 @@ import { getMainChannel, listLiveStreams } from "@/lib/api/streams";
 import { listTrendingClips } from "@/lib/api/vods";
 import { listEvents } from "@/lib/api/events";
 import { listScheduleForDay, type EpgRow } from "@/lib/api/schedule";
+import { LiveBadge, LiveDot } from "@/components/common/live-dot";
 
 function fmtViewers(n: number) {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
@@ -105,31 +106,7 @@ export default function ChannelScreen() {
           <View className="p-6">
             <View className="mb-3 flex-row flex-wrap items-center gap-2">
               {isLive ? (
-                <View
-                  className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-                  style={{
-                    backgroundColor: "rgba(239,68,68,0.25)",
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: 3,
-                      backgroundColor: "#ef4444",
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: "600",
-                      letterSpacing: 1,
-                      color: "#fca5a5",
-                    }}
-                  >
-                    LIVE
-                  </Text>
-                </View>
+                <LiveBadge />
               ) : (
                 <View
                   className="rounded-md px-2 py-0.5"
@@ -356,14 +333,7 @@ export default function ChannelScreen() {
                           backgroundColor: "rgba(239,68,68,0.25)",
                         }}
                       >
-                        <View
-                          style={{
-                            width: 4,
-                            height: 4,
-                            borderRadius: 2,
-                            backgroundColor: "#ef4444",
-                          }}
-                        />
+                        <LiveDot size={4} />
                         <Text
                           style={{
                             fontSize: 10,

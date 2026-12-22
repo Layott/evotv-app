@@ -305,7 +305,7 @@ export const ShoppingCart = make(PShoppingCart, "fill");
 export const SlidersHorizontal = make(PSlidersHorizontal, "bold");
 export const Square = make(PSquare, "bold");
 export const Star = make(PStar, "fill");
-/** Only for a rating out of five (R90). */
+/** For review ratings out of five only (R90), never decoration. */
 export const RatingStar = make(PStar, "fill");
 export const Store = make(PStorefront, "fill");
 export const Tags = make(PTag, "fill");

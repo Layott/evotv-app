@@ -96,9 +96,12 @@ function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
       accessibilityLabel={`${rating} out of 5 stars`}
     >
       {[1, 2, 3, 4, 5].map((n) => (
-        <View key={n} style={{ opacity: n <= rating ? 1 : 0.35 }}>
-          <RatingStar size={size} color={n <= rating ? palette.brand : palette.muted} />
-        </View>
+        <RatingStar
+          key={n}
+          size={size}
+          color={n <= rating ? palette.brand : palette.muted}
+          weight={n <= rating ? "fill" : "regular"}
+        />
       ))}
     </View>
   );
@@ -133,12 +136,11 @@ function ReviewForm({
             accessibilityState={{ selected: draft.rating === n }}
             className="h-11 w-11 items-center justify-center"
           >
-            <View style={{ opacity: n <= draft.rating ? 1 : 0.45 }}>
-              <RatingStar
-                size={28}
-                color={n <= draft.rating ? palette.brand : palette.muted}
-              />
-            </View>
+            <RatingStar
+              size={28}
+              color={n <= draft.rating ? palette.brand : palette.muted}
+              weight={n <= draft.rating ? "fill" : "regular"}
+            />
           </Pressable>
         ))}
       </View>

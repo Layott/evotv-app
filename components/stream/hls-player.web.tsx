@@ -34,6 +34,8 @@ export interface HlsPlayerProps {
    * from the browser and are removed by not asking for them.
    */
   isLive?: boolean;
+  /** A premium item: no casting, AirPlay, picture in picture or download. */
+  premium?: boolean;
 }
 
 export function HlsPlayer({
@@ -43,6 +45,7 @@ export function HlsPlayer({
   muted = true,
   controls = true,
   isLive = false,
+  premium = false,
   className,
   onLoad,
   onError,
@@ -228,6 +231,9 @@ export function HlsPlayer({
       {React.createElement("video", {
         ref: videoRef,
         playsInline: true,
+        ...(premium
+          ? { disablePictureInPicture: true, disableRemotePlayback: true, "x-webkit-airplay": "deny" }
+          : {}),
         /*
          * Left as the browser's full control set, including the scrub bar.
          *

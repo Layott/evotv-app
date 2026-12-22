@@ -66,7 +66,8 @@
           "supportsPictureInPicture": true
         }
       ],
-      "./plugins/with-phone-abis.js"
+      "./plugins/with-phone-abis.js",
+      "./plugins/with-secure-screen.js"
     ],
     "experiments": {
       "typedRoutes": true,

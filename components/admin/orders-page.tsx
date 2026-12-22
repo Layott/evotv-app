@@ -17,7 +17,8 @@ import { formatDateTime, formatNgn } from "./utils";
 function orderTone(
   status: OrderStatus,
 ): "emerald" | "amber" | "red" | "blue" | "neutral" {
-  if (status === "paid" || status === "pending") return "amber";
+  if (status === "pending") return "neutral";
+  if (status === "paid") return "emerald";
   if (status === "processing") return "blue";
   if (status === "shipped" || status === "delivered") return "emerald";
   if (status === "cancelled" || status === "refunded") return "red";
@@ -87,7 +88,7 @@ export function OrdersPage() {
               onPress={() => setStatusFilter("all")}
               className={`rounded-full border px-3 py-1 ${
                 statusFilter === "all"
-                  ? "border-cyan-500 bg-cyan-500/10"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -107,7 +108,7 @@ export function OrdersPage() {
                 onPress={() => setStatusFilter(s)}
                 className={`rounded-full border px-3 py-1 ${
                   statusFilter === s
-                    ? "border-cyan-500 bg-cyan-500/10"
+                    ? "bg-muted"
                     : "border-border bg-card"
                 }`}
               >

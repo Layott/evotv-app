@@ -17,8 +17,10 @@ import { useColorScheme } from "nativewind";
 
 export interface ThemeTokens {
   brand: string;
-  /** The brand at 20%, for a fill sitting under brand-coloured type. */
+  /** A solid step of the brand, for a fill sitting under brand-coloured type. */
   brandDim: string;
+  /** Review and show stars. Same values as the web `--color-rating`. */
+  rating: string;
   bg: string;
   /** One step off the page, for cards and rows. */
   surface: string;
@@ -35,7 +37,8 @@ export interface ThemeTokens {
 
 const dark: ThemeTokens = {
   brand: "#46E3CE",
-  brandDim: "rgba(70, 227, 206, 0.2)",
+  brandDim: "#14494A",
+  rating: "#46E3CE",
   bg: "#05191B",
   surface: "#0A2426",
   subtle: "#103133",
@@ -51,7 +54,8 @@ const light: ThemeTokens = {
   // carries text darkens. Built to the same relationships as dark rather than
   // inverted from it.
   brand: "#0C7A6E",
-  brandDim: "rgba(12, 122, 110, 0.14)",
+  brandDim: "#DEF4F1",
+  rating: "#10555E",
   // Off-white, never #fff on the page itself, so a white card still reads as
   // raised without a stroke around it.
   bg: "#F4F7F6",

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/api/schedule";
 import { useReminder } from "@/hooks/useReminder";
 import { useAuth } from "@/components/providers";
+import { LiveBadge } from "@/components/common/live-dot";
 
 type PillarFilter = "all" | EpgPillar;
 
@@ -65,21 +67,21 @@ function pillarStyle(p: EpgPillar): {
   switch (p) {
     case "anime":
       return {
-        backgroundColor: "rgba(244,114,182,0.3)",
-        color: "#f9a8d4",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
         label: "Anime",
       };
     case "lifestyle":
       return {
-        backgroundColor: "rgba(168,85,247,0.3)",
-        color: "#d8b4fe",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
         label: "Lifestyle",
       };
     case "esports":
     default:
       return {
-        backgroundColor: "rgba(70,227,206,0.3)",
-        color: "#67e8f9",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
         label: "Esports",
       };
   }
@@ -91,62 +93,12 @@ function KindIcon({ kind, size = 13, color = "#9FBDBD" }: { kind: EpgRow["kind"]
   return <Film size={size} color={color} />;
 }
 
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{
-        backgroundColor: "rgba(239,68,68,0.25)",
-      }}
-    >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: "#ef4444",
-        }}
-      />
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#fca5a5",
-        }}
-      >
-        LIVE
-      </Text>
-    </View>
-  );
-}
-
 /**
  * Which programme is imminent, on a list where every row is in the future.
  *
  * Quieter than LIVE on purpose: one thing is happening, the other is only
  * about to. Same shape, no red, and no dot, since nothing is on air.
  */
-function UpNextBadge() {
-  return (
-    <View
-      className="rounded-md px-2 py-0.5"
-      style={{ backgroundColor: "rgba(56,189,248,0.25)" }}
-    >
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#7dd3fc",
-        }}
-      >
-        UP NEXT
-      </Text>
-    </View>
-  );
-}
-
 function ReminderBell({
   targetId,
   airsAt,
@@ -169,14 +121,14 @@ function ReminderBell({
   };
 
   const Icon = reminder.active ? Bell : BellOff;
-  const color = reminder.active ? "#67e8f9" : palette.muted;
+  const color = reminder.active ? "#05191B" : palette.muted;
 
   return (
     <Pressable
       onPress={onPress}
       hitSlop={8}
       disabled={reminder.isPending}
-      className="absolute right-2 top-2 rounded-md border bg-card/70 px-1.5 py-1 active:opacity-70"
+      className="absolute right-2 top-2 rounded-md bg-card px-1.5 py-1 active:opacity-70"
       style={{
         opacity: reminder.isPending ? 0.5 : 1,
       }}
@@ -224,33 +176,6 @@ function EpgCard({
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
         />
-        <View
-          className="absolute left-2 top-2 rounded-md px-1.5 py-0.5"
-          style={{
-            backgroundColor: pillar.backgroundColor,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 10,
-              fontWeight: "600",
-              letterSpacing: 0.5,
-              color: pillar.color,
-            }}
-          >
-            {pillar.label.toUpperCase()}
-          </Text>
-        </View>
-        {isLive ? (
-          <View className="absolute left-2 top-9">
-            <LiveBadge />
-          </View>
-        ) : null}
-        {upNext ? (
-          <View className="absolute left-2 top-9">
-            <UpNextBadge />
-          </View>
-        ) : null}
       </View>
 
       <View className="flex-1 gap-1 p-3">
@@ -261,7 +186,12 @@ function EpgCard({
             isAuthenticated={isAuthenticated}
           />
         ) : null}
+        <View className="flex-row flex-wrap gap-1.5 pr-7">
+          <StatusChip>{pillar.label}</StatusChip>
+          {upNext ? <StatusChip tone="positive">Up next</StatusChip> : null}
+        </View>
         <View className="flex-row items-center gap-1 pr-7">
+          {isLive ? <LiveBadge /> : null}
           <Clock size={11} color={palette.muted} />
           <Text style={{ fontSize: 11, color: palette.muted, fontWeight: "500" }}>
             {formatTime(row.airsAt)}
@@ -304,29 +234,27 @@ function Chip({
   active,
   onPress,
   label,
-  toneActive,
 }: {
   active: boolean;
   onPress: () => void;
   label: string;
-  toneActive?: { backgroundColor: string; color: string };
 }) {
   const palette = useTokens();
   return (
     <Pressable
       onPress={onPress}
-      className="rounded-full border px-3 py-1 active:opacity-70"
+      className="rounded-full px-3 py-1 active:opacity-70"
       style={{
         backgroundColor: active
-          ? toneActive?.backgroundColor ?? "rgba(70,227,206,0.1)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
       }}
     >
       <Text
         style={{
           fontSize: 12,
           fontWeight: "500",
-          color: active ? toneActive?.color ?? "#67e8f9" : palette.muted,
+          color: active ? "#05191B" : palette.muted,
         }}
       >
         {label}
@@ -350,11 +278,11 @@ function DayChip({
   return (
     <Pressable
       onPress={onPress}
-      className="items-center rounded-xl border px-4 py-2 active:opacity-70"
+      className="items-center rounded-xl px-4 py-2 active:opacity-70"
       style={{
         backgroundColor: active
-          ? "rgba(70,227,206,0.1)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
         minWidth: 76,
       }}
     >
@@ -362,7 +290,7 @@ function DayChip({
         style={{
           fontSize: 12,
           fontWeight: "600",
-          color: active ? "#67e8f9" : palette.fg,
+          color: active ? "#05191B" : palette.fg,
         }}
       >
         {label}
@@ -370,7 +298,7 @@ function DayChip({
       <Text
         style={{
           fontSize: 11,
-          color: active ? "#67e8f9" : palette.muted,
+          color: active ? "#05191B" : palette.muted,
           marginTop: 2,
         }}
       >
@@ -456,19 +384,16 @@ export default function ScheduleScreen() {
             active={pillar === "esports"}
             onPress={() => setPillar("esports")}
             label="Esports"
-            toneActive={pillarStyle("esports")}
           />
           <Chip
             active={pillar === "anime"}
             onPress={() => setPillar("anime")}
             label="Anime"
-            toneActive={pillarStyle("anime")}
           />
           <Chip
             active={pillar === "lifestyle"}
             onPress={() => setPillar("lifestyle")}
             label="Lifestyle"
-            toneActive={pillarStyle("lifestyle")}
           />
         </ScrollView>
 

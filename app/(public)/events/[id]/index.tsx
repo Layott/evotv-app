@@ -8,6 +8,7 @@ import { Bell, BellOff, ListTree, Play } from "@/components/icons";
 import { EventHero } from "@/components/events/event-hero";
 import { CountdownTimer } from "@/components/events/countdown-timer";
 import { TeamRoster } from "@/components/events/team-roster";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +21,7 @@ import { listPlayers } from "@/lib/api/players";
 import { listLiveStreams } from "@/lib/api/streams";
 import { syncGet, syncSet } from "@/lib/storage/persist";
 import type { Team } from "@/lib/types";
+import { LiveBadge } from "@/components/common/live-dot";
 
 const REMINDERS_KEY = "evotv_reminders_v1";
 
@@ -153,6 +155,7 @@ export default function EventDetailScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
       >
         <EventHero event={event} game={gameQ.data} />
 
@@ -177,19 +180,16 @@ export default function EventDetailScreen() {
             <Pressable
               onPress={toggleRemind}
               disabled={event.status === "completed"}
-              className="flex-row items-center gap-2 rounded-md border px-4 py-2 active:opacity-80"
+              className="h-12 flex-row items-center gap-2 rounded-md px-4 active:opacity-80"
               style={{
-                borderColor: reminded
-                  ? "rgba(70,227,206,0.5)"
-                  : palette.subtle,
                 backgroundColor: reminded
-                  ? "rgba(70,227,206,0.1)"
-                  : "rgba(15,15,15,0.6)",
+                  ? "#46E3CE"
+                  : palette.subtle,
                 opacity: event.status === "completed" ? 0.5 : 1,
               }}
             >
               {reminded ? (
-                <Bell size={16} color="#67e8f9" />
+                <Bell size={16} color="#05191B" />
               ) : (
                 <BellOff size={16} color={palette.fg} />
               )}
@@ -197,7 +197,7 @@ export default function EventDetailScreen() {
                 style={{
                   fontSize: 13,
                   fontWeight: "600",
-                  color: reminded ? "#67e8f9" : palette.fg,
+                  color: reminded ? "#05191B" : palette.fg,
                 }}
               >
                 {reminded ? "Reminder on" : "Remind me"}
@@ -249,30 +249,8 @@ export default function EventDetailScreen() {
             ) : null}
             {event.status === "live" ? (
               <View className="gap-2">
-                <View
-                  className="self-start flex-row items-center gap-2 rounded-md px-2.5 py-1"
-                  style={{
-                    backgroundColor: "rgba(239,68,68,0.25)",
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 4,
-                      backgroundColor: "#ef4444",
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 11,
-                      fontWeight: "600",
-                      letterSpacing: 1,
-                      color: "#fca5a5",
-                    }}
-                  >
-                    LIVE NOW
-                  </Text>
+                <View className="flex-row">
+                  <LiveBadge />
                 </View>
                 <Text className="text-sm text-muted-foreground">
                   Event in progress.
@@ -332,6 +310,10 @@ export default function EventDetailScreen() {
               ))}
             </View>
           )}
+        </View>
+
+        <View className="mt-8">
+          <ReviewsSection targetType="event" targetId={event.id} />
         </View>
       </ScrollView>
     </>

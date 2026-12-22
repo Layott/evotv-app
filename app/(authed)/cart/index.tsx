@@ -16,6 +16,8 @@ import {
   subscribeCart,
   updateQty,
 } from "@/components/shop/cart-store";
+import { DiscountField } from "@/components/shop/discount-field";
+import { useCartQuote } from "@/components/shop/use-cart-quote";
 import { getProductById } from "@/lib/api/products";
 import { formatNgn } from "@/components/profile/ngn";
 import type { Product } from "@/lib/types";
@@ -26,9 +28,6 @@ interface ResolvedLine extends CartLine {
   subtotal: number;
   variantLabel: string | null;
 }
-
-const SHIPPING = 2500;
-const FREE_SHIPPING_MIN = 50_000;
 
 export default function CartScreen() {
   const palette = useTokens();
@@ -86,10 +85,9 @@ export default function CartScreen() {
     })
     .filter((r): r is ResolvedLine => r !== null);
 
-  const subtotal = resolved.reduce((sum, r) => sum + r.subtotal, 0);
-  const shipping =
-    subtotal === 0 ? 0 : subtotal >= FREE_SHIPPING_MIN ? 0 : SHIPPING;
-  const total = subtotal + shipping;
+  const cart = useCartQuote(resolved);
+  const { quote } = cart;
+  const money = (value: number | undefined) => (value === undefined ? "..." : formatNgn(value));
 
   if (loading && lines.length > 0) {
     return (
@@ -211,28 +209,38 @@ export default function CartScreen() {
               <View className="flex-row items-center justify-between">
                 <Text className="text-sm text-muted-foreground">Subtotal</Text>
                 <Text className="text-sm text-foreground">
-                  {formatNgn(subtotal)}
+                  {money(quote?.subtotalNgn)}
                 </Text>
               </View>
+              {quote?.discountNgn ? (
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-sm text-muted-foreground">Discount</Text>
+                  <Text className="text-sm" style={{ color: palette.brand }}>
+                    -{formatNgn(quote.discountNgn)}
+                  </Text>
+                </View>
+              ) : null}
               <View className="flex-row items-center justify-between">
                 <Text className="text-sm text-muted-foreground">Shipping</Text>
                 <Text className="text-sm text-foreground">
-                  {shipping === 0 && subtotal >= FREE_SHIPPING_MIN ? (
+                  {quote?.shippingNgn === 0 ? (
                     <Text style={{ color: palette.brand }}>Free</Text>
                   ) : (
-                    formatNgn(shipping)
+                    money(quote?.shippingNgn)
                   )}
                 </Text>
               </View>
-              <View className="flex-row items-center justify-between border-t border-border pt-3">
+              <View className="flex-row items-center justify-between pt-3">
                 <Text className="text-base font-bold text-foreground">
                   Total
                 </Text>
                 <Text className="text-base font-bold text-foreground">
-                  {formatNgn(total)}
+                  {money(quote?.totalNgn)}
                 </Text>
               </View>
             </View>
+
+            <DiscountField cart={cart} />
 
             <Button
               onPress={() => router.push("/(authed)/checkout")}

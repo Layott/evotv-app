@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { LiveBadge } from "@/components/common/live-dot";
 
 export default function ChannelPublicPage() {
   const palette = useTokens();
@@ -41,26 +43,30 @@ export default function ChannelPublicPage() {
       query.state.data?.liveStream ? 60_000 : false,
   });
 
+  // The button and count change at once; a refusal puts them back.
   const followMut = useMutation({
     mutationFn: () => toggleChannelFollow(slug!),
-    onSuccess: (res) => {
-      qc.setQueryData<ChannelPageData>(["channel", slug], (prev) => {
-        if (!prev) return prev;
-        const delta = res.following ? 1 : -1;
-        return {
-          ...prev,
-          followedByMe: res.following,
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: ["channel", slug] });
+      const before = qc.getQueryData<ChannelPageData>(["channel", slug]);
+      if (before) {
+        const following = !before.followedByMe;
+        qc.setQueryData<ChannelPageData>(["channel", slug], {
+          ...before,
+          followedByMe: following,
           channel: {
-            ...prev.channel,
-            followerCount: Math.max(0, prev.channel.followerCount + delta),
+            ...before.channel,
+            followerCount: Math.max(0, before.channel.followerCount + (following ? 1 : -1)),
           },
-        };
-      });
-      toast.success(res.following ? "Following" : "Unfollowed");
+        });
+      }
+      return { before };
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Action failed");
+    onError: (_err, _vars, context) => {
+      if (context?.before) qc.setQueryData(["channel", slug], context.before);
+      toast.error("Could not update your follow. Try again.");
     },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["channel", slug] }),
   });
 
   const onFollow = () => {
@@ -164,9 +170,10 @@ export default function ChannelPublicPage() {
             </View>
           </View>
 
-          <Button
+          <NeedsAccount action="follow">
+            <Button
             className={cn(
-              "mt-4 h-10",
+              "mt-4 h-12",
               followedByMe ? "bg-muted" : "bg-brand",
             )}
             disabled={followMut.isPending}
@@ -180,6 +187,7 @@ export default function ChannelPublicPage() {
             />
             {followedByMe ? "Following" : "Follow"}
           </Button>
+          </NeedsAccount>
 
           {channel.description ? (
             <Text className="mt-4 text-sm text-neutral-300">
@@ -192,7 +200,7 @@ export default function ChannelPublicPage() {
               href={`/stream/${liveStream.id}` as never}
               asChild
             >
-              <Pressable className="mt-5 overflow-hidden rounded-2xl bg-brand/20 bg-card/60 active:opacity-80">
+              <Pressable className="mt-5 overflow-hidden rounded-2xl bg-muted bg-card/60 active:opacity-80">
                 <View
                   style={{
                     backgroundColor: "#1f1f1f",
@@ -206,25 +214,14 @@ export default function ChannelPublicPage() {
                       contentFit="cover"
                     />
                   ) : null}
-                  <View
-                    className="absolute left-3 top-3 flex-row items-center gap-1 rounded-full px-2 py-0.5"
-                    style={{ backgroundColor: "#dc2626" }}
-                  >
-                    <View
-                      style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: "#fff",
-                      }}
-                    />
-                    <Text className="text-[10px] font-bold text-white">LIVE</Text>
-                  </View>
                 </View>
                 <View className="p-3">
-                  <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
-                    {liveStream.title}
-                  </Text>
+                  <View className="flex-row items-center gap-1.5">
+                    <Text className="shrink text-sm font-semibold text-foreground" numberOfLines={1}>
+                      {liveStream.title}
+                    </Text>
+                    <LiveBadge />
+                  </View>
                   {typeof liveStream.viewerCount === "number" ? (
                     <View className="mt-1 flex-row items-center gap-1">
                       <Users size={11} color={palette.muted} />

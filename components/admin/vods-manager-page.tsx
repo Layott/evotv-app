@@ -230,7 +230,7 @@ export function VodsManagerPage() {
               onPress={() => setFilter(f)}
               className={`rounded-full border px-3 py-1 ${
                 filter === f
-                  ? "border-brand bg-brand/15"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -290,7 +290,7 @@ export function VodsManagerPage() {
               {vod.deletedAt ? (
                 <StatusBadge tone="red">Deleted</StatusBadge>
               ) : vod.isPremium ? (
-                <StatusBadge tone="amber">Premium</StatusBadge>
+                <StatusBadge tone="neutral">Premium</StatusBadge>
               ) : null}
             </Pressable>
           ))
@@ -377,10 +377,10 @@ export function VodsManagerPage() {
                     <Pressable
                       onPress={() => restoreMut.mutate(selected)}
                       disabled={restoreMut.isPending}
-                      className="flex-row items-center justify-center gap-2 rounded-lg bg-emerald-500/20 bg-emerald-500/15 px-3 py-3"
+                      className="flex-row items-center justify-center gap-2 rounded-lg bg-brand-400  px-3 py-3"
                     >
-                      <RotateCcw size={14} color="#10B981" />
-                      <Text className="text-sm font-semibold text-emerald-400">
+                      <RotateCcw size={14} color="#05191B" />
+                      <Text className="text-sm font-semibold text-ink">
                         {restoreMut.isPending ? "Restoring…" : "Restore"}
                       </Text>
                     </Pressable>
@@ -388,10 +388,10 @@ export function VodsManagerPage() {
                     <Pressable
                       onPress={() => handleDelete(selected)}
                       disabled={deleteMut.isPending}
-                      className="flex-row items-center justify-center gap-2 rounded-lg bg-destructive/20 bg-destructive/15 px-3 py-3"
+                      className="flex-row items-center justify-center gap-2 rounded-lg bg-red-600  px-3 py-3"
                     >
-                      <Trash2 size={14} color="#EF4444" />
-                      <Text className="text-sm font-semibold text-destructive">
+                      <Trash2 size={14} color="#FFFFFF" />
+                      <Text className="text-sm font-semibold text-white">
                         {deleteMut.isPending ? "Deleting…" : "Delete"}
                       </Text>
                     </Pressable>
@@ -535,7 +535,7 @@ function NewVodDrawer({
 
             <FormField label="Video">
               {mp4Url ? (
-                <View className="mb-2 flex-row items-center gap-2 rounded-md bg-cyan-500/25 px-3 py-2.5">
+                <View className="mb-2 flex-row items-center gap-2 rounded-md bg-muted px-3 py-2.5">
                   <CheckCircle2 size={14} color="#46E3CE" />
                   <View className="min-w-0 flex-1">
                     <Text className="text-xs font-medium text-cyan-200">

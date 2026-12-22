@@ -8,10 +8,12 @@ import { Clock, Eye, Info, Radio } from "@/components/icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { getMainChannel, listLiveStreams } from "@/lib/api/streams";
 import { listTrendingClips } from "@/lib/api/vods";
 import { listEvents } from "@/lib/api/events";
 import { listScheduleForDay, type EpgRow } from "@/lib/api/schedule";
+import { LiveBadge } from "@/components/common/live-dot";
 
 function fmtViewers(n: number) {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
@@ -94,6 +96,7 @@ export default function ChannelScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Hero */}
         <View
@@ -105,36 +108,12 @@ export default function ChannelScreen() {
           <View className="p-6">
             <View className="mb-3 flex-row flex-wrap items-center gap-2">
               {isLive ? (
-                <View
-                  className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-                  style={{
-                    backgroundColor: "rgba(239,68,68,0.25)",
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: 3,
-                      backgroundColor: "#ef4444",
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: "600",
-                      letterSpacing: 1,
-                      color: "#fca5a5",
-                    }}
-                  >
-                    LIVE
-                  </Text>
-                </View>
+                <LiveBadge />
               ) : (
                 <View
                   className="rounded-md px-2 py-0.5"
                   style={{
-                    backgroundColor: "rgba(15,15,15,0.8)",
+                    backgroundColor: palette.subtle,
                   }}
                 >
                   <Text
@@ -152,7 +131,7 @@ export default function ChannelScreen() {
               <View
                 className="rounded-md px-2 py-0.5"
                 style={{
-                  backgroundColor: "rgba(70,227,206,0.25)",
+                  backgroundColor: "#46E3CE",
                 }}
               >
                 <Text
@@ -160,7 +139,7 @@ export default function ChannelScreen() {
                     fontSize: 10,
                     fontWeight: "600",
                     letterSpacing: 1,
-                    color: "#67e8f9",
+                    color: "#05191B",
                   }}
                 >
                   FLAGSHIP
@@ -267,9 +246,7 @@ export default function ChannelScreen() {
                   key={row.id}
                   className="flex-row items-center justify-between gap-3 px-4 py-3"
                   style={{
-                    backgroundColor: i % 2 === 0 ? "rgba(15,15,15,0.3)" : "transparent",
-                    borderBottomWidth: i < scheduleRows.length - 1 ? 1 : 0,
-                    borderBottomColor: palette.subtle,
+                    backgroundColor: i % 2 === 0 ? palette.surface : "transparent",
                   }}
                 >
                   <Text
@@ -287,7 +264,7 @@ export default function ChannelScreen() {
                   <View
                     className="rounded-md px-2 py-0.5"
                     style={{
-                      backgroundColor: "rgba(15,15,15,0.5)",
+                      backgroundColor: palette.surface,
                     }}
                   >
                     <Text
@@ -350,43 +327,6 @@ export default function ChannelScreen() {
                         }}
                         contentFit="cover"
                       />
-                      <View
-                        className="absolute left-2 top-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                        style={{
-                          backgroundColor: "rgba(239,68,68,0.25)",
-                        }}
-                      >
-                        <View
-                          style={{
-                            width: 4,
-                            height: 4,
-                            borderRadius: 2,
-                            backgroundColor: "#ef4444",
-                          }}
-                        />
-                        <Text
-                          style={{
-                            fontSize: 10,
-                            fontWeight: "600",
-                            letterSpacing: 1,
-                            color: "#fca5a5",
-                          }}
-                        >
-                          LIVE
-                        </Text>
-                      </View>
-                      {typeof s.viewerCount === "number" ? (
-                        <View
-                          className="absolute right-2 top-2 rounded-md px-1.5 py-0.5"
-                          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
-                        >
-                          <Text
-                            style={{ fontSize: 10, color: palette.fg }}
-                          >
-                            {fmtViewers(s.viewerCount)}
-                          </Text>
-                        </View>
-                      ) : null}
                     </View>
                     <View className="p-3">
                       <Text
@@ -395,9 +335,15 @@ export default function ChannelScreen() {
                       >
                         {s.title}
                       </Text>
-                      <Text style={{ fontSize: 11, color: palette.muted }}>
-                        {s.streamerName}
-                      </Text>
+                      {typeof s.viewerCount === "number" ? (
+                        <Text className="text-xs text-muted-foreground">{fmtViewers(s.viewerCount)} watching</Text>
+                      ) : null}
+                      <View className="mt-1 flex-row items-center gap-1.5">
+                        <Text style={{ fontSize: 11, color: palette.muted }}>
+                          {s.streamerName}
+                        </Text>
+                        <LiveBadge />
+                      </View>
                     </View>
                   </Pressable>
                 ))}
@@ -480,14 +426,14 @@ export default function ChannelScreen() {
                   <View
                     className="rounded-md px-1.5 py-0.5"
                     style={{
-                      backgroundColor: "rgba(70,227,206,0.25)",
+                      backgroundColor: "#46E3CE",
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 10,
                         fontWeight: "600",
-                        color: "#67e8f9",
+                        color: "#05191B",
                       }}
                     >
                       Tier {e.tier.toUpperCase()}
@@ -518,6 +464,12 @@ export default function ChannelScreen() {
           </View>
         </View>
 
+        {channel ? (
+          <View className="mt-10">
+            <ReviewsSection targetType="stream" targetId={channel.id} />
+          </View>
+        ) : null}
+
         {/* Info */}
         <View
           className="mt-10 flex-row items-start gap-3 rounded-xl border border-border bg-card p-4"
@@ -527,8 +479,8 @@ export default function ChannelScreen() {
             className="flex-1 text-xs leading-relaxed text-muted-foreground"
           >
             The EVO TV Channel is our flagship broadcast feed: simulcasts,
-            shows, and highlights. Free viewers see pre-roll ads; Premium
-            subscribers get an ad-free feed.
+            shows, and highlights. Free and Supporter viewers see pre-roll ads;
+            Premium and Premium Plus get an ad-free feed.
           </Text>
         </View>
       </ScrollView>

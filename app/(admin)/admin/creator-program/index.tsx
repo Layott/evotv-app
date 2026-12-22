@@ -1,3 +1,4 @@
+import { StatusChip } from "@/components/common/status-chip";
 import * as React from "react";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -13,7 +14,6 @@ import {
   type CreatorAppStatus,
 } from "@/lib/api/admin";
 import { Spinner } from "@/components/ui/spinner";
-import { Badge } from "@/components/ui/badge";
 
 const FILTER_TABS: { value: CreatorAppStatus | "all"; label: string }[] = [
   { value: "all", label: "All" },
@@ -22,13 +22,6 @@ const FILTER_TABS: { value: CreatorAppStatus | "all"; label: string }[] = [
   { value: "approved", label: "Approved" },
   { value: "rejected", label: "Rejected" },
 ];
-
-function statusColor(s: CreatorAppStatus): string {
-  if (s === "approved") return "#34D399";
-  if (s === "rejected") return "#EF4444";
-  if (s === "in_review") return "#F59E0B";
-  return "#46E3CE";
-}
 
 function fmtDate(iso: string | null): string {
   if (!iso) return "-";
@@ -99,7 +92,7 @@ export default function AdminCreatorProgramScreen() {
               onPress={() => setFilter(t.value)}
               className={`mr-2 rounded-full border px-3 py-1.5 ${
                 filter === t.value
-                  ? "border-brand/60 bg-brand/10"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -184,18 +177,11 @@ function ApplicationCard({
               {row.followerCount.toLocaleString()} followers · {row.country}
             </Text>
           </View>
-          <Badge
-            className="border-0"
-            style={{ backgroundColor: statusColor(row.status) + "22" }}
-            textClassName="text-[10px]"
+          <StatusChip
+            tone={row.status === "approved" ? "positive" : row.status === "rejected" ? "danger" : "neutral"}
           >
-            <Text
-              className="text-[10px] font-semibold"
-              style={{ color: statusColor(row.status) }}
-            >
-              {row.status.replace("_", " ")}
-            </Text>
-          </Badge>
+            {row.status.replace("_", " ")}
+          </StatusChip>
         </View>
 
         <Text className="text-xs text-muted-foreground mt-2" numberOfLines={open ? undefined : 2}>
@@ -254,30 +240,30 @@ function ApplicationCard({
             <Pressable
               onPress={() => onReview("in_review")}
               disabled={disabled || row.status === "in_review"}
-              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-amber-500/25 px-3 py-2 active:opacity-80"
+              className="min-h-12 flex-1 flex-row items-center justify-center gap-1 rounded-full bg-muted px-3 py-2 active:opacity-80"
             >
               <Clock size={13} color="#F59E0B" />
-              <Text className="text-xs font-semibold text-amber-300">
+              <Text className="text-xs font-semibold text-foreground">
                 Mark reviewing
               </Text>
             </Pressable>
             <Pressable
               onPress={() => onReview("approved")}
               disabled={disabled || row.status === "approved"}
-              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-emerald-500/25 px-3 py-2 active:opacity-80"
+              className="min-h-12 flex-1 flex-row items-center justify-center gap-1 rounded-full bg-brand-400 px-3 py-2 active:opacity-80"
             >
-              <Check size={13} color="#34D399" />
-              <Text className="text-xs font-semibold text-emerald-300">
+              <Check size={13} color="#05191B" />
+              <Text className="text-xs font-semibold text-ink">
                 Approve
               </Text>
             </Pressable>
             <Pressable
               onPress={() => onReview("rejected")}
               disabled={disabled || row.status === "rejected"}
-              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-rose-500/25 px-3 py-2 active:opacity-80"
+              className="min-h-12 flex-1 flex-row items-center justify-center gap-1 rounded-full bg-red-600 px-3 py-2 active:opacity-80"
             >
-              <X size={13} color="#EF4444" />
-              <Text className="text-xs font-semibold text-rose-300">
+              <X size={13} color="#FFFFFF" />
+              <Text className="text-xs font-semibold text-white">
                 Reject
               </Text>
             </Pressable>

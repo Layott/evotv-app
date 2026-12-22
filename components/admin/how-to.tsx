@@ -110,8 +110,8 @@ export function HowTo({ page }: { page: HowToKey }) {
           ) : null}
 
           {content.watchOut ? (
-            <View className="rounded-lg p-2.5" style={{ backgroundColor: "rgba(245,158,11,.15)" }}>
-              <Text className="text-[11px]" style={{ color: "#fde68a" }}>
+            <View className="rounded-lg p-2.5" style={{ backgroundColor: "#FBBF24" }}>
+              <Text className="text-[11px]" style={{ color: "#05191B" }}>
                 {content.watchOut}
               </Text>
             </View>

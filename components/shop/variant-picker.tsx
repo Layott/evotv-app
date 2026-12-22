@@ -42,22 +42,20 @@ export function VariantPicker({
               disabled={oos}
               onPress={() => onChange(v.id)}
               className={cn(
-                "rounded-lg border px-3 py-2 active:opacity-80",
-                selected
-                  ? "border-brand"
-                  : "border-border bg-card",
+                "rounded-lg px-3 py-2 active:opacity-80",
+                selected ? "" : "bg-card",
                 oos && "opacity-40",
               )}
               style={{
                 minWidth: 48,
-                backgroundColor: selected ? "rgba(70,227,206,0.15)" : undefined,
+                backgroundColor: selected ? palette.brand : undefined,
               }}
             >
               <Text
                 style={{
                   fontSize: 13,
                   fontWeight: "600",
-                  color: selected ? "#67e8f9" : palette.fg,
+                  color: selected ? palette.bg : palette.fg,
                   textDecorationLine: oos ? "line-through" : "none",
                   textAlign: "center",
                 }}

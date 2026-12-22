@@ -1,14 +1,15 @@
+import { useCanMultiStream } from "@/hooks/useCanMultiStream";
 import * as React from "react";
 import { useTokens } from "@/lib/theme/tokens";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Eye } from "@/components/icons";
 
 import type { Game, Stream } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { MaturityBadge } from "@/components/common/maturity-badge";
 import { PressableScale } from "@/components/common/pressable-scale";
+import { LiveBadge } from "@/components/common/live-dot";
 
 interface LiveNowProps {
   streams: Stream[];
@@ -24,36 +25,6 @@ function formatViewers(n: number): string {
   return String(n);
 }
 
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{
-        backgroundColor: "rgba(239,68,68,0.25)",
-      }}
-    >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: "#ef4444",
-        }}
-      />
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#fca5a5",
-        }}
-      >
-        LIVE
-      </Text>
-    </View>
-  );
-}
-
 function SkeletonCard() {
   return (
     <View style={{ width: CARD_WIDTH }} className="gap-2">
@@ -67,6 +38,7 @@ function SkeletonCard() {
 export function LiveNow({ streams, games, loading }: LiveNowProps) {
   const palette = useTokens();
   const router = useRouter();
+  const canWatchSeveral = useCanMultiStream();
   const gameMap = React.useMemo(
     () => new Map(games.map((g) => [g.id, g])),
     [games],
@@ -85,6 +57,16 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
           </Text>
         </Pressable>
       </View>
+
+      {canWatchSeveral && streams.length > 0 ? (
+        <Pressable
+          onPress={() => router.push("/multi-stream")}
+          accessibilityRole="button"
+          className="mx-4 h-12 items-center justify-center rounded-md bg-brand active:opacity-80"
+        >
+          <Text className="text-sm font-semibold text-background">Watch several</Text>
+        </Pressable>
+      ) : null}
 
       {loading ? (
         <FlatList
@@ -127,21 +109,6 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
                     fallbackLabel={s.title}
                     tintSeed={s.id}
                   />
-                  <View className="absolute left-2 top-2 flex-row items-center gap-1.5">
-                    <LiveBadge />
-                    <MaturityBadge rating={s.maturityRating} />
-                  </View>
-                  {typeof s.viewerCount === "number" ? (
-                    <View
-                      className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                      style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
-                    >
-                      <Eye size={12} color={palette.fg} />
-                      <Text style={{ fontSize: 11, color: palette.fg }}>
-                        {formatViewers(s.viewerCount)}
-                      </Text>
-                    </View>
-                  ) : null}
                 </View>
                 <View className="gap-1 p-3">
                   <Text
@@ -150,9 +117,16 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
                   >
                     {s.title}
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
-                    {s.streamerName}
-                  </Text>
+                  {typeof s.viewerCount === "number" ? (
+                    <Text className="text-xs text-muted-foreground">{formatViewers(s.viewerCount)} watching</Text>
+                  ) : null}
+                  <View className="flex-row flex-wrap items-center gap-1.5">
+                    <Text className="text-xs text-muted-foreground">
+                      {s.streamerName}
+                    </Text>
+                    <LiveBadge />
+                    <MaturityBadge rating={s.maturityRating} />
+                  </View>
                   {game ? (
                     <Text style={{ fontSize: 11, color: palette.brand }}>
                       {game.shortName}

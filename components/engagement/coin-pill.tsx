@@ -32,15 +32,15 @@ export function CoinPill({
   // Renamed: this is the per-tone class set, not the theme palette.
   const toneStyles =
     tone === "amber"
-      ? { wrap: "border-amber-500/30 bg-amber-500/10", text: "text-amber-300", icon: "#FCD34D" }
+      ? { wrap: "bg-muted", text: "text-foreground", icon: palette.brand }
       : tone === "sky"
-        ? { wrap: "border-sky-500/30 bg-sky-500/10", text: "text-sky-300", icon: "#7DD3FC" }
+        ? { wrap: "bg-muted", text: "text-foreground", icon: palette.brand }
         : { wrap: "bg-card/60", text: "text-foreground", icon: palette.muted };
 
   return (
     <View
       className={cn(
-        "flex-row items-center gap-1 rounded-full border px-2 py-0.5",
+        "flex-row items-center gap-1 rounded-full px-2 py-0.5",
         toneStyles.wrap,
         className,
       )}

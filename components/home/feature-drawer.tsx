@@ -41,6 +41,7 @@ import {
 } from "@/components/icons";
 
 import { useAuth } from "@/components/providers";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { hasMinRole } from "@/lib/auth/roles";
 
 interface FeatureLink {
@@ -62,6 +63,7 @@ const GROUPS: FeatureGroup[] = [
     items: [
       { label: "Profile", href: "/profile-tab", Icon: UserIcon },
       { label: "Library", href: "/library-tab", Icon: Library },
+      { label: "Watch parties", href: "/watch-parties", Icon: UsersIcon },
       { label: "Notifications", href: "/notifications", Icon: Bell },
       { label: "Cart", href: "/cart", Icon: ShoppingBag },
       { label: "Orders", href: "/profile/orders", Icon: ListChecks },
@@ -111,6 +113,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
   const palette = useTokens();
   const router = useRouter();
   const { user, role, login, logout } = useAuth();
+  const { includedPlans } = useEntitlements();
   if (!open) return null;
 
   // Ladder, not equality: a head_admin is more than an admin.
@@ -158,8 +161,6 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
           width: "85%",
           maxWidth: 360,
           backgroundColor: palette.bg,
-          borderLeftWidth: 1,
-          borderLeftColor: "#1F1F1F",
         }}
       >
         <ScrollView contentContainerClassName="pb-12 pt-12">
@@ -167,7 +168,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
             <View className="flex-row items-center gap-3">
               <View
                 className="h-10 w-10 rounded-full items-center justify-center"
-                style={{ backgroundColor: "rgba(70,227,206, 0.15)" }}
+                style={{ backgroundColor: palette.subtle }}
               >
                 <UserIcon size={18} color={palette.brand} />
               </View>
@@ -204,20 +205,17 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
                 <View className="rounded-xl overflow-hidden border border-border bg-card/40">
                   {group.items.map((item, idx) => {
                     if (item.adminOnly && !isAdmin) return null;
+                    if (item.href === "/upgrade" && includedPlans.includes("premium")) return null;
                     const Icon = item.Icon;
                     return (
                       <Pressable
                         key={item.label}
                         onPress={() => handleNav(item)}
                         className="flex-row items-center gap-3 px-3 py-3 active:bg-muted/40"
-                        style={{
-                          borderTopWidth: idx === 0 ? 0 : 1,
-                          borderTopColor: "#1F1F1F",
-                        }}
                       >
                         <View
                           className="h-8 w-8 rounded-md items-center justify-center"
-                          style={{ backgroundColor: "rgba(70,227,206, 0.10)" }}
+                          style={{ backgroundColor: palette.subtle }}
                         >
                           <Icon size={16} color={palette.brand} />
                         </View>
@@ -227,13 +225,13 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
                         {item.premium ? (
                           <View
                             className="rounded px-1.5 py-0.5"
-                            style={{ backgroundColor: "rgba(234, 179, 8, 0.15)" }}
+                            style={{ backgroundColor: palette.brand }}
                           >
                             <Text
                               className="text-[10px] font-semibold"
-                              style={{ color: "#EAB308" }}
+                              style={{ color: palette.bg }}
                             >
-                              PRO
+                              PREMIUM
                             </Text>
                           </View>
                         ) : null}
@@ -262,7 +260,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
               >
                 <View
                   className="h-8 w-8 rounded-md items-center justify-center"
-                  style={{ backgroundColor: "rgba(239, 68, 68, 0.12)" }}
+                  style={{ backgroundColor: palette.subtle }}
                 >
                   <LogOut size={16} color="#EF4444" />
                 </View>
@@ -280,7 +278,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
               >
                 <View
                   className="h-8 w-8 rounded-md items-center justify-center"
-                  style={{ backgroundColor: "rgba(70,227,206, 0.12)" }}
+                  style={{ backgroundColor: palette.subtle }}
                 >
                   <LogIn size={16} color={palette.brand} />
                 </View>
@@ -298,7 +296,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
               >
                 <View
                   className="h-8 w-8 rounded-md items-center justify-center"
-                  style={{ backgroundColor: "rgba(168, 85, 247, 0.12)" }}
+                  style={{ backgroundColor: palette.subtle }}
                 >
                   <Repeat size={16} color="#A855F7" />
                 </View>

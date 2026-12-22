@@ -33,14 +33,14 @@ export function GlobalBanner() {
     return (
       <View
         className="flex-row items-center gap-2 px-4 py-2.5"
-        style={{ backgroundColor: "rgba(239,68,68,0.92)" }}
+        style={{ backgroundColor: "#DC2626" }}
       >
-        <AlertTriangle size={14} color="#000" />
-        <Text className="flex-1 text-xs font-semibold text-black" numberOfLines={2}>
+        <AlertTriangle size={14} color="#FFFFFF" />
+        <Text className="flex-1 text-xs font-semibold text-white" numberOfLines={2}>
           {takedown.message || "Service temporarily disabled by EVO TV."}
         </Text>
         <Pressable onPress={() => setDismissed("takedown")} hitSlop={6}>
-          <X size={14} color="#000" />
+          <X size={14} color="#FFFFFF" />
         </Pressable>
       </View>
     );
@@ -50,7 +50,7 @@ export function GlobalBanner() {
     return (
       <View
         className="flex-row items-center gap-2 px-4 py-2.5"
-        style={{ backgroundColor: "rgba(245,158,11,0.92)" }}
+        style={{ backgroundColor: "#FBBF24" }}
       >
         <Wrench size={14} color="#000" />
         <Text className="flex-1 text-xs font-semibold text-black" numberOfLines={2}>

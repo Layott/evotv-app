@@ -1,7 +1,9 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Share, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { usePlaybackSrc } from "@/hooks/usePlaybackSrc";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner-native";
@@ -61,7 +63,8 @@ function ClipPlayer({
   setMuted: (b: boolean) => void;
 }) {
   const [playing, setPlaying] = React.useState(true);
-  const player = useVideoPlayer({ uri: clip.mp4Url }, (p) => {
+  const [src] = usePlaybackSrc(clip.mp4Url);
+  const player = useVideoPlayer({ uri: src }, (p) => {
     p.muted = muted;
     p.loop = true;
     p.play();
@@ -398,7 +401,8 @@ export default function ClipDetailScreen() {
                         {relTime(clip.createdAt)}
                       </Text>
                     </View>
-                    <Button
+                    <NeedsAccount action="follow">
+                      <Button
                       size="sm"
                       variant={followed ? "outline" : "default"}
                       className={followed ? "" : "bg-brand"}
@@ -407,6 +411,7 @@ export default function ClipDetailScreen() {
                     >
                       {followed ? "Following" : "Follow"}
                     </Button>
+                    </NeedsAccount>
                   </View>
                   <Text
                     className="text-sm text-white"

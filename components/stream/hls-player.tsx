@@ -5,7 +5,12 @@ import { Image } from "expo-image";
 import { useVideoPlayer, VideoView, type VideoSource } from "expo-video";
 import { Maximize, Pause, Play, Volume2, VolumeX } from "@/components/icons";
 
+import { usePlaybackSrc } from "@/hooks/usePlaybackSrc";
 import { cn } from "@/lib/utils";
+import type { PlayerControls } from "@/lib/player-controls";
+import { useScreenSeat } from "@/hooks/useScreenSeat";
+import { ViewerMark } from "@/components/stream/viewer-mark";
+import { fullscreenMark } from "@/lib/playback-model";
 
 export interface HlsPlayerProps {
   src: string;
@@ -43,13 +48,17 @@ export interface HlsPlayerProps {
    * screen, so live gets its own controls instead of the platform's.
    */
   isLive?: boolean;
+  /** Hands the screen a way to read and move the player, for a watch party. */
+  onControls?: (controls: PlayerControls | null) => void;
+  /** A premium item: no AirPlay and no picture in picture. Free items keep them. */
+  premium?: boolean;
 }
 
 /** How long the live controls stay up after a tap. */
 const CONTROLS_HIDE_MS = 3500;
 
 export function HlsPlayer({
-  src,
+  src: incomingSrc,
   poster,
   autoPlay = true,
   // Sound on. A browser will not autoplay with audio, so the web player has to
@@ -66,10 +75,15 @@ export function HlsPlayer({
   startAtSec,
   onEnded,
   isLive = false,
+  onControls,
+  premium = false,
 }: HlsPlayerProps) {
   const palette = useTokens();
   const [hasStarted, setHasStarted] = React.useState(autoPlay);
   const [errored, setErrored] = React.useState(false);
+  // The server's ten minute tokens must not restart the video, and a refused one is renewed (hooks/usePlaybackSrc).
+  const [src, renew] = usePlaybackSrc(incomingSrc);
+  const resumeAtRef = React.useRef<number | null>(null);
 
   // Live-only control state. `fullscreenChrome` hands the platform its control
   // bar back for the fullscreen activity, which is a separate Activity that our
@@ -86,17 +100,51 @@ export function HlsPlayer({
   const player = useVideoPlayer(source, (p) => {
     p.muted = muted;
     p.loop = false;
+    p.allowsExternalPlayback = !premium;
     if (autoPlay) p.play();
   });
+
+  React.useEffect(() => {
+    if (!onControls) return;
+    onControls({
+      ready: () => player.status === "readyToPlay",
+      playing: () => player.playing,
+      position: () => player.currentTime,
+      duration: () => player.duration,
+      seek: (sec) => {
+        player.currentTime = sec;
+      },
+      play: () => player.play(),
+      pause: () => player.pause(),
+    });
+    return () => onControls(null);
+  }, [player, onControls]);
+  // One screen per playing device, counted against the plan; also brings the code drawn over the picture.
+  const seat = useScreenSeat(player);
+
+  // The item's tier can arrive after the player was made.
+  React.useEffect(() => {
+    player.allowsExternalPlayback = !premium;
+  }, [player, premium]);
 
   // Listen for status changes to surface load/error. On readyToPlay we
   // also apply the optional startAtSec seek (one-shot per mount via the
   // seekedRef latch - never re-seek if the user has manually scrubbed).
   const seekedRef = React.useRef(false);
   React.useEffect(() => {
+    setErrored(false);
+  }, [src]);
+  React.useEffect(() => {
     const sub = player.addListener("statusChange", (event) => {
       if (event.status === "readyToPlay") {
-        if (
+        if (resumeAtRef.current !== null) {
+          // A renewed address is a new player: go back to where the old one stopped.
+          const at = resumeAtRef.current;
+          resumeAtRef.current = null;
+          seekedRef.current = true;
+          player.currentTime = at;
+          player.play();
+        } else if (
           !seekedRef.current &&
           typeof startAtSec === "number" &&
           // 0 is a real place to start: live rewind opens a broadcast at its very beginning.
@@ -111,14 +159,21 @@ export function HlsPlayer({
         }
         onLoad?.();
       } else if (event.status === "error") {
-        setErrored(true);
-        onError?.(event.error ?? new Error("Playback error"));
+        const at = isLive ? 0 : player.currentTime;
+        void renew().then((renewed) => {
+          if (renewed) {
+            resumeAtRef.current = at > 0 ? at : null;
+            return;
+          }
+          setErrored(true);
+          onError?.(event.error ?? new Error("Playback error"));
+        });
       }
     });
     return () => {
       sub.remove();
     };
-  }, [player, onLoad, onError, startAtSec]);
+  }, [player, onLoad, onError, startAtSec, renew, isLive]);
 
   React.useEffect(() => {
     player.muted = muted;
@@ -265,8 +320,11 @@ export function HlsPlayer({
         requiresLinearPlayback={isLive}
         showsTimecodes={!isLive}
         allowsFullscreen
-        allowsPictureInPicture
-        startsPictureInPictureAutomatically
+        allowsPictureInPicture={!premium}
+        startsPictureInPictureAutomatically={!premium}
+        // The system fullscreen player is its own Android screen, out of reach of anything drawn here, so the
+        // native side draws the code there (patches/expo-video). An older build ignores this.
+        viewerMark={seat.code ? fullscreenMark(seat.code) : undefined}
         onFullscreenExit={() => {
           setFullscreenChrome(false);
         }}
@@ -364,13 +422,33 @@ export function HlsPlayer({
               style={{
                 width: 64,
                 height: 64,
-                backgroundColor: "rgba(70,227,206,0.9)",
+                backgroundColor: "#46E3CE",
               }}
             >
               <Play size={28} color={palette.bg} />
             </View>
           </View>
         </Pressable>
+      ) : null}
+
+      {seat.code ? <ViewerMark code={seat.code} /> : null}
+
+      {/* Refused: the account is playing on as many screens as its plan has. */}
+      {seat.refused ? (
+        <View
+          className="absolute inset-0 items-center justify-center gap-3 px-6"
+          style={{ backgroundColor: "rgba(0,0,0,0.92)" }}
+        >
+          <Text className="text-center text-sm text-white">{seat.refused}</Text>
+          <Pressable
+            onPress={() => player.play()}
+            accessibilityRole="button"
+            className="min-h-12 items-center justify-center rounded-xl px-6"
+            style={{ backgroundColor: "rgba(255,255,255,0.16)" }}
+          >
+            <Text className="text-sm font-semibold text-white">Try again</Text>
+          </Pressable>
+        </View>
       ) : null}
 
       {errored ? (

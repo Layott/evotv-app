@@ -2,7 +2,6 @@ import * as React from "react";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Clock } from "@/components/icons";
 
 import type { Game, Vod } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,20 +66,6 @@ export function Recommendations({
                 fallbackLabel={v.title}
                 tintSeed={v.id}
               />
-              {v.maturityRating ? (
-                <View className="absolute left-2 top-2">
-                  <MaturityBadge rating={v.maturityRating} />
-                </View>
-              ) : null}
-              <View
-                className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
-              >
-                <Clock size={12} color={palette.fg} />
-                <Text style={{ fontSize: 11, color: palette.fg }}>
-                  {formatDuration(v.durationSec)}
-                </Text>
-              </View>
             </View>
             <View className="gap-1 p-3">
               <Text
@@ -89,11 +74,15 @@ export function Recommendations({
               >
                 {v.title}
               </Text>
-              {game ? (
-                <Text style={{ fontSize: 11, color: palette.brand }}>
-                  {game.shortName}
-                </Text>
-              ) : null}
+              <Text className="text-xs text-muted-foreground">{formatDuration(v.durationSec)}</Text>
+              <View className="flex-row items-center gap-1.5">
+                {game ? (
+                  <Text style={{ fontSize: 11, color: palette.brand }}>
+                    {game.shortName}
+                  </Text>
+                ) : null}
+                <MaturityBadge rating={v.maturityRating} />
+              </View>
             </View>
           </PressableScale>
         );

@@ -124,7 +124,7 @@ export function WaitlistPage() {
             <Pressable
               onPress={handleExport}
               disabled={entries.length === 0}
-              className="flex-row items-center gap-1.5 rounded-md bg-cyan-500/25 px-3 py-2"
+              className="flex-row items-center gap-1.5 rounded-md bg-muted px-3 py-2"
               style={{ opacity: entries.length === 0 ? 0.4 : 1 }}
             >
               <Download size={14} color="#46E3CE" />

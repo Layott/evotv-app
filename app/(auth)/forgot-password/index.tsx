@@ -100,7 +100,7 @@ export default function ForgotPasswordScreen() {
             <View
               className="h-14 w-14 items-center justify-center rounded-2xl"
               style={{
-                backgroundColor: "rgba(70,227,206,0.25)",
+                backgroundColor: palette.subtle,
               }}
             >
               {sent ? (

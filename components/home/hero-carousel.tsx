@@ -15,6 +15,7 @@ import { useRouter } from "expo-router";
 import { Eye, Play } from "@/components/icons";
 
 import type { Stream } from "@/lib/types";
+import { LiveBadge } from "@/components/common/live-dot";
 
 interface HeroCarouselProps {
   streams: Stream[];
@@ -113,32 +114,6 @@ export function HeroCarousel({ streams, intervalMs = 5000 }: HeroCarouselProps) 
             />
             <View className="absolute inset-x-0 bottom-0 gap-1 p-4">
               <View className="flex-row items-center gap-2">
-                <View
-                  className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-                  style={{
-                    backgroundColor: "rgba(239,68,68,0.25)",
-                  }}
-                >
-                  <View
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: 3,
-                      backgroundColor: "#ef4444",
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: "600",
-                      letterSpacing: 1,
-                      color: "#fca5a5",
-                    }}
-                  >
-                    LIVE
-                  </Text>
-                </View>
-                <MaturityBadge rating={s.maturityRating} />
                 {typeof s.viewerCount === "number" ? (
                   <View className="flex-row items-center gap-1">
                     <Eye size={12} color="#d4d4d4" />
@@ -154,9 +129,13 @@ export function HeroCarousel({ streams, intervalMs = 5000 }: HeroCarouselProps) 
               >
                 {s.title}
               </Text>
-              <Text className="text-xs text-neutral-300" numberOfLines={1}>
-                {s.streamerName}
-              </Text>
+              <View className="flex-row items-center gap-1.5">
+                <Text className="shrink text-xs text-neutral-300" numberOfLines={1}>
+                  {s.streamerName}
+                </Text>
+                <LiveBadge />
+                <MaturityBadge rating={s.maturityRating} />
+              </View>
               <View
                 className="mt-1 flex-row items-center gap-2 self-start rounded-md px-3 py-1.5"
                 style={{ backgroundColor: palette.brand }}
@@ -192,7 +171,7 @@ export function HeroCarousel({ streams, intervalMs = 5000 }: HeroCarouselProps) 
               width: i === index ? 24 : 6,
               borderRadius: 3,
               backgroundColor:
-                i === index ? palette.brand : "rgba(115,115,115,0.6)",
+                i === index ? palette.brand : palette.muted,
             }}
           />
         ))}

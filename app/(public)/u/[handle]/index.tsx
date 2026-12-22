@@ -35,7 +35,6 @@ import { useAuth } from "@/components/providers";
 import { toggleFollow as apiToggleFollow } from "@/lib/api/follows";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 function formatCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -76,7 +75,7 @@ function NotFound({ handle, onBack }: { handle: string; onBack: () => void }) {
     <View className="flex-1 items-center justify-center bg-background px-6">
       <View
         className="h-14 w-14 items-center justify-center rounded-full"
-        style={{ backgroundColor: BRAND_RGBA(0.3) }}
+        style={{ backgroundColor: "#103133" }}
       >
         <Users size={24} color={BRAND} />
       </View>
@@ -153,19 +152,12 @@ function ClipCard({ clip }: { clip: PublicProfileClip }) {
             <Play size={24} color={palette.muted} />
           </View>
         )}
-        <View
-          className="absolute bottom-1.5 right-1.5 rounded-md px-1.5 py-0.5"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
-        >
-          <Text style={{ color: "#fff", fontSize: 10, fontWeight: "600" }}>
-            {formatDuration(clip.durationSec)}
-          </Text>
-        </View>
       </View>
       <View className="p-2.5">
         <Text className="text-xs font-medium text-foreground" numberOfLines={2}>
           {clip.title}
         </Text>
+        <Text className="text-xs text-muted-foreground">{formatDuration(clip.durationSec)}</Text>
         {typeof clip.viewCount === "number" ? (
           <View className="mt-1 flex-row items-center gap-1">
             <Eye size={10} color={palette.muted} />
@@ -200,19 +192,12 @@ function VodCard({ vod }: { vod: PublicProfileVod }) {
             <Tv2 size={28} color={palette.muted} />
           </View>
         )}
-        <View
-          className="absolute bottom-1.5 right-1.5 rounded-md px-1.5 py-0.5"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
-        >
-          <Text style={{ color: "#fff", fontSize: 10, fontWeight: "600" }}>
-            {formatDuration(vod.durationSec)}
-          </Text>
-        </View>
       </View>
       <View className="p-3">
         <Text className="text-sm font-medium text-foreground" numberOfLines={2}>
           {vod.title}
         </Text>
+        <Text className="text-xs text-muted-foreground">{formatDuration(vod.durationSec)}</Text>
         {typeof vod.viewCount === "number" ? (
           <View className="mt-1 flex-row items-center gap-1">
             <Eye size={11} color={palette.muted} />

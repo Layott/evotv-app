@@ -1,10 +1,10 @@
 import * as React from "react";
+import { StatusChip, type ChipTone } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { ChevronRight, Package } from "@/components/icons";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/components/providers";
@@ -23,45 +23,14 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   refunded: "Refunded",
 };
 
-const STATUS_COLORS: Record<
-  OrderStatus,
-  { bg: string; border: string; text: string }
-> = {
-  pending: {
-    bg: "rgba(38,38,38,1)",
-    border: "rgba(64,64,64,1)",
-    text: "#9FBDBD",
-  },
-  paid: {
-    bg: "rgba(56,189,248,0.15)",
-    border: "rgba(56,189,248,0.4)",
-    text: "#7dd3fc",
-  },
-  processing: {
-    bg: "rgba(56,189,248,0.15)",
-    border: "rgba(56,189,248,0.4)",
-    text: "#7dd3fc",
-  },
-  shipped: {
-    bg: "rgba(245,158,11,0.15)",
-    border: "rgba(245,158,11,0.4)",
-    text: "#fcd34d",
-  },
-  delivered: {
-    bg: "rgba(56,189,248,0.15)",
-    border: "rgba(56,189,248,0.4)",
-    text: "#7dd3fc",
-  },
-  cancelled: {
-    bg: "rgba(239,68,68,0.15)",
-    border: "rgba(239,68,68,0.4)",
-    text: "#fca5a5",
-  },
-  refunded: {
-    bg: "rgba(38,38,38,1)",
-    border: "rgba(64,64,64,1)",
-    text: "#9FBDBD",
-  },
+const STATUS_TONE: Record<OrderStatus, ChipTone> = {
+  pending: "neutral",
+  paid: "positive",
+  processing: "neutral",
+  shipped: "neutral",
+  delivered: "positive",
+  cancelled: "danger",
+  refunded: "neutral",
 };
 
 export default function ProfileOrdersScreen() {
@@ -153,7 +122,6 @@ export default function ProfileOrdersScreen() {
             <View className="overflow-hidden rounded-2xl border border-border bg-card">
               {orders.map((o, idx) => {
                 const count = o.items.reduce((sum, it) => sum + it.qty, 0);
-                const c = STATUS_COLORS[o.status];
                 return (
                   <Pressable
                     key={o.id}
@@ -166,9 +134,9 @@ export default function ProfileOrdersScreen() {
                   >
                     <View
                       className="h-10 w-10 items-center justify-center rounded-lg"
-                      style={{ backgroundColor: c.bg }}
+                      style={{ backgroundColor: palette.subtle }}
                     >
-                      <Package size={16} color={c.text} />
+                      <Package size={16} color={palette.brand} />
                     </View>
                     <View className="min-w-0 flex-1">
                       <View className="flex-row items-center gap-2">
@@ -178,20 +146,7 @@ export default function ProfileOrdersScreen() {
                         >
                           #{o.id.slice(-8).toUpperCase()}
                         </Text>
-                        <Badge
-                          className="border"
-                          style={{
-                            borderColor: c.border,
-                            backgroundColor: c.bg,
-                          }}
-                        >
-                          <Text
-                            className="text-[10px] font-semibold"
-                            style={{ color: c.text }}
-                          >
-                            {STATUS_LABEL[o.status]}
-                          </Text>
-                        </Badge>
+                        <StatusChip tone={STATUS_TONE[o.status]}>{STATUS_LABEL[o.status]}</StatusChip>
                       </View>
                       <Text
                         className="mt-0.5 text-xs text-muted-foreground"

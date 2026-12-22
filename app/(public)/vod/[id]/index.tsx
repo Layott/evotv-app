@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Share, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -36,10 +37,15 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
+import { WatchTogether } from "@/components/parties/watch-together";
 import { VodRelated } from "@/components/vod/vod-related";
 import { VodComments } from "@/components/vod/vod-comments";
 import { ReportButton } from "@/components/common/report-button";
 import { useAuth } from "@/components/providers";
+import { PremiumLadder } from "@/components/premium/premium-ladder";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
+import { listTiers, premiumPlan } from "@/lib/api/subs";
 
 function relTime(iso: string): string {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
@@ -89,7 +95,7 @@ function PaywallOverlay({ vod, onUpgrade }: PaywallProps) {
       >
         <View
           className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-          style={{ backgroundColor: "#f59e0b" }}
+          style={{ backgroundColor: "#46E3CE" }}
         >
           <Lock size={11} color="#000" />
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#000" }}>
@@ -104,7 +110,7 @@ function PaywallOverlay({ vod, onUpgrade }: PaywallProps) {
         </Text>
         <Button
           onPress={onUpgrade}
-          className="bg-amber-500"
+          className="h-12 bg-brand"
           textClassName="text-black font-semibold"
         >
           <Unlock size={16} color="#000" />
@@ -157,6 +163,7 @@ function VodChapters({ vod }: ChaptersProps) {
 }
 
 export default function VodScreen() {
+  const entitled = useEntitlements();
   const palette = useTokens();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -168,6 +175,13 @@ export default function VodScreen() {
     queryFn: () => getVodById(vodId),
     enabled: vodId.length > 0,
   });
+  // Asked only for a premium recording: it feeds the ladder under the paywall.
+  const { data: tiers } = useQuery({
+    queryKey: ["tiers"],
+    queryFn: () => listTiers(),
+    enabled: !!vod?.isPremium,
+  });
+  const premium = premiumPlan(tiers);
   const { data: related } = useQuery({
     queryKey: ["vod-related", vodId],
     queryFn: () => listRelatedVods(vodId, 6),
@@ -299,7 +313,9 @@ export default function VodScreen() {
     );
   }
 
-  const paywalled = vod.isPremium && role !== "premium" && role !== "admin";
+  // Sold on its own, the plan paywall does not apply: the server has already decided.
+  const notBought = Boolean(vod.requiresPurchase);
+  const paywalled = !vod.paid && vod.isPremium && !entitled.loading && !entitled.premiumContent;
 
   const onLike = async () => {
     if (!isAuthenticated) {
@@ -364,18 +380,28 @@ export default function VodScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
       >
         <View className="relative bg-black">
-          {paywalled ? (
+          {notBought ? (
+            <LockedForSale />
+          ) : paywalled ? (
             <PaywallOverlay
               vod={vod}
-              onUpgrade={() => router.push("/upgrade")}
+              onUpgrade={() =>
+                router.push(
+                  (premium
+                    ? `/(authed)/checkout?plan=${premium.id}`
+                    : "/upgrade") as never,
+                )
+              }
             />
           ) : (
             <HLSPlayer
               // The ladder when there is one, the MP4 otherwise: an upload with only an MP4 had nothing to play here.
               src={vod.hlsUrl || vod.mp4Url}
               poster={vod.thumbnailUrl}
+              premium={vod.isPremium}
               onProgress={onPlayerProgress}
               startAtSec={startAtSec}
               onEnded={onPlayerEnded}
@@ -393,6 +419,7 @@ export default function VodScreen() {
         </View>
 
         <View className="px-4 pt-4 gap-4">
+          {vod.paid ? <BuyAccess itemType="vod" itemId={vod.id} title={vod.title} /> : null}
           <View>
             <Text
               className="text-xl font-bold text-foreground leading-tight"
@@ -416,7 +443,7 @@ export default function VodScreen() {
                 {relTime(vod.publishedAt)}
               </Text>
               {vod.isPremium ? (
-                <Badge className="bg-amber-500" textClassName="text-black">
+                <Badge className="bg-brand" textClassName="text-black">
                   Premium
                 </Badge>
               ) : null}
@@ -458,7 +485,7 @@ export default function VodScreen() {
                 ) : null}
               </Pressable>
             </View>
-            <Button variant="outline" size="sm" onPress={onShare}>
+            <Button variant="outline" size="sm" className="h-12" onPress={onShare}>
               <Share2 size={14} color={palette.fg} />
               Share
             </Button>
@@ -466,7 +493,7 @@ export default function VodScreen() {
               variant={saved ? "default" : "outline"}
               size="sm"
               onPress={onSave}
-              className={saved ? "bg-brand" : ""}
+              className={saved ? "h-12 bg-brand" : "h-12"}
               textClassName={saved ? "text-black font-semibold" : ""}
             >
               <BookmarkPlus
@@ -476,6 +503,7 @@ export default function VodScreen() {
               {saved ? "Saved" : "Save"}
             </Button>
             <ReportButton targetType="vod" targetId={vod.id} />
+            {paywalled ? null : <WatchTogether targetType="vod" targetId={vod.id} />}
           </View>
 
           {vod.description ? (
@@ -487,6 +515,17 @@ export default function VodScreen() {
           ) : null}
 
           <VodChapters vod={vod} />
+
+          {paywalled && premium ? (
+            <PremiumLadder
+              tier={premium}
+              onBuy={() =>
+                router.push(`/(authed)/checkout?plan=${premium.id}` as never)
+              }
+            />
+          ) : null}
+
+          <ReviewsSection targetType="vod" targetId={vod.id} title="Reviews of this video" />
 
           {/* The comment thread. It was commented out with "no backend
               comments endpoint yet", which stopped being true when the chat

@@ -110,27 +110,27 @@ export default function StreamKeyScreen() {
           </View>
 
           {revealed ? (
-            <View className="mt-4 rounded-2xl bg-amber-500/25 p-4">
+            <View className="mt-4 rounded-2xl bg-amber-400 p-4">
               <View className="flex-row items-center gap-2">
-                <AlertTriangle size={14} color="#FCD34D" />
-                <Text className="text-xs font-semibold text-amber-300">
+                <AlertTriangle size={14} color="#05191B" />
+                <Text className="text-xs font-semibold text-ink">
                   Save this now - it won't be shown again
                 </Text>
               </View>
-              <View className="mt-3 rounded-lg bg-amber-500/20 bg-black/40 p-3">
+              <View className="mt-3 rounded-lg bg-background p-3">
                 <Text
-                  className="font-mono text-sm text-amber-200"
+                  className="font-mono text-sm text-foreground"
                   selectable
                 >
                   {revealed.streamKey}
                 </Text>
               </View>
               <Button
-                className="mt-3 bg-amber-500/90"
+                className="mt-3 h-12 bg-background"
                 onPress={() => onCopy(revealed.streamKey, "Stream key")}
-                textClassName="text-black"
+                textClassName="text-foreground"
               >
-                <Copy size={14} color="#000" />
+                <Copy size={14} color="#46E3CE" />
                 Copy key
               </Button>
             </View>

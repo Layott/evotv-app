@@ -23,8 +23,10 @@ import {
   AFRICAN_COUNTRIES,
   CountrySelect,
 } from "@/components/auth/country-select";
+import { EmailCodeStep } from "@/components/auth/email-code-step";
 import { PasswordStrengthMeter } from "@/components/auth/password-strength";
 import { useAuth } from "@/components/providers";
+import { ApiError } from "@/lib/api/_client";
 import { getEmailStatus } from "@/lib/api/account";
 import { updateMyProfile } from "@/lib/api/me";
 import { authErrorSentence } from "@/lib/auth/errors";
@@ -64,7 +66,7 @@ const createSchema = z
   });
 
 // "start" shows the two methods; the rest are the email path, same screen.
-type Step = "start" | "email" | "password" | "create";
+type Step = "start" | "email" | "password" | "create" | "code";
 type Errors = Partial<Record<string, string>>;
 
 /** `/login` and `/signup` both render this (R92). */
@@ -158,7 +160,16 @@ export function SignInScreen() {
     }
     setErrors({});
     void run("email", async () => {
-      await signIn(email, password);
+      try {
+        await signIn(email, password);
+      } catch (err) {
+        const code = err instanceof ApiError ? (err.body as { code?: string } | null)?.code : null;
+        if (code !== "EMAIL_NOT_VERIFIED") throw err;
+        // The server has just sent a code. The country was never asked here.
+        setCountry("");
+        goTo("code");
+        return;
+      }
       await setLastSignInMethod("email");
       toast.success("Welcome back to EVO TV");
       router.replace("/(public)/home");
@@ -184,18 +195,34 @@ export function SignInScreen() {
     setErrors({});
     void run("email", async () => {
       await signUp({ email, password, name: handle, handle });
-      // Sign-up takes no country, so it is saved on the profile afterwards.
-      void updateMyProfile({ country }).catch(() => undefined);
-      await setLastSignInMethod("email");
-      toast.success("Account created", {
-        description: "Check your inbox for a 6-digit code.",
-      });
-      router.replace({
-        pathname: "/(auth)/verify-email",
-        params: { email },
-      });
+      goTo("code");
     });
   };
+
+  const onVerified = () => {
+    // Sign-up takes no country, so it is saved on the profile afterwards.
+    if (country) void updateMyProfile({ country }).catch(() => undefined);
+    void setLastSignInMethod("email");
+    toast.success("Email verified");
+    router.replace("/(auth)/onboarding");
+  };
+
+  if (step === "code") {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <EmailCodeStep
+          email={email}
+          onVerified={onVerified}
+          onChangeEmail={() => {
+            setEmail("");
+            setCountry("NG");
+            goTo("email");
+          }}
+        />
+      </>
+    );
+  }
 
   const onBrand = palette.bg;
   const starting = step === "start";

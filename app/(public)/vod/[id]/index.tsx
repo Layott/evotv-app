@@ -40,6 +40,9 @@ import { VodRelated } from "@/components/vod/vod-related";
 import { VodComments } from "@/components/vod/vod-comments";
 import { ReportButton } from "@/components/common/report-button";
 import { useAuth } from "@/components/providers";
+import { PremiumLadder } from "@/components/premium/premium-ladder";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { isOnSale, listTiers } from "@/lib/api/subs";
 
 function relTime(iso: string): string {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
@@ -168,6 +171,13 @@ export default function VodScreen() {
     queryFn: () => getVodById(vodId),
     enabled: vodId.length > 0,
   });
+  // Asked only for a premium recording: it feeds the ladder under the paywall.
+  const { data: tiers } = useQuery({
+    queryKey: ["tiers"],
+    queryFn: () => listTiers(),
+    enabled: !!vod?.isPremium,
+  });
+  const premium = tiers?.find((t) => t.id === "premium" && isOnSale(t));
   const { data: related } = useQuery({
     queryKey: ["vod-related", vodId],
     queryFn: () => listRelatedVods(vodId, 6),
@@ -364,12 +374,19 @@ export default function VodScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
       >
         <View className="relative bg-black">
           {paywalled ? (
             <PaywallOverlay
               vod={vod}
-              onUpgrade={() => router.push("/upgrade")}
+              onUpgrade={() =>
+                router.push(
+                  (premium
+                    ? `/(authed)/checkout?plan=${premium.id}`
+                    : "/upgrade") as never,
+                )
+              }
             />
           ) : (
             <HLSPlayer
@@ -487,6 +504,17 @@ export default function VodScreen() {
           ) : null}
 
           <VodChapters vod={vod} />
+
+          {paywalled && premium ? (
+            <PremiumLadder
+              tier={premium}
+              onBuy={() =>
+                router.push(`/(authed)/checkout?plan=${premium.id}` as never)
+              }
+            />
+          ) : null}
+
+          <ReviewsSection targetType="vod" targetId={vod.id} title="Reviews of this video" />
 
           {/* The comment thread. It was commented out with "no backend
               comments endpoint yet", which stopped being true when the chat

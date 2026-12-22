@@ -9,6 +9,7 @@ import { toast } from "sonner-native";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import {
   getShowWithSeasonsBySlug,
   getWatchlistEntry,
@@ -189,6 +190,7 @@ export default function ShowLandingScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ paddingBottom: 48 }}
+        keyboardShouldPersistTaps="handled"
       >
         {/* HERO */}
         <View style={{ aspectRatio: 16 / 9, position: "relative" }}>
@@ -383,6 +385,10 @@ export default function ShowLandingScreen() {
             </Text>
           </View>
         )}
+
+        <View className="px-4 pt-8">
+          <ReviewsSection targetType="show" targetId={show.id} />
+        </View>
       </ScrollView>
     </>
   );

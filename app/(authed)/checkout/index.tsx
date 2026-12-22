@@ -29,6 +29,8 @@ import { syncRemove } from "@/lib/storage/persist";
 import { getProductById } from "@/lib/api/products";
 import { createOrder } from "@/lib/api/orders";
 import { initPlanCheckout } from "@/lib/api/payments";
+import { isOnSale, listTiers } from "@/lib/api/subs";
+import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/_client";
 import * as WebBrowser from "expo-web-browser";
 import { formatNgn } from "@/components/profile/ngn";
@@ -101,7 +103,15 @@ export default function CheckoutScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const params = useLocalSearchParams<{ plan?: string }>();
-  const isSubscription = params.plan === "premium";
+  const isSubscription = !!params.plan;
+  // The plan and its price come from the server's ladder; a plan that is not on
+  // sale gets no pay button.
+  const tiersQ = useQuery({
+    queryKey: ["tiers"],
+    queryFn: () => listTiers(),
+    enabled: isSubscription,
+  });
+  const planTier = tiersQ.data?.find((t) => t.id === params.plan && isOnSale(t));
 
   const [lines, setLines] = React.useState<CartLine[]>([]);
   const [products, setProducts] = React.useState<Record<string, Product>>({});
@@ -160,7 +170,7 @@ export default function CheckoutScreen() {
     .filter((r): r is ResolvedLine => r !== null);
 
   const cartSubtotal = resolved.reduce((s, r) => s + r.subtotal, 0);
-  const subtotal = isSubscription ? 4_500 : cartSubtotal;
+  const subtotal = isSubscription ? (planTier?.priceNgn ?? 0) : cartSubtotal;
   const shipping = isSubscription
     ? 0
     : cartSubtotal >= FREE_SHIPPING_MIN
@@ -195,8 +205,9 @@ export default function CheckoutScreen() {
     // bumps the user's role to `premium` once the provider callback
     // lands.
     if (isSubscription) {
+      if (!planTier) return;
       try {
-        const res = await initPlanCheckout({ plan: "premium" });
+        const res = await initPlanCheckout({ plan: planTier.id });
         if (res.redirectUrl) {
           try {
             await WebBrowser.openBrowserAsync(res.redirectUrl);
@@ -205,13 +216,15 @@ export default function CheckoutScreen() {
           }
         }
         setProcessing(false);
-        toast.success("Premium upgrade started");
+        toast.success(`${planTier.name} upgrade started`);
         router.replace("/(public)/home");
       } catch (err) {
         setProcessing(false);
         if (err instanceof ApiError) {
-          const body = err.body as { error?: string } | null;
-          if (err.status === 401) {
+          const body = err.body as { error?: string; code?: string } | null;
+          if (body?.code === "TIER_NOT_ON_SALE") {
+            toast.error("That plan is not available right now.");
+          } else if (err.status === 401) {
             toast.error("Sign in again to upgrade");
           } else if (err.status === 409) {
             toast.error("You already have an active subscription");
@@ -297,6 +310,35 @@ export default function CheckoutScreen() {
     );
   }
 
+  // A link to a plan that is not sold must not offer a pay button.
+  if (isSubscription && !planTier) {
+    return (
+      <>
+        <Stack.Screen options={{ title: "Checkout" }} />
+        <View className="flex-1 items-center justify-center bg-background px-4">
+          {tiersQ.isPending ? (
+            <Spinner size="large" />
+          ) : (
+            <>
+              <Text className="text-center text-xl font-bold text-foreground">
+                {tiersQ.isError
+                  ? "Plans are not loading"
+                  : "That plan is not available right now"}
+              </Text>
+              <Button
+                onPress={() => router.replace("/(public)/upgrade")}
+                className="mt-5 bg-brand"
+                textClassName="text-black"
+              >
+                See Premium
+              </Button>
+            </>
+          )}
+        </View>
+      </>
+    );
+  }
+
   if (!isSubscription && resolved.length === 0) {
     return (
       <>
@@ -323,7 +365,7 @@ export default function CheckoutScreen() {
   return (
     <>
       <Stack.Screen
-        options={{ title: isSubscription ? "Confirm Premium" : "Checkout" }}
+        options={{ title: planTier ? `Confirm ${planTier.name}` : "Checkout" }}
       />
       <ScrollView
         className="flex-1 bg-background"
@@ -332,7 +374,7 @@ export default function CheckoutScreen() {
       >
         <View className="px-4 pt-5">
           <Text className="text-2xl font-bold text-foreground">
-            {isSubscription ? "Confirm Premium" : "Checkout"}
+            {planTier ? `Confirm ${planTier.name}` : "Checkout"}
           </Text>
         </View>
 
@@ -353,14 +395,14 @@ export default function CheckoutScreen() {
                   </View>
                   <View className="flex-1">
                     <Text className="text-sm font-semibold text-foreground">
-                      EVO TV Premium
+                      EVO TV {planTier?.name}
                     </Text>
                     <Text className="text-xs text-muted-foreground">
-                      Billed monthly
+                      One payment for {planTier?.periodDays} days
                     </Text>
                   </View>
                   <Text className="text-sm font-semibold text-foreground">
-                    {formatNgn(4500)}
+                    {formatNgn(subtotal)}
                   </Text>
                 </View>
               ) : (

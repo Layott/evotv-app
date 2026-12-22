@@ -3,6 +3,7 @@ import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check, ShoppingCart } from "@/components/icons";
@@ -122,6 +123,7 @@ export default function ShopProductScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
       >
         <Pressable
           onPress={() => router.push("/shop")}
@@ -252,6 +254,10 @@ export default function ShopProductScreen() {
               </View>
             </View>
           </View>
+        </View>
+
+        <View className="mt-10">
+          <ReviewsSection targetType="product" targetId={product.id} />
         </View>
 
         {related.length > 0 ? (

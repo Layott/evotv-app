@@ -6,7 +6,8 @@ export type ReportTargetType =
   | "clip"
   | "user"
   | "chat_message"
-  | "party";
+  | "party"
+  | "review";
 
 export type ReportCategory =
   | "spam"

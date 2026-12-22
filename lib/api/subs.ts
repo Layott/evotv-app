@@ -19,6 +19,27 @@ export interface Tier {
    */
   tagline: string;
   cta: string;
+  /** Whether it can be bought today. Absent from older backends. */
+  onSale?: boolean;
+  /** Premium only, and absent from older backends (R93). */
+  comparisons?: TierComparison[];
+  promises?: { cancel?: string; refund?: string; reminder?: string };
+}
+
+export interface TierComparison {
+  item: string;
+  priceNgn: number;
+  source: string;
+  sourceUrl: string;
+  checkedOn: string;
+}
+
+/**
+ * A paid plan the server says can be bought. An older backend sends no
+ * `onSale`, and only Premium is assumed for it.
+ */
+export function isOnSale(tier: Tier): boolean {
+  return tier.priceNgn > 0 && (tier.onSale ?? tier.id === "premium");
 }
 
 /** GET /api/tiers - public, returns full tier ladder. */

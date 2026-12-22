@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import {
   Image,
@@ -12,7 +13,7 @@ import {
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Eye, Lock, MessageSquare, Info, Play, Film } from "@/components/icons";
+import { ArrowLeft, Eye, Lock, MessageSquare, Info, Play, Film, ThumbsUp } from "@/components/icons";
 import { format } from "date-fns";
 
 import { getStreamById, getStreamDvr } from "@/lib/api/streams";
@@ -30,13 +31,18 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HLSPlayer } from "@/components/stream/hls-player";
+import { WatchTogether } from "@/components/parties/watch-together";
 import { LiveChat } from "@/components/stream/live-chat";
 import { ChannelOverlayHost } from "@/components/stream/channel-overlay-host";
 import { getMainChannel } from "@/lib/api/channel";
 import { ReportButton } from "@/components/common/report-button";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
 import { useAuth } from "@/components/providers";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
+import { useCanMultiStream } from "@/hooks/useCanMultiStream";
 import type { Stream } from "@/lib/types";
+import { LiveBadge } from "@/components/common/live-dot";
 
 /** `HH:MM` on the device's clock, which is the channel's clock in Lagos. */
 function clock(iso: string): string {
@@ -63,6 +69,7 @@ export default function StreamScreen() {
   const router = useRouter();
   const streamId = id ?? "";
   const { isFollowing, toggleFollow } = useAuth();
+  const canWatchSeveral = useCanMultiStream();
   const { width } = useWindowDimensions();
   const isWide = Platform.OS === "web" && width >= WIDE_BREAKPOINT;
 
@@ -248,7 +255,9 @@ export default function StreamScreen() {
 
   const playerBlock = (
     <View className="relative bg-black">
-      {gated ? (
+      {stream.requiresPurchase && !stream.requiresAuth ? (
+        <LockedForSale />
+      ) : gated ? (
         <View className="aspect-video w-full items-center justify-center bg-black">
           {stream.thumbnailUrl ? (
             <Image
@@ -289,7 +298,7 @@ export default function StreamScreen() {
             <Pressable
               onPress={() => router.push(`/vod/${latestReplay.id}`)}
               accessibilityRole="button"
-              className="mt-4 h-11 flex-row items-center gap-2 rounded-md bg-brand px-5"
+              className="mt-4 h-12 flex-row items-center gap-2 rounded-md bg-brand px-5"
             >
               <Play color="#05191B" size={16} />
               <Text className="text-sm font-semibold text-background">
@@ -315,6 +324,7 @@ export default function StreamScreen() {
           poster={stream.thumbnailUrl}
           // A recording: the platform player's own scrub bar and skip buttons are the point here.
           isLive={false}
+          premium={stream.isPremium}
           startAtSec={rewound.start}
           onProgress={setPositionSec}
           progressIntervalMs={1000}
@@ -327,6 +337,7 @@ export default function StreamScreen() {
           // Removes seeking. Without it the platform player offers a scrub bar
           // and skip buttons on a broadcast that has no beginning.
           isLive={stream.isLive}
+          premium={stream.isPremium}
         />
       )}
       <Pressable
@@ -340,14 +351,6 @@ export default function StreamScreen() {
           a full-screen card before the next one starts. Timings come from the
           dashboard, so the app and the site announce the same thing. */}
       {stream.isLive ? <ChannelOverlayHost nowNext={nowNext} /> : null}
-      {stream.isLive && !rewound ? (
-        <View className="absolute left-3 bottom-3 flex-row items-center gap-1.5 rounded bg-red-600/90 px-2 py-1">
-          <View className="size-1.5 rounded-full bg-white" />
-          <Text className="text-[11px] font-bold text-white">
-            Live
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 
@@ -380,7 +383,17 @@ export default function StreamScreen() {
       <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
         {stream.title}
       </Text>
+      {canWatchSeveral && stream.isLive ? (
+        <Pressable
+          onPress={() => router.push(`/multi-stream?add=${encodeURIComponent(stream.id)}`)}
+          accessibilityRole="button"
+          className="h-12 items-center justify-center self-start rounded-md bg-secondary px-5 active:opacity-80"
+        >
+          <Text className="text-sm font-semibold text-foreground">Watch several</Text>
+        </Pressable>
+      ) : null}
       <View className="flex-row items-center gap-3">
+        {stream.isLive ? <LiveBadge /> : null}
         {typeof stream.viewerCount === "number" ? (
           <View className="flex-row items-center gap-1">
             <Eye color={palette.muted} size={14} />
@@ -417,27 +430,41 @@ export default function StreamScreen() {
           </View>
         </View>
         <View className="flex-row items-center gap-2">
+          {stream.isLive ? <WatchTogether targetType="stream" targetId={stream.id} /> : null}
           <ReportButton targetType="stream" targetId={stream.id} />
-          <Button
+          <NeedsAccount action="follow">
+            <Button
             variant={followed ? "outline" : "default"}
             size="sm"
             onPress={() => toggleFollow("streamer", stream.id)}
-            className={followed ? "" : "bg-brand"}
+            className={followed ? "h-12" : "h-12 bg-brand"}
             textClassName={followed ? "" : "text-black font-semibold"}
           >
             {followed ? "Following" : "Follow"}
           </Button>
+          </NeedsAccount>
         </View>
       </View>
     </View>
   );
+
+  // In thumb reach, under the player. A long offer scrolls inside its own space so the tabs stay usable.
+  const buyBlock = stream.paid ? (
+    <ScrollView className="max-h-96 grow-0 px-4 pt-3" keyboardShouldPersistTaps="handled">
+      <BuyAccess itemType="stream" itemId={stream.id} title={stream.title} />
+    </ScrollView>
+  ) : null;
 
   if (isWide) {
     return (
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <View className="flex-1 bg-background flex-row">
-          <ScrollView className="flex-1" contentContainerClassName="pb-12">
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="pb-12"
+            keyboardShouldPersistTaps="handled"
+          >
             <View
               className="w-full mx-auto"
               style={{ maxWidth: 880 }}
@@ -445,9 +472,13 @@ export default function StreamScreen() {
               {playerBlock}
               {rewindBar}
               {headerBlock}
+              {buyBlock}
               <View className="pt-5">{channelVideos}</View>
               <View className="px-4 pt-5">
                 <AboutContent stream={stream} />
+              </View>
+              <View className="px-4 pt-8">
+                <ReviewsSection targetType="stream" targetId={stream.id} />
               </View>
             </View>
           </ScrollView>
@@ -468,7 +499,9 @@ export default function StreamScreen() {
       <View className="flex-1 bg-background">
         {playerBlock}
         {rewindBar}
+        {stream.requiresPurchase ? buyBlock : null}
         {headerBlock}
+        {stream.requiresPurchase ? null : buyBlock}
 
         <Tabs defaultValue="chat" className="flex-1">
           <View className="px-4 pt-3">
@@ -484,6 +517,10 @@ export default function StreamScreen() {
               <TabsTrigger value="about">
                 <Info color={palette.muted} size={14} />
                 <Text className="text-sm font-medium text-foreground">About</Text>
+              </TabsTrigger>
+              <TabsTrigger value="reviews">
+                <ThumbsUp color={palette.muted} size={14} />
+                <Text className="text-sm font-medium text-foreground">Reviews</Text>
               </TabsTrigger>
             </TabsList>
           </View>
@@ -501,6 +538,16 @@ export default function StreamScreen() {
           <TabsContent value="about" className="mt-3">
             <ScrollView className="flex-1" contentContainerClassName="px-4 pb-8 gap-4">
               <AboutContent stream={stream} />
+            </ScrollView>
+          </TabsContent>
+
+          <TabsContent value="reviews" className="mt-3">
+            <ScrollView
+              className="flex-1"
+              contentContainerClassName="px-4 pb-8"
+              keyboardShouldPersistTaps="handled"
+            >
+              <ReviewsSection targetType="stream" targetId={stream.id} />
             </ScrollView>
           </TabsContent>
         </Tabs>

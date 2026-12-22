@@ -3,12 +3,13 @@ import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bookmark, BookmarkCheck, Play, Star } from "@/components/icons";
+import { ArrowLeft, Bookmark, BookmarkCheck, Play, RatingStar } from "@/components/icons";
 import { toast } from "sonner-native";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import {
   getShowWithSeasonsBySlug,
   getWatchlistEntry,
@@ -20,7 +21,6 @@ import { PILLAR_LABELS } from "@/lib/types";
 import { formatDateOnly } from "@/lib/utils";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 function formatRuntime(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -84,7 +84,7 @@ function EpisodeRow({
       </View>
       <View
         className="h-9 w-9 items-center justify-center rounded-full"
-        style={{ backgroundColor: BRAND_RGBA(0.3) }}
+        style={{ backgroundColor: "#103133" }}
       >
         <Play size={16} color={BRAND} />
       </View>
@@ -189,6 +189,7 @@ export default function ShowLandingScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ paddingBottom: 48 }}
+        keyboardShouldPersistTaps="handled"
       >
         {/* HERO */}
         <View style={{ aspectRatio: 16 / 9, position: "relative" }}>
@@ -242,7 +243,7 @@ export default function ShowLandingScreen() {
                   : show.status === "completed"
                     ? "text-muted-foreground"
                     : show.status === "upcoming"
-                      ? "text-amber-300"
+                      ? "text-foreground"
                       : "text-muted-foreground"
               }
             >
@@ -253,12 +254,14 @@ export default function ShowLandingScreen() {
           <Text className="text-2xl font-bold text-foreground">{show.title}</Text>
 
           <View className="flex-row items-center gap-3 flex-wrap">
-            <View className="flex-row items-center gap-1">
-              <Star size={12} color="#fbbf24" />
-              <Text className="text-xs font-semibold" style={{ color: "#fbbf24" }}>
-                {show.rating.toFixed(1)}
-              </Text>
-            </View>
+            {show.ratingCount > 0 && show.rating !== null ? (
+              <View className="flex-row items-center gap-1">
+                <RatingStar size={12} color={palette.rating} />
+                <Text className="text-xs font-semibold" style={{ color: palette.rating }}>
+                  {show.rating.toFixed(1)} ({show.ratingCount})
+                </Text>
+              </View>
+            ) : null}
             <Text className="text-xs text-muted-foreground">
               {show.totalSeasons} season{show.totalSeasons === 1 ? "" : "s"} ·{" "}
               {show.totalEpisodes} episodes
@@ -337,17 +340,16 @@ export default function ShowLandingScreen() {
                   <Pressable
                     key={s.id}
                     onPress={() => setActiveSeasonId(s.id)}
-                    className="rounded-full border px-3 py-1.5"
+                    className="rounded-full px-3 py-1.5"
                     style={{
-                      borderColor: active ? BRAND_RGBA(0.5) : palette.subtle,
                       backgroundColor: active
-                        ? BRAND_RGBA(0.1)
-                        : "rgba(15,15,15,0.6)",
+                        ? "#46E3CE"
+                        : palette.subtle,
                     }}
                   >
                     <Text
                       className="text-xs font-medium"
-                      style={{ color: active ? BRAND : palette.muted }}
+                      style={{ color: active ? "#05191B" : palette.muted }}
                     >
                       Season {s.seasonNumber} · {s.title}
                     </Text>
@@ -383,6 +385,10 @@ export default function ShowLandingScreen() {
             </Text>
           </View>
         )}
+
+        <View className="px-4 pt-8">
+          <ReviewsSection targetType="show" targetId={show.id} />
+        </View>
       </ScrollView>
     </>
   );

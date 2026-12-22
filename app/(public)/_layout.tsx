@@ -96,12 +96,14 @@ export default function PublicLayout() {
       <Tabs.Screen name="team/[slug]/index" options={{ href: null }} />
       <Tabs.Screen name="stream/[id]/index" options={{ href: null }} />
       <Tabs.Screen name="vod/[id]/index" options={{ href: null }} />
+      <Tabs.Screen name="watch-parties/[token]/index" options={{ href: null }} />
       <Tabs.Screen name="upgrade/index" options={{ href: null }} />
       <Tabs.Screen name="shop/index" options={{ href: null }} />
       <Tabs.Screen name="privacy/index" options={{ href: null }} />
       <Tabs.Screen name="terms/index" options={{ href: null }} />
       <Tabs.Screen name="u/[handle]/index" options={{ href: null }} />
       <Tabs.Screen name="originals/index" options={{ href: null }} />
+      <Tabs.Screen name="multi-stream/index" options={{ href: null }} />
       <Tabs.Screen name="show/[slug]/index" options={{ href: null }} />
       <Tabs.Screen
         name="show/[slug]/[season]/[episode]/index"

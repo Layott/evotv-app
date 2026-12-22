@@ -7,6 +7,7 @@ import { api, ApiError, setToken } from "@/lib/api/_client";
 import { getMyMemberships, type PublisherMembership } from "@/lib/api/partner";
 import { getMyProfile, markOnboarded } from "@/lib/api/me";
 import { persist } from "@/lib/storage/persist";
+import { solveBotCheck } from "@/lib/bot-check";
 
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3060";
@@ -42,7 +43,12 @@ interface BackendUser {
 }
 
 interface SessionResponse {
-  session: { token: string; userId: string; expiresAt: string } | null;
+  session: {
+    token: string;
+    userId: string;
+    createdAt: string;
+    expiresAt: string;
+  } | null;
   user: BackendUser | null;
 }
 
@@ -62,8 +68,13 @@ interface AuthContextValue {
   publisherMemberships: PublisherMembership[];
   refreshMemberships: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Makes the account. No session until its emailed code is entered. */
   signUp: (input: SignUpInput) => Promise<void>;
-  signInWithSocial: (provider: "google") => Promise<void>;
+  /** Finishes sign-up: the right code signs the person in. */
+  verifyEmailCode: (email: string, otp: string) => Promise<void>;
+  resendEmailCode: (email: string) => Promise<void>;
+  /** Resolves true when this sign-in created the account. */
+  signInWithSocial: (provider: "google") => Promise<boolean>;
   signOut: () => Promise<void>;
   toggleFollow: (targetType: FollowTarget, targetId: string) => void;
   isFollowing: (targetType: FollowTarget, targetId: string) => boolean;
@@ -90,10 +101,14 @@ export interface SignUpInput {
   password: string;
   name: string;
   handle: string;
+  /** Saved with the account at sign-up, so a later verify keeps it. */
+  country: string;
 }
 
 const FOLLOWS_KEY = "evotv:follows";
 const ONBOARD_KEY = "evotv:onboarded";
+// Google creates the account and its first session in one callback.
+const NEW_ACCOUNT_MS = 60_000;
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
 
@@ -197,15 +212,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [refreshMemberships]);
 
   const signUp = React.useCallback(async (input: SignUpInput) => {
-    const res = await api<SignInResponse>("/api/auth/sign-up/email", {
+    await api("/api/auth/sign-up/email", {
       method: "POST",
       body: input,
+      // Sign-up is refused without a solved bot check (R68).
+      headers: { "x-bot-check": await solveBotCheck() },
+    });
+  }, []);
+
+  const verifyEmailCode = React.useCallback(async (email: string, otp: string) => {
+    const res = await api<SignInResponse>("/api/auth/email-otp/verify-email", {
+      method: "POST",
+      body: { email, otp },
     });
     await setToken(res.token);
     setUser(toProfile(res.user));
     setAccountEmail(res.user.email);
     await refreshMemberships();
   }, [refreshMemberships]);
+
+  const resendEmailCode = React.useCallback(async (email: string) => {
+    await api("/api/auth/email-otp/send-verification-otp", {
+      method: "POST",
+      body: { email, type: "email-verification" },
+    });
+  }, []);
 
   /**
    * Open the backend's mobile-auth start endpoint in an in-app browser, wait for
@@ -247,6 +278,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(toProfile(session.user));
       setAccountEmail(session.user.email);
       await refreshMemberships();
+      // Both stamps are the server's own, so a wrong phone clock cannot matter.
+      const age =
+        Date.parse(session.session?.createdAt ?? "") -
+        Date.parse(session.user.createdAt);
+      return age < NEW_ACCOUNT_MS;
     },
     [refreshMemberships],
   );
@@ -346,6 +382,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       refreshMemberships,
       signIn,
       signUp,
+      verifyEmailCode,
+      resendEmailCode,
       signInWithSocial,
       signOut,
       toggleFollow,
@@ -369,6 +407,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       refreshMemberships,
       signIn,
       signUp,
+      verifyEmailCode,
+      resendEmailCode,
       signInWithSocial,
       signOut,
       toggleFollow,

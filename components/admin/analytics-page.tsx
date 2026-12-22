@@ -39,6 +39,14 @@ function rangeToDays(r: string): number {
   return DATE_RANGES.find((d) => d.value === r)?.days || 30;
 }
 
+/** Opaque steps of the brand mint: a see-through cell reads as glow. */
+function heatFill(v: number): string {
+  if (v > 75) return "#46E3CE";
+  if (v > 50) return "#2FC9BE";
+  if (v > 25) return "#175F68";
+  return "#103133";
+}
+
 export function AnalyticsPage() {
   const [range, setRange] = React.useState("30d");
   /*
@@ -192,7 +200,7 @@ export function AnalyticsPage() {
                 <View
                   key={i}
                   style={{ height: h }}
-                  className="flex-1 rounded-sm bg-cyan-500/60"
+                  className="flex-1 rounded-sm bg-muted"
                 />
               );
             })
@@ -307,7 +315,7 @@ export function AnalyticsPage() {
                         backgroundColor:
                           v == null
                             ? "transparent"
-                            : `rgba(70,227,206,${(v / 100) * 0.7 + 0.05})`,
+                            : heatFill(v),
                         borderRadius: 4,
                       }}
                       className="items-center justify-center"
@@ -318,9 +326,9 @@ export function AnalyticsPage() {
                           color:
                             v == null
                               ? "#3f3f46"
-                              : v > 55
-                                ? "#052e30"
-                                : "#A7E5F3",
+                              : v > 50
+                                ? "#05191B"
+                                : "#EAF6F5",
                           fontVariant: ["tabular-nums"],
                         }}
                       >

@@ -1,6 +1,7 @@
 import * as React from "react";
+import { listRoles } from "@/lib/api/admin";
 import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner-native";
 
 import { Bell, Send, X } from "@/components/icons";
@@ -10,7 +11,6 @@ import {
   type AnnouncementAudience,
   type AnnouncementPreview,
 } from "@/lib/api/announcements";
-import { roleLabel } from "@/lib/auth/roles";
 import type { Role } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,25 +44,13 @@ import { HowTo } from "./how-to";
 
 type AudienceKind = "everyone" | "role" | "user";
 
-/**
- * The roles somebody can actually hold. `guest` is in the ladder but is never
- * stored on an account, so offering it would be an audience of nobody.
- */
-const AUDIENCE_ROLES: Role[] = [
-  "user",
-  "premium",
-  "creator",
-  "support_admin",
-  "moderator",
-  "finance_admin",
-  "admin",
-  "head_admin",
-];
-
 const BODY_LIMIT = 500;
 
 export function AnnouncementsPage() {
   const t = useTokens();
+  // `guest` is never stored on an account, so it would be an audience of nobody.
+  const rolesQuery = useQuery({ queryKey: ["admin-roles"], queryFn: listRoles, staleTime: 300_000 });
+  const audienceRoles = (rolesQuery.data ?? []).filter((r) => r.value !== "guest");
   const [title, setTitle] = React.useState("");
   const [body, setBody] = React.useState("");
   const [linkUrl, setLinkUrl] = React.useState("");
@@ -191,7 +179,7 @@ export function AnnouncementsPage() {
                     accessibilityRole="radio"
                     accessibilityState={{ selected: on }}
                     className={`rounded-lg px-3 py-2 active:opacity-70 ${
-                      on ? "bg-brand/25" : "bg-background"
+                      on ? "bg-muted" : "bg-background"
                     }`}
                   >
                     <Text
@@ -217,9 +205,9 @@ export function AnnouncementsPage() {
                   <SelectValue placeholder="Pick a role" />
                 </SelectTrigger>
                 <SelectContent>
-                  {AUDIENCE_ROLES.map((r) => (
-                    <SelectItem key={r} value={r}>
-                      {roleLabel(r)}
+                  {audienceRoles.map((r) => (
+                    <SelectItem key={r.value} value={r.value}>
+                      {r.label}
                     </SelectItem>
                   ))}
                 </SelectContent>

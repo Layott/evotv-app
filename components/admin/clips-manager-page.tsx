@@ -157,7 +157,7 @@ export function ClipsManagerPage() {
               onPress={() => setFilter(f)}
               className={`rounded-full border px-3 py-1 ${
                 filter === f
-                  ? "border-brand bg-brand/15"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -287,10 +287,10 @@ export function ClipsManagerPage() {
                     <Pressable
                       onPress={() => restoreMut.mutate(selected)}
                       disabled={restoreMut.isPending}
-                      className="flex-row items-center justify-center gap-2 rounded-lg bg-emerald-500/20 bg-emerald-500/15 px-3 py-3"
+                      className="flex-row items-center justify-center gap-2 rounded-lg bg-brand-400  px-3 py-3"
                     >
-                      <RotateCcw size={14} color="#10B981" />
-                      <Text className="text-sm font-semibold text-emerald-400">
+                      <RotateCcw size={14} color="#05191B" />
+                      <Text className="text-sm font-semibold text-ink">
                         {restoreMut.isPending ? "Restoring…" : "Restore"}
                       </Text>
                     </Pressable>
@@ -298,10 +298,10 @@ export function ClipsManagerPage() {
                     <Pressable
                       onPress={() => handleDelete(selected)}
                       disabled={deleteMut.isPending}
-                      className="flex-row items-center justify-center gap-2 rounded-lg bg-destructive/20 bg-destructive/15 px-3 py-3"
+                      className="flex-row items-center justify-center gap-2 rounded-lg bg-red-600  px-3 py-3"
                     >
-                      <Trash2 size={14} color="#EF4444" />
-                      <Text className="text-sm font-semibold text-destructive">
+                      <Trash2 size={14} color="#FFFFFF" />
+                      <Text className="text-sm font-semibold text-white">
                         {deleteMut.isPending ? "Deleting…" : "Delete"}
                       </Text>
                     </Pressable>

@@ -69,8 +69,8 @@ function TeamCard({ team }: { team: Team }) {
         </Text>
         <View className="mt-1 flex-row items-center gap-3">
           <View className="flex-row items-center gap-1">
-            <Trophy size={11} color="#fcd34d" />
-            <Text style={{ fontSize: 11, color: "#fcd34d" }}>
+            <Trophy size={11} color={palette.fg} />
+            <Text style={{ fontSize: 11, color: palette.fg }}>
               #{team.ranking}
             </Text>
           </View>

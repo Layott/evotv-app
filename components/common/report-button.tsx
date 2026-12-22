@@ -1,4 +1,6 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
+import { ApiError } from "@/lib/api/_client";
 import { useTokens } from "@/lib/theme/tokens";
 import {
   Modal,
@@ -27,6 +29,20 @@ const CATEGORY_OPTIONS: { value: ReportCategory; label: string }[] = [
   { value: "csam", label: "CSAM" },
   { value: "other", label: "Other" },
 ];
+
+// The server's words stay in the log; the screen says what to do (R44).
+const REFUSALS: Record<number, string> = {
+  401: "Sign in to report this.",
+  404: "That is no longer there.",
+  409: "You have already reported this.",
+  422: "Pick a category and try again.",
+  429: "Too many reports just now. Wait a few minutes.",
+};
+
+function refusal(err: unknown): string {
+  const known = err instanceof ApiError ? REFUSALS[err.status] : undefined;
+  return known ?? "Your report was not sent. Try again.";
+}
 
 interface ReportButtonProps {
   targetType: ReportTargetType;
@@ -62,23 +78,21 @@ export function ReportButton({
       setDetails("");
     },
     onError: (err) => {
-      toast.error("Couldn't submit report", {
-        description: err instanceof Error ? err.message : String(err),
-      });
+      toast.error(refusal(err));
     },
   });
 
   const openModal = () => setOpen(true);
 
   return (
-    <>
+    <NeedsAccount>
       {trigger ? (
         trigger(openModal)
       ) : (
         <Pressable
           onPress={openModal}
           accessibilityLabel="Report content"
-          className="flex-row items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5"
+          className="h-12 flex-row items-center gap-1.5 rounded-md bg-card px-3"
         >
           <Flag size={12} color={palette.muted} />
           <Text className="text-xs text-muted-foreground">Report</Text>
@@ -97,7 +111,7 @@ export function ReportButton({
         >
           <Pressable
             onPress={(e) => e.stopPropagation()}
-            className="max-h-[85%] rounded-t-2xl border border-border bg-background p-5"
+            className="max-h-[85%] rounded-t-2xl bg-background p-5"
           >
             <View className="mb-4 flex-row items-center justify-between">
               <Text className="text-lg font-semibold text-foreground">
@@ -114,15 +128,13 @@ export function ReportButton({
                 <Pressable
                   key={c.value}
                   onPress={() => setCategory(c.value)}
-                  className={`rounded-md border px-3 py-1.5 ${
-                    category === c.value
-                      ? "border-brand bg-brand/15"
-                      : "border-border bg-card"
+                  className={`min-h-12 justify-center rounded-md px-3 ${
+                    category === c.value ? "bg-brand" : "bg-card"
                   }`}
                 >
                   <Text
                     className={`text-xs ${
-                      category === c.value ? "text-brand" : "text-foreground"
+                      category === c.value ? "font-semibold text-black" : "text-foreground"
                     }`}
                   >
                     {c.label}
@@ -142,14 +154,14 @@ export function ReportButton({
               multiline
               numberOfLines={4}
               maxLength={2000}
-              className="rounded-md border border-border bg-card p-3 text-sm text-foreground"
+              className="rounded-md bg-card p-3 text-sm text-foreground"
               style={{ minHeight: 90, textAlignVertical: "top" }}
             />
 
             <Button
               onPress={() => mutation.mutate()}
               disabled={!category || mutation.isPending}
-              className="mt-4 h-11 bg-brand"
+              className="mt-4 h-12 bg-brand"
             >
               <Text className="text-sm font-semibold text-black">
                 {mutation.isPending ? "Sending…" : "Submit report"}
@@ -162,6 +174,6 @@ export function ReportButton({
           </Pressable>
         </Pressable>
       </Modal>
-    </>
+    </NeedsAccount>
   );
 }

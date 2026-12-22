@@ -295,7 +295,7 @@ export function LibraryManagerPage() {
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
                 className={`rounded-lg px-3 py-2 active:opacity-70 ${
-                  on ? "bg-brand/25" : "bg-card"
+                  on ? "bg-muted" : "bg-card"
                 }`}
               >
                 <Text
@@ -416,7 +416,7 @@ function VideoRow({
       {pulled ? (
         <StatusBadge tone="red">Pulled</StatusBadge>
       ) : vod.isPremium ? (
-        <StatusBadge tone="amber">Paid</StatusBadge>
+        <StatusBadge tone="neutral">Paid</StatusBadge>
       ) : null}
       {canPublish ? (
         pulled ? (
@@ -647,7 +647,7 @@ function NewClipSheet({
 
             <SheetField label="Clip file">
               {mp4Url ? (
-                <View className="mb-2 flex-row items-center gap-2 rounded-lg bg-brand/25 px-3 py-2.5">
+                <View className="mb-2 flex-row items-center gap-2 rounded-lg bg-muted px-3 py-2.5">
                   <CheckCircle2 size={14} color={t.brand} />
                   <Text
                     numberOfLines={1}

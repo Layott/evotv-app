@@ -129,7 +129,7 @@ export default function AdminChannelsScreen() {
                 onPress={() => setFilter(f)}
                 className={`rounded-full border px-3 py-1.5 ${
                   filter === f
-                    ? "border-brand bg-brand/15"
+                    ? "bg-muted"
                     : "border-border bg-card"
                 }`}
               >
@@ -228,14 +228,14 @@ export default function AdminChannelsScreen() {
                   </View>
 
                   {selected.suspendedAt ? (
-                    <View className="rounded-md bg-destructive/25 p-3 mb-3">
-                      <Text className="text-[11px] text-destructive">
+                    <View className="rounded-md bg-red-600 p-3 mb-3">
+                      <Text className="text-[11px] text-white">
                         Suspended
                       </Text>
-                      <Text className="mt-1 text-sm text-foreground">
+                      <Text className="mt-1 text-sm text-white">
                         {selected.suspendedReason ?? "No reason given"}
                       </Text>
-                      <Text className="mt-1 text-[10px] text-muted-foreground">
+                      <Text className="mt-1 text-[10px] text-white">
                         On {new Date(selected.suspendedAt).toLocaleString()}
                       </Text>
                     </View>
@@ -245,10 +245,10 @@ export default function AdminChannelsScreen() {
                     <Pressable
                       onPress={() => unsuspendMut.mutate(selected.id)}
                       disabled={unsuspendMut.isPending}
-                      className="flex-row items-center justify-center gap-2 rounded-lg bg-emerald-500/20 bg-emerald-500/15 px-3 py-3"
+                      className="flex-row items-center justify-center gap-2 rounded-lg bg-brand-400  px-3 py-3"
                     >
-                      <RotateCcw size={14} color="#10B981" />
-                      <Text className="text-sm font-semibold text-emerald-400">
+                      <RotateCcw size={14} color="#05191B" />
+                      <Text className="text-sm font-semibold text-ink">
                         {unsuspendMut.isPending ? "Restoring…" : "Restore channel"}
                       </Text>
                     </Pressable>
@@ -271,14 +271,14 @@ export default function AdminChannelsScreen() {
                       <Pressable
                         onPress={handleSuspend}
                         disabled={suspendMut.isPending || !reason.trim()}
-                        className="flex-row items-center justify-center gap-2 rounded-lg bg-destructive/20 bg-destructive/15 px-3 py-3"
+                        className="flex-row items-center justify-center gap-2 rounded-lg bg-red-600  px-3 py-3"
                         style={{
                           opacity:
                             suspendMut.isPending || !reason.trim() ? 0.5 : 1,
                         }}
                       >
-                        <ShieldBan size={14} color="#EF4444" />
-                        <Text className="text-sm font-semibold text-destructive">
+                        <ShieldBan size={14} color="#FFFFFF" />
+                        <Text className="text-sm font-semibold text-white">
                           {suspendMut.isPending ? "Suspending…" : "Suspend channel"}
                         </Text>
                       </Pressable>

@@ -372,7 +372,7 @@ export default function SettingsScreen() {
           >
             <View
               className="h-10 w-10 items-center justify-center rounded-lg"
-              style={{ backgroundColor: "rgba(70,227,206,0.12)" }}
+              style={{ backgroundColor: palette.subtle }}
             >
               <CreditCard size={18} color={palette.brand} />
             </View>
@@ -394,7 +394,7 @@ export default function SettingsScreen() {
           >
             <View
               className="h-10 w-10 items-center justify-center rounded-lg"
-              style={{ backgroundColor: "rgba(34,197,94,0.12)" }}
+              style={{ backgroundColor: palette.subtle }}
             >
               <ShieldCheck size={18} color="#22C55E" />
             </View>
@@ -416,7 +416,7 @@ export default function SettingsScreen() {
           >
             <View
               className="h-10 w-10 items-center justify-center rounded-lg"
-              style={{ backgroundColor: "rgba(148,163,184,0.12)" }}
+              style={{ backgroundColor: palette.subtle }}
             >
               <FileText size={18} color="#94A3B8" />
             </View>
@@ -513,11 +513,7 @@ export default function SettingsScreen() {
               </View>
 
               <View
-                className="rounded-xl border p-4"
-                style={{
-                  borderColor: "rgba(239,68,68,0.3)",
-                  backgroundColor: "rgba(239,68,68,0.05)",
-                }}
+                className="rounded-xl bg-card p-4"
               >
                 <Text
                   className="text-sm font-semibold"
@@ -913,7 +909,7 @@ export default function SettingsScreen() {
                     onPress={() => setTheme(opt.v as typeof theme)}
                     className={`flex-row items-center gap-3 rounded-xl border p-4 active:opacity-80 ${
                       selected
-                        ? "border-brand/60 bg-brand/10"
+                        ? "bg-muted"
                         : "border-border bg-background"
                     }`}
                   >
@@ -992,7 +988,7 @@ export default function SettingsScreen() {
             <Button
               variant="outline"
               onPress={handleSignOut}
-              className="h-11 w-full border-destructive/40"
+              className="h-11 w-full"
             >
               <LogOut size={16} color="#EF4444" />
               <Text className="text-sm font-medium text-destructive">

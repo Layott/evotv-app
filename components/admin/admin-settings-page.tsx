@@ -321,7 +321,7 @@ function EmailTemplatesSection() {
               onPress={() => setTemplateKey(k as keyof typeof EMAIL_TEMPLATES)}
               className={`rounded-md border px-3 py-1.5 ${
                 templateKey === k
-                  ? "border-cyan-500 bg-cyan-500/10"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >

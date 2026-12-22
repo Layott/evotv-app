@@ -63,6 +63,7 @@ import { PageHeader } from "./page-header";
 import { HowTo } from "./how-to";
 import { StatusBadge } from "./status-badge";
 import { timeAgo } from "./utils";
+import { LiveBadge } from "@/components/common/live-dot";
 
 const DEFAULT_STREAMER = "EVO TV Channel";
 const DEFAULT_DURATION = "60";
@@ -745,7 +746,7 @@ export function ScheduleManagerPage() {
                 </View>
                 <Pressable
                   onPress={() => prefillFromFile(f)}
-                  className="flex-row items-center gap-1.5 rounded-lg bg-cyan-500/20 bg-cyan-500/15 px-3 py-2"
+                  className="flex-row items-center gap-1.5 rounded-lg bg-muted  px-3 py-2"
                 >
                   <CalendarClock size={12} color="#67e8f9" />
                   <Text className="text-xs font-semibold text-cyan-300">
@@ -806,9 +807,7 @@ export function ScheduleManagerPage() {
                   </Text>
                 </View>
                 {stream.isLive ? (
-                  <StatusBadge tone="red" dot>
-                    LIVE
-                  </StatusBadge>
+                  <LiveBadge />
                 ) : null}
               </View>
               <Text
@@ -831,7 +830,7 @@ export function ScheduleManagerPage() {
               <View className="mt-2 flex-row gap-2">
                 <Pressable
                   onPress={() => setEditing({ stream, startAt, durationMin })}
-                  className="flex-1 flex-row items-center justify-center gap-1.5 rounded-lg bg-cyan-500/20 bg-cyan-500/15 px-3 py-2"
+                  className="flex-1 flex-row items-center justify-center gap-1.5 rounded-lg bg-muted  px-3 py-2"
                 >
                   <Pencil size={12} color="#67e8f9" />
                   <Text className="text-xs font-semibold text-cyan-300">
@@ -947,7 +946,7 @@ export function ScheduleManagerPage() {
         />
 
         {reveal ? (
-          <View className="mb-3 rounded-xl bg-brand/20 p-4">
+          <View className="mb-3 rounded-xl bg-muted p-4">
             <View className="mb-2 flex-row items-center gap-2">
               <KeyRound size={14} color="#46E3CE" />
               <Text className="text-sm font-bold text-brand">
@@ -1007,7 +1006,7 @@ export function ScheduleManagerPage() {
         <View className="rounded-xl border border-border bg-card/40 p-4">
           {playoutFilePath ? (
             <View className="mb-3">
-              <View className="flex-row items-center gap-2 self-start rounded-full bg-cyan-500/25 py-1.5 pl-3 pr-2">
+              <View className="flex-row items-center gap-2 self-start rounded-full bg-muted py-1.5 pl-3 pr-2">
                 <FileVideo size={12} color="#67e8f9" />
                 <Text
                   numberOfLines={1}
@@ -1227,7 +1226,7 @@ export function ScheduleManagerPage() {
               </Text>
             </Button>
             {configDirty ? (
-              <Text className="mt-2 text-center text-[11px] text-amber-400">
+              <Text className="mt-2 text-center text-[11px] text-foreground">
                 Unsaved changes.
               </Text>
             ) : null}
@@ -1391,7 +1390,7 @@ function ScheduleEditorCard({
             onSave(parsed.toISOString(), Math.round(d));
           }}
           disabled={!canSave || !dirty || isPending}
-          className="flex-1 items-center rounded-lg bg-cyan-500/20 bg-cyan-500/15 px-3 py-2"
+          className="flex-1 items-center rounded-lg bg-muted  px-3 py-2"
           style={{ opacity: !canSave || !dirty || isPending ? 0.5 : 1 }}
         >
           <Text className="text-xs font-semibold text-cyan-300">
@@ -1586,7 +1585,7 @@ function DayChip({
     <Pressable
       onPress={onPress}
       className={`items-center rounded-lg border px-3 py-2 ${
-        active ? "border-cyan-500 bg-cyan-500/10" : "border-border bg-card"
+        active ? "bg-muted" : "border-border bg-card"
       }`}
       style={{ minWidth: 64 }}
     >
@@ -1621,13 +1620,11 @@ function KindBadge({ kind }: { kind: EpgRow["kind"] }) {
 function StateBadge({ state }: { state: EpgRow["state"] }) {
   if (state === "live") {
     return (
-      <StatusBadge tone="red" dot>
-        LIVE
-      </StatusBadge>
+      <LiveBadge />
     );
   }
   if (state === "scheduled") {
-    return <StatusBadge tone="amber">Scheduled</StatusBadge>;
+    return <StatusBadge tone="neutral">Scheduled</StatusBadge>;
   }
   return <StatusBadge tone="neutral">Aired</StatusBadge>;
 }

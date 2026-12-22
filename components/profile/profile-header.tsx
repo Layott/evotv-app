@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -170,38 +171,10 @@ export function ProfileHeader({
             {profile.displayName}
           </Text>
           {isPremium ? (
-            <Badge
-              className="border"
-              style={{
-                borderColor: "rgba(245,158,11,0.4)",
-                backgroundColor: "rgba(245,158,11,0.15)",
-              }}
-            >
-              <BadgeCheck size={10} color="#fcd34d" />
-              <Text
-                className="text-xs font-medium"
-                style={{ color: "#fcd34d" }}
-              >
-                Premium
-              </Text>
-            </Badge>
+            <StatusChip tone="positive">Premium</StatusChip>
           ) : null}
           {isAdmin ? (
-            <Badge
-              className="border"
-              style={{
-                borderColor: "rgba(70,227,206,0.4)",
-                backgroundColor: "rgba(70,227,206,0.15)",
-              }}
-            >
-              <ShieldCheck size={10} color="#67e8f9" />
-              <Text
-                className="text-xs font-medium"
-                style={{ color: "#67e8f9" }}
-              >
-                Admin
-              </Text>
-            </Badge>
+            <StatusChip>Admin</StatusChip>
           ) : null}
         </View>
 

@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 
 import type { Match, Team } from "@/lib/types";
+import { LiveBadge } from "@/components/common/live-dot";
 
 export interface BracketViewProps {
   matches: Match[];
@@ -26,7 +27,7 @@ function Row({
     <View
       className="flex-row items-center gap-2 px-3 py-2"
       style={{
-        backgroundColor: win ? "rgba(70,227,206,0.05)" : "transparent",
+        backgroundColor: win ? palette.subtle : "transparent",
       }}
     >
       {team ? (
@@ -44,7 +45,7 @@ function Row({
             style={{
               fontSize: 13,
               fontWeight: "500",
-              color: win ? "#67e8f9" : palette.fg,
+              color: win ? palette.brand : palette.fg,
               flex: 1,
             }}
             numberOfLines={1}
@@ -56,7 +57,7 @@ function Row({
             style={{
               fontSize: 13,
               fontWeight: "700",
-              color: win ? "#67e8f9" : played ? palette.fg : palette.muted,
+              color: win ? palette.brand : played ? palette.fg : palette.muted,
               marginLeft: 8,
               minWidth: 16,
               textAlign: "right",
@@ -104,17 +105,7 @@ function MatchCard({
           Bo{match.bestOf}
         </Text>
         {match.state === "live" ? (
-          <View className="flex-row items-center gap-1">
-            <View
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: 3,
-                backgroundColor: "#ef4444",
-              }}
-            />
-            <Text style={{ fontSize: 10, color: "#fca5a5" }}>Live</Text>
-          </View>
+          <LiveBadge />
         ) : null}
         {match.state === "scheduled" ? (
           <Text style={{ fontSize: 10, color: palette.muted }}>
@@ -150,6 +141,7 @@ function MatchCard({
 }
 
 export function BracketView({ matches, teams }: BracketViewProps) {
+  const palette = useTokens();
   if (matches.length === 0) {
     return (
       <View className="rounded-xl border border-border bg-card p-8">
@@ -180,7 +172,7 @@ export function BracketView({ matches, teams }: BracketViewProps) {
               style={{
                 fontSize: 11,
                 fontWeight: "600",
-                color: "#67e8f9",
+                color: palette.brand,
               }}
             >
               {round}

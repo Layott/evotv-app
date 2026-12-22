@@ -34,6 +34,7 @@ import { PageHeader } from "./page-header";
 import { HowTo } from "./how-to";
 import { StatusBadge } from "./status-badge";
 import { formatCompact, formatNgn, formatNumber, timeAgo } from "./utils";
+import { LiveBadge } from "@/components/common/live-dot";
 
 /**
  * The admin landing screen.
@@ -287,7 +288,7 @@ export function OverviewPage() {
                   <View
                     key={d.date}
                     style={{ height: h }}
-                    className="flex-1 rounded-sm bg-brand/60"
+                    className="flex-1 rounded-sm bg-muted"
                   />
                 );
               })}
@@ -345,9 +346,7 @@ export function OverviewPage() {
                   {s.streamerName}
                 </Text>
               </View>
-              <StatusBadge tone="red" dot>
-                LIVE
-              </StatusBadge>
+              <LiveBadge />
               <Text
                 className="w-12 text-right text-sm text-foreground"
                 style={{ fontVariant: ["tabular-nums"] }}

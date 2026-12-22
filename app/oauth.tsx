@@ -2,6 +2,7 @@ import * as React from "react";
 import { useTokens } from "@/lib/theme/tokens";
 import { ActivityIndicator, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
+import { afterSignIn } from "@/lib/return-path";
 
 /**
  * Deep-link landing screen for OAuth flows.
@@ -18,7 +19,7 @@ export default function OAuthLandingScreen() {
 
   React.useEffect(() => {
     const t = setTimeout(() => {
-      router.replace("/(public)/home");
+      router.replace(afterSignIn());
     }, 100);
     return () => clearTimeout(t);
   }, [router]);

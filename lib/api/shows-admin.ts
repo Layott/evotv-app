@@ -44,7 +44,6 @@ export interface AdminShow {
   socialLinks: SocialLink[];
   totalSeasons: number;
   totalEpisodes: number;
-  rating: number;
   releasedAt: string | null;
   tags: string[];
   isPremium: boolean;

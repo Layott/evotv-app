@@ -96,14 +96,14 @@ export default function CategoriesScreen() {
                     <View
                       className="self-start rounded-md px-2 py-0.5"
                       style={{
-                        backgroundColor: "rgba(70,227,206,0.25)",
+                        backgroundColor: "#46E3CE",
                       }}
                     >
                       <Text
                         style={{
                           fontSize: 10,
                           fontWeight: "600",
-                          color: "#67e8f9",
+                          color: "#05191B",
                         }}
                       >
                         {categoryLabel(g.category)}

@@ -18,6 +18,7 @@ import {
   VolumeX,
 } from "@/components/icons";
 
+import { LockedVideo } from "@/components/stream/locked-video";
 import { getClipById, listTrendingClips } from "@/lib/api/vods";
 import type { Clip } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -86,6 +87,16 @@ function ClipPlayer({
       setPlaying(true);
     }
   };
+
+  if (!clip.mp4Url) {
+    return (
+      <LockedVideo
+        poster={clip.thumbnailUrl}
+        requiresAuth={clip.requiresAuth}
+        requiresPremium={clip.requiresPremium}
+      />
+    );
+  }
 
   return (
     <View className="relative h-full w-full">

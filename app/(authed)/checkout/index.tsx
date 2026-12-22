@@ -3,7 +3,7 @@ import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { ShieldCheck } from "@/components/icons";
+import { Check, ShieldCheck } from "@/components/icons";
 import { toast } from "sonner-native";
 
 import { Button } from "@/components/ui/button";
@@ -117,6 +117,8 @@ export default function CheckoutScreen() {
   const [products, setProducts] = React.useState<Record<string, Product>>({});
   const [loading, setLoading] = React.useState(true);
   const [processing, setProcessing] = React.useState(false);
+  // Ticked to start with (owner, 22 December 2026).
+  const [autoRenew, setAutoRenew] = React.useState(true);
 
   const [fields, setFields] = React.useState<ShippingFields>({
     fullName: user?.displayName ?? "",
@@ -207,7 +209,11 @@ export default function CheckoutScreen() {
     if (isSubscription) {
       if (!planTier) return;
       try {
-        const res = await initPlanCheckout({ plan: planTier.id });
+        const res = await initPlanCheckout({
+          plan: planTier.id,
+          // No box on screen (an older backend) means no monthly charge.
+          autoRenew: Boolean(planTier.renewal) && autoRenew,
+        });
         if (res.redirectUrl) {
           try {
             await WebBrowser.openBrowserAsync(res.redirectUrl);
@@ -226,8 +232,12 @@ export default function CheckoutScreen() {
             toast.error("That plan is not available right now.");
           } else if (err.status === 401) {
             toast.error("Sign in again to upgrade");
-          } else if (err.status === 409) {
-            toast.error("You already have an active subscription");
+          } else if (body?.code === "ALREADY_RENEWING") {
+            toast.error("Premium already renews automatically. See Billing.");
+          } else if (body?.code === "RENEWAL_STOP_FAILED") {
+            toast.error("We could not reach Paystack. Nothing was charged.");
+          } else if (body?.code === "PAYMENT_UNAVAILABLE") {
+            toast.error("We could not reach Paystack. Nothing was charged.");
           } else if (err.status === 422) {
             toast.error(body?.error ?? "Invalid plan");
           } else {
@@ -398,7 +408,9 @@ export default function CheckoutScreen() {
                       EVO TV {planTier?.name}
                     </Text>
                     <Text className="text-xs text-muted-foreground">
-                      One payment for {planTier?.periodDays} days
+                      {autoRenew && planTier?.renewal
+                        ? "Renews every month"
+                        : `One payment for ${planTier?.periodDays} days`}
                     </Text>
                   </View>
                   <Text className="text-sm font-semibold text-foreground">
@@ -469,6 +481,34 @@ export default function CheckoutScreen() {
             </View>
           </View>
         </View>
+
+        {isSubscription && planTier?.renewal ? (
+          <View className="mt-4 px-4">
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: autoRenew }}
+              accessibilityLabel={planTier.renewal.label}
+              onPress={() => setAutoRenew((v) => !v)}
+              className="min-h-11 flex-row items-start gap-3 rounded-2xl bg-card p-5"
+            >
+              <View
+                className={`h-6 w-6 items-center justify-center rounded-md ${
+                  autoRenew ? "bg-brand" : "bg-muted"
+                }`}
+              >
+                {autoRenew ? <Check size={16} color="#000000" /> : null}
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-semibold text-foreground">
+                  {planTier.renewal.label}
+                </Text>
+                <Text className="text-xs leading-5 text-muted-foreground">
+                  {autoRenew ? planTier.renewal.onNote : planTier.renewal.offNote}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        ) : null}
 
         {/* Shipping (cart only) */}
         {!isSubscription ? (
@@ -607,7 +647,9 @@ export default function CheckoutScreen() {
                     Pay with Paystack
                   </Text>
                   <Text className="text-xs text-muted-foreground">
-                    Cards, bank transfer, USSD, Opay.
+                    {isSubscription && autoRenew && planTier?.renewal
+                      ? "Card only."
+                      : "Cards, bank transfer, USSD, Opay."}
                   </Text>
                 </View>
               </View>

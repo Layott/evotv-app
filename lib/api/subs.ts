@@ -24,6 +24,8 @@ export interface Tier {
   /** Premium only, and absent from older backends (R93). */
   comparisons?: TierComparison[];
   promises?: { cancel?: string; refund?: string; reminder?: string };
+  /** The words beside the "Renew automatically" box. Absent from older backends. */
+  renewal?: { label: string; onNote: string; offNote: string };
 }
 
 export interface TierComparison {
@@ -57,7 +59,7 @@ export async function getActiveSubscription(
   return res.subscription;
 }
 
-/** POST /api/subscriptions/cancel - auth required. */
+/** POST /api/subscriptions/cancel - auth required. Also turns off automatic renewal. */
 export function cancelSubscription(_userId?: string): Promise<{ ok: true }> {
   return api<{ ok: true }>("/api/subscriptions/cancel", { method: "POST" });
 }

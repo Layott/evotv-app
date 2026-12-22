@@ -30,6 +30,9 @@ const PROVIDER_LABELS: Record<Subscription["provider"], string> = {
   mock: "Test provider",
 };
 
+/** The server's rule, in its words. */
+const FAILED_CHARGE = "If a monthly charge fails, you keep Premium for 3 days, then it ends.";
+
 export default function BillingScreen() {
   const palette = useTokens();
   const router = useRouter();
@@ -56,16 +59,23 @@ export default function BillingScreen() {
     setCancelling(true);
     try {
       await cancelSubscription();
-      setSub(null);
-      toast.success("Subscription cancelled");
+      // The paid days stay, so the plan stays on screen.
+      setSub((s) =>
+        s
+          ? { ...s, status: s.status === "past_due" ? "past_due" : "canceled", autoRenew: false }
+          : s,
+      );
+      toast.success("Done. Premium runs to the end of the period you paid for.");
     } catch (err) {
-      toast.error("Couldn't cancel subscription", {
+      toast.error("Nothing was changed", {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
       setCancelling(false);
     }
   };
+
+  const day = (iso: string) => new Date(iso).toLocaleDateString();
 
   if (loading) {
     return (
@@ -106,18 +116,16 @@ export default function BillingScreen() {
                     {sub ? "Premium" : "Free plan"}
                   </Text>
                   {sub ? (
-                    <Badge
-                      className="border"
-                      style={{
-                        borderColor: "rgba(56,189,248,0.4)",
-                        backgroundColor: "rgba(56,189,248,0.15)",
-                      }}
-                    >
+                    <Badge style={{ backgroundColor: "rgba(56,189,248,0.15)" }}>
                       <Text
                         className="text-xs font-medium"
                         style={{ color: "#7dd3fc" }}
                       >
-                        Active
+                        {sub.status === "past_due"
+                          ? "Card declined"
+                          : sub.status === "canceled"
+                            ? "Ending"
+                            : "Active"}
                       </Text>
                     </Badge>
                   ) : null}
@@ -126,11 +134,14 @@ export default function BillingScreen() {
                 {sub ? (
                   <>
                     <Text className="mt-1 text-sm text-foreground">
-                      {formatNgn(sub.priceNgn)}/mo
+                      {formatNgn(sub.priceNgn)} paid
                     </Text>
                     <Text className="text-xs text-muted-foreground">
-                      Next charge{" "}
-                      {new Date(sub.currentPeriodEnd).toLocaleDateString()}
+                      {sub.status === "past_due"
+                        ? `Your last payment was declined. ${FAILED_CHARGE} Pay again with another card to carry on.`
+                        : sub.autoRenew
+                          ? `Renews automatically. Your card is charged ${formatNgn(sub.priceNgn)} on ${day(sub.nextChargeAt ?? sub.currentPeriodEnd)}.`
+                          : `Ends ${day(sub.currentPeriodEnd)}. Nothing is charged automatically.`}
                     </Text>
                   </>
                 ) : (
@@ -142,24 +153,36 @@ export default function BillingScreen() {
                 <View className="mt-4 flex-row flex-wrap gap-2">
                   <Button
                     onPress={() => router.push("/(public)/upgrade")}
-                    className="bg-brand"
+                    className="h-11 bg-brand"
                     textClassName="text-black"
                   >
-                    {sub ? "Change plan" : "Upgrade"}
+                    {sub ? "See Premium" : "Upgrade"}
                   </Button>
-                  {sub ? (
+                  {sub && sub.status !== "canceled" && (sub.autoRenew || sub.status === "active") ? (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="outline" disabled={cancelling}>
-                          {cancelling ? "Cancelling…" : "Cancel subscription"}
+                        <Button
+                          className="h-11 bg-secondary"
+                          textClassName="text-foreground"
+                          disabled={cancelling}
+                        >
+                          {cancelling
+                            ? "Working"
+                            : sub.autoRenew
+                              ? "Turn off automatic renewal"
+                              : "Cancel subscription"}
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Cancel Premium?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            {sub.autoRenew ? "Turn off automatic renewal?" : "Cancel Premium?"}
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
-                            Your Premium access ends immediately and your
-                            account returns to the Free plan.
+                            {sub.autoRenew ? "Your card is not charged again. " : ""}
+                            {sub.status === "past_due"
+                              ? FAILED_CHARGE
+                              : `Premium stays until ${day(sub.currentPeriodEnd)}.`}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -168,7 +191,7 @@ export default function BillingScreen() {
                             className="bg-destructive"
                             onPress={() => void handleCancel()}
                           >
-                            Confirm cancel
+                            {sub.autoRenew ? "Turn it off" : "Confirm cancel"}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -197,7 +220,9 @@ export default function BillingScreen() {
                     {PROVIDER_LABELS[sub.provider]}
                   </Text>
                   <Text className="text-xs text-muted-foreground">
-                    Billed automatically each period
+                    {sub.autoRenew
+                      ? "Keeps your card for the monthly charge. EVO TV never sees the number."
+                      : "Asks for your card each time you pay."}
                   </Text>
                 </View>
               </View>

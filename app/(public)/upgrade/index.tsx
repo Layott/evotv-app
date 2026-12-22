@@ -38,24 +38,33 @@ import {
  * section for creators. No columns, no flag, no checkmarks.
  */
 
-const FAQ = [
-  {
-    q: "Can I cancel anytime?",
-    a: "Yes. Your benefits continue to the end of the period you have paid for, and nothing renews after that.",
-  },
-  {
-    q: "Which payment methods work?",
-    a: "Card and bank transfer through Paystack. Card details never touch EVO TV's servers.",
-  },
-  {
-    q: "What happens to my account if I stop paying?",
-    a: "Nothing is deleted. You drop back to Free, keep your follows, watch history and profile, and the ads come back.",
-  },
-  {
-    q: "Do I need to pay to chat?",
-    a: "No. Chat is free on every stream. Premium also lifts slow mode.",
-  },
-];
+/**
+ * The questions. The two about money are answered in the server's own words, so
+ * the app never says something the server has stopped doing; an older server
+ * sends none, and those questions are left out.
+ */
+function faqFor(premium: Tier | undefined) {
+  const money = [
+    { q: "Can I cancel anytime?", a: premium?.promises?.cancel },
+    {
+      q: "Which payment methods work?",
+      a: premium?.renewal
+        ? `Renewing automatically: ${premium.renewal.onNote} Without it: ${premium.renewal.offNote}`
+        : undefined,
+    },
+  ];
+  return [
+    ...money.filter((f): f is { q: string; a: string } => Boolean(f.a)),
+    {
+      q: "What happens to my account if I stop paying?",
+      a: "Nothing is deleted. You drop back to Free, keep your follows, watch history and profile, and the ads come back.",
+    },
+    {
+      q: "Do I need to pay to chat?",
+      a: "No. Chat is free on every stream. Premium also lifts slow mode.",
+    },
+  ];
+}
 
 /**
  * One plan, full width.
@@ -206,7 +215,7 @@ export default function UpgradeScreen() {
           </Text>
           <View className="rounded-2xl bg-card px-4">
             <Accordion type="single" collapsible>
-              {FAQ.map((f, i) => (
+              {faqFor(premium).map((f, i) => (
                 <AccordionItem key={f.q} value={`q-${i}`}>
                   <AccordionTrigger>{f.q}</AccordionTrigger>
                   <AccordionContent>{f.a}</AccordionContent>

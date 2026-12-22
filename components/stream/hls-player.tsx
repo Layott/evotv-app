@@ -8,6 +8,7 @@ import { Maximize, Pause, Play, Volume2, VolumeX } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useScreenSeat } from "@/hooks/useScreenSeat";
 import { ViewerMark } from "@/components/stream/viewer-mark";
+import { fullscreenMark } from "@/lib/playback-model";
 
 export interface HlsPlayerProps {
   src: string;
@@ -281,6 +282,9 @@ export function HlsPlayer({
         allowsFullscreen
         allowsPictureInPicture={!premium}
         startsPictureInPictureAutomatically={!premium}
+        // The system fullscreen player is its own Android screen, out of reach of anything drawn here, so the
+        // native side draws the code there (patches/expo-video). An older build ignores this.
+        viewerMark={seat.code ? fullscreenMark(seat.code) : undefined}
         onFullscreenExit={() => {
           setFullscreenChrome(false);
         }}

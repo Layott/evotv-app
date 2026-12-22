@@ -180,19 +180,16 @@ export default function EventDetailScreen() {
             <Pressable
               onPress={toggleRemind}
               disabled={event.status === "completed"}
-              className="flex-row items-center gap-2 rounded-md border px-4 py-2 active:opacity-80"
+              className="h-12 flex-row items-center gap-2 rounded-md px-4 active:opacity-80"
               style={{
-                borderColor: reminded
-                  ? "rgba(70,227,206,0.5)"
-                  : palette.subtle,
                 backgroundColor: reminded
-                  ? "rgba(70,227,206,0.1)"
-                  : "rgba(15,15,15,0.6)",
+                  ? "#46E3CE"
+                  : palette.subtle,
                 opacity: event.status === "completed" ? 0.5 : 1,
               }}
             >
               {reminded ? (
-                <Bell size={16} color="#67e8f9" />
+                <Bell size={16} color="#05191B" />
               ) : (
                 <BellOff size={16} color={palette.fg} />
               )}
@@ -200,7 +197,7 @@ export default function EventDetailScreen() {
                 style={{
                   fontSize: 13,
                   fontWeight: "600",
-                  color: reminded ? "#67e8f9" : palette.fg,
+                  color: reminded ? "#05191B" : palette.fg,
                 }}
               >
                 {reminded ? "Reminder on" : "Remind me"}

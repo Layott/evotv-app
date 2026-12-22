@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -85,7 +86,7 @@ function PlanRow({ tier, onPress }: { tier: Tier; onPress: () => void }) {
       </View>
 
       <Button
-        className="mt-1 h-11 w-full bg-secondary"
+        className="mt-1 h-12 w-full bg-secondary"
         textClassName="text-foreground font-semibold"
         onPress={onPress}
       >
@@ -98,11 +99,15 @@ function PlanRow({ tier, onPress }: { tier: Tier; onPress: () => void }) {
 export default function UpgradeScreen() {
   const palette = useTokens();
   const router = useRouter();
+  const { includedPlans, loading: checking } = useEntitlements();
   const tiersQ = useQuery({ queryKey: ["tiers"], queryFn: () => listTiers() });
 
   const tiers = tiersQ.data ?? [];
   const premium = premiumPlan(tiers);
-  const otherPlans = tiers.filter((t) => isOnSale(t) && t.id !== premium?.id);
+  // Nothing the account already carries is offered for money.
+  const otherPlans = tiers.filter(
+    (t) => isOnSale(t) && t.id !== premium?.id && !includedPlans.includes(t.id) && !checking,
+  );
   const scroller = React.useRef<ScrollView>(null);
   const othersAt = React.useRef(0);
 

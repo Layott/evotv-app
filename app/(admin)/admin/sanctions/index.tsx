@@ -90,7 +90,7 @@ export default function SanctionsListScreen() {
                 onPress={() => setFilter(t.value)}
                 className={`rounded-full border px-3 py-1.5 ${
                   filter === t.value
-                    ? "border-brand bg-brand/15"
+                    ? "bg-muted"
                     : "border-border bg-card"
                 }`}
               >

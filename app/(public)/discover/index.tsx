@@ -59,19 +59,18 @@ function Chip({
   return (
     <Pressable
       onPress={onPress}
-      className="rounded-full border px-3 py-1 active:opacity-70"
+      className="rounded-full px-3 py-1 active:opacity-70"
       style={{
-        borderColor: active ? "rgba(70,227,206,0.5)" : palette.subtle,
         backgroundColor: active
-          ? "rgba(70,227,206,0.1)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
       }}
     >
       <Text
         style={{
           fontSize: 12,
           fontWeight: "500",
-          color: active ? "#67e8f9" : palette.muted,
+          color: active ? "#05191B" : palette.muted,
           textTransform: "capitalize",
         }}
       >
@@ -319,7 +318,7 @@ export default function DiscoverScreen() {
                           {typeof s.viewerCount === "number" ? (
                             <View
                               className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                              style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+                              style={{ backgroundColor: "#000000" }}
                             >
                               <Eye size={11} color={palette.fg} />
                               <Text
@@ -394,7 +393,7 @@ export default function DiscoverScreen() {
                           />
                           <View
                             className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                            style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+                            style={{ backgroundColor: "#000000" }}
                           >
                             <Clock size={11} color={palette.fg} />
                             <Text

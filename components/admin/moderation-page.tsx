@@ -45,7 +45,7 @@ type ModerationTab = ReportStatus | "rules";
 
 function categoryTone(c: string): "red" | "amber" | "blue" | "neutral" {
   if (c === "csam" || c === "illegal" || c === "abuse") return "red";
-  if (c === "copyright" || c === "impersonation") return "amber";
+  if (c === "copyright" || c === "impersonation") return "neutral";
   if (c === "spam") return "blue";
   return "neutral";
 }
@@ -103,7 +103,7 @@ function ReportCard({
       </Text>
 
       {report.targetPreview ? (
-        <View className="mt-2 rounded-md bg-amber-500/20 bg-amber-500/5 p-2">
+        <View className="mt-2 rounded-md bg-muted  p-2">
           <Text className="text-[10px] font-bold text-amber-400">
             Reported message
           </Text>
@@ -142,7 +142,7 @@ function ReportCard({
           <View className="flex-row gap-2">
             <Button
               size="sm"
-              className="flex-1 bg-emerald-500"
+              className="h-12 flex-1 bg-brand-400"
               onPress={() => onResolve(notes)}
             >
               <Check size={12} color="#000" />
@@ -153,7 +153,7 @@ function ReportCard({
             <Button
               size="sm"
               variant="outline"
-              className="flex-1 border-border bg-card"
+              className="h-12 flex-1 bg-card"
               onPress={() => onDismiss(notes)}
             >
               <X size={12} color="#EAF6F5" />
@@ -276,9 +276,9 @@ export function ModerationPage() {
             <Pressable
               key={t.value}
               onPress={() => setStatus(t.value)}
-              className={`flex-1 rounded-md border px-3 py-2 ${
+              className={`h-12 flex-1 justify-center rounded-md px-3 ${
                 status === t.value
-                  ? "border-brand bg-brand/15"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -302,8 +302,8 @@ export function ModerationPage() {
                 setSelectMode((v) => !v);
                 setSelectedIds(new Set());
               }}
-              className={`rounded-md border px-3 py-1.5 ${
-                selectMode ? "border-brand bg-brand/15" : "border-border bg-card"
+              className={`h-12 justify-center rounded-md px-3 ${
+                selectMode ? "bg-muted" : "border-border bg-card"
               }`}
             >
               <Text
@@ -327,9 +327,9 @@ export function ModerationPage() {
                     })
                   }
                   disabled={bulkMut.isPending}
-                  className="ml-auto rounded-md bg-emerald-500/20 bg-emerald-500/15 px-3 py-1.5"
+                  className="ml-auto h-12 justify-center rounded-md bg-brand-400 px-3"
                 >
-                  <Text className="text-xs font-semibold text-emerald-400">
+                  <Text className="text-xs font-semibold text-ink">
                     Resolve all
                   </Text>
                 </Pressable>
@@ -341,7 +341,7 @@ export function ModerationPage() {
                     })
                   }
                   disabled={bulkMut.isPending}
-                  className="rounded-md border border-border bg-card px-3 py-1.5"
+                  className="h-12 justify-center rounded-md bg-card px-3"
                 >
                   <Text className="text-xs text-foreground">Dismiss</Text>
                 </Pressable>

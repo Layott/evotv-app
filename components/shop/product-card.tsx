@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -51,17 +52,7 @@ export function ProductCard({ product }: { product: Product }) {
         </View>
         {product.featured ? (
           <View className="absolute right-2 top-2">
-            <Badge
-              style={{
-                borderColor: "rgba(245,158,11,0.4)",
-                backgroundColor: "rgba(245,158,11,0.2)",
-              }}
-              textClassName="text-xs"
-            >
-              <Text style={{ fontSize: 10, color: "#fcd34d", fontWeight: "600" }}>
-                Featured
-              </Text>
-            </Badge>
+            <StatusChip tone="positive">Featured</StatusChip>
           </View>
         ) : null}
       </View>

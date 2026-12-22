@@ -275,7 +275,7 @@ export function LowerThird({
             {`Up next ${copy.startLabel}`}
           </Text>
         </View>
-        <View className="rounded-xl bg-black/90 px-3 py-2">
+        <View className="rounded-xl bg-black px-3 py-2">
           <Text numberOfLines={1} className="text-base font-black text-white">
             {copy.title}
           </Text>

@@ -170,7 +170,7 @@ export default function AuditLogScreen() {
               onPress={() => setFilter(f.value)}
               className={`px-3 py-1.5 rounded-full border ${
                 filter === f.value
-                  ? "border-brand bg-brand/15"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -187,7 +187,7 @@ export default function AuditLogScreen() {
             onPress={() => setShowAdvanced((v) => !v)}
             className={`px-3 py-1.5 rounded-full border flex-row items-center gap-1.5 ${
               showAdvanced
-                ? "border-brand bg-brand/15"
+                ? "bg-muted"
                 : "border-border bg-card"
             }`}
           >
@@ -203,10 +203,10 @@ export default function AuditLogScreen() {
           <Pressable
             onPress={handleExport}
             disabled={exporting}
-            className="px-3 py-1.5 rounded-full bg-emerald-500/25 flex-row items-center gap-1.5"
+            className="px-3 py-1.5 rounded-full bg-brand-400 flex-row items-center gap-1.5"
           >
-            <Download size={11} color="#10B981" />
-            <Text className="text-xs font-semibold text-emerald-400">
+            <Download size={11} color="#05191B" />
+            <Text className="text-xs font-semibold text-ink">
               {exporting ? "Exporting…" : "CSV"}
             </Text>
           </Pressable>

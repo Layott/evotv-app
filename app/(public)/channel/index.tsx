@@ -113,7 +113,7 @@ export default function ChannelScreen() {
                 <View
                   className="rounded-md px-2 py-0.5"
                   style={{
-                    backgroundColor: "rgba(15,15,15,0.8)",
+                    backgroundColor: palette.subtle,
                   }}
                 >
                   <Text
@@ -131,7 +131,7 @@ export default function ChannelScreen() {
               <View
                 className="rounded-md px-2 py-0.5"
                 style={{
-                  backgroundColor: "rgba(70,227,206,0.25)",
+                  backgroundColor: "#46E3CE",
                 }}
               >
                 <Text
@@ -139,7 +139,7 @@ export default function ChannelScreen() {
                     fontSize: 10,
                     fontWeight: "600",
                     letterSpacing: 1,
-                    color: "#67e8f9",
+                    color: "#05191B",
                   }}
                 >
                   FLAGSHIP
@@ -246,7 +246,7 @@ export default function ChannelScreen() {
                   key={row.id}
                   className="flex-row items-center justify-between gap-3 px-4 py-3"
                   style={{
-                    backgroundColor: i % 2 === 0 ? "rgba(15,15,15,0.3)" : "transparent",
+                    backgroundColor: i % 2 === 0 ? palette.surface : "transparent",
                     borderBottomWidth: i < scheduleRows.length - 1 ? 1 : 0,
                     borderBottomColor: palette.subtle,
                   }}
@@ -266,7 +266,7 @@ export default function ChannelScreen() {
                   <View
                     className="rounded-md px-2 py-0.5"
                     style={{
-                      backgroundColor: "rgba(15,15,15,0.5)",
+                      backgroundColor: palette.surface,
                     }}
                   >
                     <Text
@@ -332,7 +332,7 @@ export default function ChannelScreen() {
                       {typeof s.viewerCount === "number" ? (
                         <View
                           className="absolute right-2 top-2 rounded-md px-1.5 py-0.5"
-                          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+                          style={{ backgroundColor: "#000000" }}
                         >
                           <Text
                             style={{ fontSize: 10, color: palette.fg }}
@@ -437,14 +437,14 @@ export default function ChannelScreen() {
                   <View
                     className="rounded-md px-1.5 py-0.5"
                     style={{
-                      backgroundColor: "rgba(70,227,206,0.25)",
+                      backgroundColor: "#46E3CE",
                     }}
                   >
                     <Text
                       style={{
                         fontSize: 10,
                         fontWeight: "600",
-                        color: "#67e8f9",
+                        color: "#05191B",
                       }}
                     >
                       Tier {e.tier.toUpperCase()}

@@ -99,7 +99,7 @@ export default function AdminCreatorProgramScreen() {
               onPress={() => setFilter(t.value)}
               className={`mr-2 rounded-full border px-3 py-1.5 ${
                 filter === t.value
-                  ? "border-brand/60 bg-brand/10"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -254,7 +254,7 @@ function ApplicationCard({
             <Pressable
               onPress={() => onReview("in_review")}
               disabled={disabled || row.status === "in_review"}
-              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-amber-500/25 px-3 py-2 active:opacity-80"
+              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-muted px-3 py-2 active:opacity-80"
             >
               <Clock size={13} color="#F59E0B" />
               <Text className="text-xs font-semibold text-amber-300">
@@ -264,20 +264,20 @@ function ApplicationCard({
             <Pressable
               onPress={() => onReview("approved")}
               disabled={disabled || row.status === "approved"}
-              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-emerald-500/25 px-3 py-2 active:opacity-80"
+              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-brand-400 px-3 py-2 active:opacity-80"
             >
-              <Check size={13} color="#34D399" />
-              <Text className="text-xs font-semibold text-emerald-300">
+              <Check size={13} color="#05191B" />
+              <Text className="text-xs font-semibold text-ink">
                 Approve
               </Text>
             </Pressable>
             <Pressable
               onPress={() => onReview("rejected")}
               disabled={disabled || row.status === "rejected"}
-              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-rose-500/25 px-3 py-2 active:opacity-80"
+              className="flex-1 flex-row items-center justify-center gap-1 rounded-full bg-red-600 px-3 py-2 active:opacity-80"
             >
-              <X size={13} color="#EF4444" />
-              <Text className="text-xs font-semibold text-rose-300">
+              <X size={13} color="#FFFFFF" />
+              <Text className="text-xs font-semibold text-white">
                 Reject
               </Text>
             </Pressable>

@@ -114,7 +114,7 @@ export default function ResetPasswordScreen() {
             <View
               className="h-14 w-14 items-center justify-center rounded-2xl"
               style={{
-                backgroundColor: "rgba(70,227,206,0.25)",
+                backgroundColor: palette.subtle,
               }}
             >
               <ShieldCheck color={palette.brand} size={26} />

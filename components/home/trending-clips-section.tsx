@@ -105,7 +105,7 @@ export function TrendingClips({ clips, loading }: TrendingClipsProps) {
                     style={{
                       width: 28,
                       height: 28,
-                      backgroundColor: "rgba(255,255,255,0.2)",
+                      backgroundColor: palette.subtle,
                     }}
                   >
                     <ImageWithFallback
@@ -128,7 +128,7 @@ export function TrendingClips({ clips, loading }: TrendingClipsProps) {
                     style={{
                       width: 40,
                       height: 40,
-                      backgroundColor: "rgba(70,227,206,0.85)",
+                      backgroundColor: palette.brand,
                     }}
                   >
                     <Play size={18} color={palette.bg} />

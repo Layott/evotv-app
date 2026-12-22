@@ -167,7 +167,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
             <View className="flex-row items-center gap-3">
               <View
                 className="h-10 w-10 rounded-full items-center justify-center"
-                style={{ backgroundColor: "rgba(70,227,206, 0.15)" }}
+                style={{ backgroundColor: palette.subtle }}
               >
                 <UserIcon size={18} color={palette.brand} />
               </View>
@@ -217,7 +217,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
                       >
                         <View
                           className="h-8 w-8 rounded-md items-center justify-center"
-                          style={{ backgroundColor: "rgba(70,227,206, 0.10)" }}
+                          style={{ backgroundColor: palette.subtle }}
                         >
                           <Icon size={16} color={palette.brand} />
                         </View>
@@ -227,11 +227,11 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
                         {item.premium ? (
                           <View
                             className="rounded px-1.5 py-0.5"
-                            style={{ backgroundColor: "rgba(234, 179, 8, 0.15)" }}
+                            style={{ backgroundColor: palette.brand }}
                           >
                             <Text
                               className="text-[10px] font-semibold"
-                              style={{ color: "#EAB308" }}
+                              style={{ color: palette.bg }}
                             >
                               PREMIUM
                             </Text>
@@ -262,7 +262,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
               >
                 <View
                   className="h-8 w-8 rounded-md items-center justify-center"
-                  style={{ backgroundColor: "rgba(239, 68, 68, 0.12)" }}
+                  style={{ backgroundColor: palette.subtle }}
                 >
                   <LogOut size={16} color="#EF4444" />
                 </View>
@@ -280,7 +280,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
               >
                 <View
                   className="h-8 w-8 rounded-md items-center justify-center"
-                  style={{ backgroundColor: "rgba(70,227,206, 0.12)" }}
+                  style={{ backgroundColor: palette.subtle }}
                 >
                   <LogIn size={16} color={palette.brand} />
                 </View>
@@ -298,7 +298,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
               >
                 <View
                   className="h-8 w-8 rounded-md items-center justify-center"
-                  style={{ backgroundColor: "rgba(168, 85, 247, 0.12)" }}
+                  style={{ backgroundColor: palette.subtle }}
                 >
                   <Repeat size={16} color="#A855F7" />
                 </View>

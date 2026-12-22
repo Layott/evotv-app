@@ -21,7 +21,6 @@ import { PILLAR_LABELS } from "@/lib/types";
 import { formatDateOnly } from "@/lib/utils";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 function formatRuntime(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -85,7 +84,7 @@ function EpisodeRow({
       </View>
       <View
         className="h-9 w-9 items-center justify-center rounded-full"
-        style={{ backgroundColor: BRAND_RGBA(0.3) }}
+        style={{ backgroundColor: "#103133" }}
       >
         <Play size={16} color={BRAND} />
       </View>
@@ -256,8 +255,8 @@ export default function ShowLandingScreen() {
 
           <View className="flex-row items-center gap-3 flex-wrap">
             <View className="flex-row items-center gap-1">
-              <Star size={12} color="#fbbf24" />
-              <Text className="text-xs font-semibold" style={{ color: "#fbbf24" }}>
+              <Star size={12} color="#46E3CE" />
+              <Text className="text-xs font-semibold" style={{ color: "#46E3CE" }}>
                 {show.rating.toFixed(1)}
               </Text>
             </View>
@@ -339,17 +338,16 @@ export default function ShowLandingScreen() {
                   <Pressable
                     key={s.id}
                     onPress={() => setActiveSeasonId(s.id)}
-                    className="rounded-full border px-3 py-1.5"
+                    className="rounded-full px-3 py-1.5"
                     style={{
-                      borderColor: active ? BRAND_RGBA(0.5) : palette.subtle,
                       backgroundColor: active
-                        ? BRAND_RGBA(0.1)
-                        : "rgba(15,15,15,0.6)",
+                        ? "#46E3CE"
+                        : palette.subtle,
                     }}
                   >
                     <Text
                       className="text-xs font-medium"
-                      style={{ color: active ? BRAND : palette.muted }}
+                      style={{ color: active ? "#05191B" : palette.muted }}
                     >
                       Season {s.seasonNumber} · {s.title}
                     </Text>

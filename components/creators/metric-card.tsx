@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
 export type MetricAccent = "sky" | "amber" | "emerald" | "rose" | "brand";
 
 const ACCENT: Record<MetricAccent, string> = {
-  sky: "text-sky-300 bg-sky-500/15 bg-sky-500/20",
-  amber: "text-amber-300 bg-amber-500/15 bg-amber-500/20",
-  emerald: "text-emerald-300 bg-emerald-500/15 bg-emerald-500/20",
-  rose: "text-rose-300 bg-rose-500/15 bg-rose-500/20",
-  brand: "text-brand bg-brand/15 bg-brand/20",
+  sky: "bg-muted",
+  amber: "bg-muted",
+  emerald: "bg-muted",
+  rose: "bg-muted",
+  brand: "bg-muted",
 };
 
 const ACCENT_COLORS: Record<MetricAccent, string> = {
@@ -64,18 +64,18 @@ export function MetricCard({
           <View
             className={cn(
               "mb-0.5 flex-row items-center gap-0.5 rounded-full px-1.5 py-0.5",
-              positive ? "bg-emerald-500/15" : "bg-rose-500/15",
+              positive ? "bg-brand-400" : "bg-red-600",
             )}
           >
             {positive ? (
-              <ArrowUpRight size={10} color="#6EE7B7" />
+              <ArrowUpRight size={10} color="#05191B" />
             ) : (
-              <ArrowDownRight size={10} color="#FDA4AF" />
+              <ArrowDownRight size={10} color="#FFFFFF" />
             )}
             <Text
               className={cn(
                 "text-[10px] font-bold",
-                positive ? "text-emerald-300" : "text-rose-300",
+                positive ? "text-ink" : "text-white",
               )}
             >
               {Math.abs(delta).toFixed(1)}%

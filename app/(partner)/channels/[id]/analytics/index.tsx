@@ -62,7 +62,7 @@ export default function ChannelAnalyticsScreen() {
                 className={cn(
                   "rounded-full border px-3 py-1.5",
                   period === opt.value
-                    ? "border-brand/50 bg-brand/10"
+                    ? "bg-muted"
                     : "bg-card",
                 )}
               >
@@ -85,8 +85,8 @@ export default function ChannelAnalyticsScreen() {
               <Skeleton className="h-44 rounded-2xl" />
             </View>
           ) : analyticsQ.isError ? (
-            <View className="mt-5 rounded-xl bg-rose-500/20 bg-rose-500/5 p-4">
-              <Text className="text-sm text-rose-300">
+            <View className="mt-5 rounded-xl bg-red-600  p-4">
+              <Text className="text-sm text-white">
                 {(analyticsQ.error as Error)?.message ?? "Failed to load analytics"}
               </Text>
             </View>

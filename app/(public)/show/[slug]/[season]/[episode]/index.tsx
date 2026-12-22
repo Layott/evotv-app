@@ -17,7 +17,6 @@ import {
 import { useAuth } from "@/components/providers";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 function formatRuntime(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -172,7 +171,7 @@ export default function EpisodePlayerScreen() {
               onPress={() => setSkipDismissed(true)}
               className="absolute bottom-12 right-4 flex-row items-center gap-1.5 rounded-md px-3 py-2 active:opacity-80"
               style={{
-                backgroundColor: "rgba(0,0,0,0.7)",
+                backgroundColor: "#000000",
               }}
             >
               <Forward size={14} color={BRAND} />

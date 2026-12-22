@@ -1,4 +1,5 @@
 import * as React from "react";
+import { roleLabel } from "@/lib/auth/roles";
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { ExternalLink, Search, Shield, ShieldOff, X } from "@/components/icons";
@@ -8,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   listAdminUsers,
+  listRoles,
   patchUserRole,
   listUserSanctions,
   sanctionUser,
@@ -31,30 +33,11 @@ function roleTone(
   role: AdminAssignableRole,
 ): "emerald" | "amber" | "blue" | "neutral" {
   if (role === "admin" || role === "head_admin") return "emerald";
-  if (role === "premium") return "amber";
+  if (role === "premium") return "neutral";
   if (role === "moderator" || role === "finance_admin" || role === "support_admin")
     return "blue";
   return "neutral";
 }
-
-const ROLE_FILTERS: Array<"all" | AdminAssignableRole> = [
-  "all",
-  "user",
-  "premium",
-  "moderator",
-  "admin",
-];
-
-const ALL_ROLES: AdminAssignableRole[] = [
-  "user",
-  "premium",
-  "creator",
-  "support_admin",
-  "moderator",
-  "finance_admin",
-  "admin",
-  "head_admin",
-];
 
 const SANCTION_OPTIONS: { kind: SanctionKind; label: string; desc: string }[] = [
   { kind: "chat_banned", label: "Chat ban", desc: "Block from chat in all streams + parties" },
@@ -71,6 +54,14 @@ export function UsersRolesPage() {
     "all",
   );
   const [selected, setSelected] = React.useState<AdminUserRow | null>(null);
+
+  // Which roles can be handed out is the server's answer, never a list here.
+  const rolesQuery = useQuery({ queryKey: ["admin-roles"], queryFn: listRoles, staleTime: 300_000 });
+  const assignable = (rolesQuery.data ?? []).filter((r) => r.assignable);
+  const roleFilters: Array<"all" | AdminAssignableRole> = [
+    "all",
+    ...assignable.map((r) => r.value as AdminAssignableRole),
+  ];
 
   React.useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
@@ -177,14 +168,14 @@ export function UsersRolesPage() {
           />
         </View>
 
-        <View className="mb-3 flex-row items-center gap-1.5">
-          {ROLE_FILTERS.map((r) => (
+        <View className="mb-3 flex-row flex-wrap items-center gap-1.5">
+          {roleFilters.map((r) => (
             <Pressable
               key={r}
               onPress={() => setRoleFilter(r)}
               className={`rounded-full border px-3 py-1 ${
                 roleFilter === r
-                  ? "border-cyan-500 bg-cyan-500/10"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -193,7 +184,7 @@ export function UsersRolesPage() {
                   roleFilter === r ? "text-cyan-300" : "text-muted-foreground"
                 }`}
               >
-                {r === "all" ? "All" : r}
+                {r === "all" ? "All" : roleLabel(r)}
               </Text>
             </Pressable>
           ))}
@@ -326,7 +317,7 @@ export function UsersRolesPage() {
                   Role
                 </Text>
                 <View className="flex-row flex-wrap gap-1.5">
-                  {ALL_ROLES.map((r) => (
+                  {assignable.map(({ value }) => value as AdminAssignableRole).map((r) => (
                     <Pressable
                       key={r}
                       disabled={roleMutation.isPending}
@@ -335,7 +326,7 @@ export function UsersRolesPage() {
                       }
                       className={`rounded-md border px-3 py-1.5 ${
                         selected.role === r
-                          ? "border-cyan-500 bg-cyan-500/10"
+                          ? "bg-muted"
                           : "border-border bg-card"
                       }`}
                       style={{ opacity: roleMutation.isPending ? 0.5 : 1 }}
@@ -353,7 +344,7 @@ export function UsersRolesPage() {
                   ))}
                 </View>
 
-                <View className="mt-5 rounded-lg bg-amber-500/20 bg-amber-500/5 p-3">
+                <View className="mt-5 rounded-lg bg-muted  p-3">
                   <View className="mb-2 flex-row items-center gap-2">
                     <Shield size={14} color="#F59E0B" />
                     <Text className="text-sm font-semibold text-foreground">
@@ -435,7 +426,7 @@ export function UsersRolesPage() {
                             kind: opt.kind,
                           })
                         }
-                        className="rounded-md bg-destructive/25 px-3 py-1.5"
+                        className="rounded-md bg-red-600 px-3 py-1.5"
                         style={{
                           opacity:
                             !sanctionReason.trim() ||

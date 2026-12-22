@@ -31,14 +31,14 @@ function tierStyle(t: string): {
   switch (t) {
     case "s":
       return {
-        backgroundColor: "rgba(245,158,11,0.3)",
-        color: "#fcd34d",
+        backgroundColor: "#46E3CE",
+        color: "#05191B",
       };
     case "a":
     case "b":
       return {
-        backgroundColor: "rgba(70,227,206,0.3)",
-        color: "#67e8f9",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
       };
     default:
       return {

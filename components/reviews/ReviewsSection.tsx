@@ -134,7 +134,7 @@ function ReviewForm({
             accessibilityRole="button"
             accessibilityLabel={`${n} ${n === 1 ? "star" : "stars"}`}
             accessibilityState={{ selected: draft.rating === n }}
-            className="h-11 w-11 items-center justify-center"
+            className="h-12 w-11 items-center justify-center"
           >
             <RatingStar
               size={28}
@@ -171,7 +171,7 @@ function ReviewForm({
         <Pressable
           onPress={onCancel}
           accessibilityRole="button"
-          className="h-11 items-center justify-center active:opacity-70"
+          className="h-12 items-center justify-center active:opacity-70"
         >
           <Text className="text-sm text-muted-foreground">Cancel</Text>
         </Pressable>
@@ -193,7 +193,7 @@ function TextAction({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="h-11 min-w-11 justify-center active:opacity-70"
+      className="h-12 min-w-11 justify-center active:opacity-70"
     >
       <Text
         className={`text-sm font-medium ${danger ? "text-destructive" : "text-foreground"}`}
@@ -248,7 +248,7 @@ function ReviewRow({
               onPress={open}
               accessibilityRole="button"
               accessibilityLabel={`Report the review by ${name}`}
-              className="h-11 justify-center self-start active:opacity-70"
+              className="h-12 justify-center self-start active:opacity-70"
             >
               <Text className="text-xs text-muted-foreground">Report</Text>
             </Pressable>
@@ -490,7 +490,7 @@ function ReviewsBlock({ targetType, targetId, title = "Reviews" }: SectionProps)
               onPress={() => void q.fetchNextPage()}
               disabled={q.isFetchingNextPage}
               accessibilityRole="button"
-              className="h-11 items-center justify-center rounded-xl bg-secondary active:opacity-80"
+              className="h-12 items-center justify-center rounded-xl bg-secondary active:opacity-80"
             >
               <Text className="text-sm font-medium text-foreground">
                 {q.isFetchingNextPage ? "Loading" : "More reviews"}

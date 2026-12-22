@@ -12,7 +12,6 @@ import type { ContentPillar, Show } from "@/lib/types";
 import { PILLAR_LABELS } from "@/lib/types";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 /*
  * There is deliberately no colour per pillar here any more.
@@ -53,14 +52,14 @@ function HeroCard({ show }: { show: Show }) {
             <View
               className="rounded-md px-1.5 py-0.5"
               style={{
-                backgroundColor: BRAND_RGBA(0.3),
+                backgroundColor: "#46E3CE",
               }}
             >
               <Text
                 style={{
                   fontSize: 9,
                   fontWeight: "700",
-                  color: BRAND,
+                  color: "#05191B",
                 }}
               >
                 {show.originType === "evo_original"
@@ -92,8 +91,8 @@ function HeroCard({ show }: { show: Show }) {
           </Text>
           <View className="mt-1 flex-row items-center gap-3">
             <View className="flex-row items-center gap-1">
-              <Star size={11} color="#fbbf24" />
-              <Text className="text-[11px] font-semibold" style={{ color: "#fbbf24" }}>
+              <Star size={11} color="#46E3CE" />
+              <Text className="text-[11px] font-semibold" style={{ color: "#46E3CE" }}>
                 {show.rating.toFixed(1)}
               </Text>
             </View>
@@ -142,7 +141,7 @@ function ShowPosterCard({ show }: { show: Show }) {
           {show.title}
         </Text>
         <View className="mt-1 flex-row items-center gap-1">
-          <Star size={9} color="#fbbf24" />
+          <Star size={9} color="#46E3CE" />
           <Text className="text-[10px] text-muted-foreground">
             {show.rating.toFixed(1)} · S{show.totalSeasons}
           </Text>

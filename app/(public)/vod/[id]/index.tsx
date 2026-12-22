@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Share, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -92,7 +93,7 @@ function PaywallOverlay({ vod, onUpgrade }: PaywallProps) {
       >
         <View
           className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-          style={{ backgroundColor: "#f59e0b" }}
+          style={{ backgroundColor: "#46E3CE" }}
         >
           <Lock size={11} color="#000" />
           <Text style={{ fontSize: 11, fontWeight: "700", color: "#000" }}>
@@ -107,7 +108,7 @@ function PaywallOverlay({ vod, onUpgrade }: PaywallProps) {
         </Text>
         <Button
           onPress={onUpgrade}
-          className="bg-amber-500"
+          className="h-12 bg-brand"
           textClassName="text-black font-semibold"
         >
           <Unlock size={16} color="#000" />
@@ -160,6 +161,7 @@ function VodChapters({ vod }: ChaptersProps) {
 }
 
 export default function VodScreen() {
+  const entitled = useEntitlements();
   const palette = useTokens();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -309,7 +311,7 @@ export default function VodScreen() {
     );
   }
 
-  const paywalled = vod.isPremium && role !== "premium" && role !== "admin";
+  const paywalled = vod.isPremium && !entitled.loading && !entitled.premiumContent;
 
   const onLike = async () => {
     if (!isAuthenticated) {
@@ -433,7 +435,7 @@ export default function VodScreen() {
                 {relTime(vod.publishedAt)}
               </Text>
               {vod.isPremium ? (
-                <Badge className="bg-amber-500" textClassName="text-black">
+                <Badge className="bg-brand" textClassName="text-black">
                   Premium
                 </Badge>
               ) : null}
@@ -475,7 +477,7 @@ export default function VodScreen() {
                 ) : null}
               </Pressable>
             </View>
-            <Button variant="outline" size="sm" onPress={onShare}>
+            <Button variant="outline" size="sm" className="h-12" onPress={onShare}>
               <Share2 size={14} color={palette.fg} />
               Share
             </Button>
@@ -483,7 +485,7 @@ export default function VodScreen() {
               variant={saved ? "default" : "outline"}
               size="sm"
               onPress={onSave}
-              className={saved ? "bg-brand" : ""}
+              className={saved ? "h-12 bg-brand" : "h-12"}
               textClassName={saved ? "text-black font-semibold" : ""}
             >
               <BookmarkPlus

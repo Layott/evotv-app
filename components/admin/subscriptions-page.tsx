@@ -168,7 +168,7 @@ export function SubscriptionsPage() {
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
                 className={`rounded-lg px-3 py-1.5 active:opacity-70 ${
-                  on ? "bg-brand/25" : "bg-card"
+                  on ? "bg-muted" : "bg-card"
                 }`}
               >
                 <Text

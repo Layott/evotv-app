@@ -146,7 +146,7 @@ export function DayPicker({
                   isEdge
                     ? "flex-1 items-center justify-center rounded-lg bg-sky-600"
                     : inRange
-                      ? "flex-1 items-center justify-center rounded-lg bg-sky-500/25"
+                      ? "flex-1 items-center justify-center rounded-lg bg-muted"
                       : "flex-1 items-center justify-center rounded-lg"
                 }
               >

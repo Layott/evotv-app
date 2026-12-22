@@ -107,7 +107,7 @@ export default function ApiKeysScreen() {
         </Text>
 
         {revealedKey ? (
-          <View className="mt-5 rounded-xl bg-brand/20 p-4">
+          <View className="mt-5 rounded-xl bg-muted p-4">
             <View className="mb-2 flex-row items-center gap-2">
               <KeyRound size={14} color={palette.brand} />
               <Text className="text-sm font-bold text-brand">
@@ -209,11 +209,11 @@ export default function ApiKeysScreen() {
                   <Pressable
                     onPress={() => handleRevoke(k)}
                     disabled={revokeMut.isPending}
-                    className="rounded-md bg-destructive/25 px-2.5 py-1.5"
+                    className="rounded-md bg-red-600 px-2.5 py-1.5"
                   >
                     <View className="flex-row items-center gap-1">
-                      <Trash2 size={12} color="#EF4444" />
-                      <Text className="text-[11px] font-medium text-destructive">
+                      <Trash2 size={12} color="#FFFFFF" />
+                      <Text className="text-[11px] font-medium text-white">
                         Revoke
                       </Text>
                     </View>

@@ -61,7 +61,7 @@ export function AdBanner({ placement = "home_banner" }: AdBannerProps) {
         />
         <View
           className="absolute right-2 top-2 rounded-md px-2 py-0.5"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          style={{ backgroundColor: "#000000" }}
         >
           <Text
             style={{

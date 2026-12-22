@@ -291,7 +291,7 @@ export default function StreamScreen() {
             <Pressable
               onPress={() => router.push(`/vod/${latestReplay.id}`)}
               accessibilityRole="button"
-              className="mt-4 h-11 flex-row items-center gap-2 rounded-md bg-brand px-5"
+              className="mt-4 h-12 flex-row items-center gap-2 rounded-md bg-brand px-5"
             >
               <Play color="#05191B" size={16} />
               <Text className="text-sm font-semibold text-background">
@@ -417,7 +417,7 @@ export default function StreamScreen() {
             variant={followed ? "outline" : "default"}
             size="sm"
             onPress={() => toggleFollow("streamer", stream.id)}
-            className={followed ? "" : "bg-brand"}
+            className={followed ? "h-12" : "h-12 bg-brand"}
             textClassName={followed ? "" : "text-black font-semibold"}
           >
             {followed ? "Following" : "Follow"}

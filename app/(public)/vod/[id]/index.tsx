@@ -373,7 +373,8 @@ export default function VodScreen() {
             />
           ) : (
             <HLSPlayer
-              src={vod.hlsUrl}
+              // The ladder when there is one, the MP4 otherwise: an upload with only an MP4 had nothing to play here.
+              src={vod.hlsUrl || vod.mp4Url}
               poster={vod.thumbnailUrl}
               onProgress={onPlayerProgress}
               startAtSec={startAtSec}

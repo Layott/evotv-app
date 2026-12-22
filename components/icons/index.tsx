@@ -113,6 +113,7 @@ import { PercentIcon as PPercent } from "phosphor-react-native/src/icons/Percent
 import { PhoneIcon as PPhone } from "phosphor-react-native/src/icons/Phone";
 import { PiggyBankIcon as PPiggyBank } from "phosphor-react-native/src/icons/PiggyBank";
 import { PlayIcon as PPlay } from "phosphor-react-native/src/icons/Play";
+import { SkipBackIcon as PSkipBack } from "phosphor-react-native/src/icons/SkipBack";
 import { PlusIcon as PPlus } from "phosphor-react-native/src/icons/Plus";
 import { PrinterIcon as PPrinter } from "phosphor-react-native/src/icons/Printer";
 import { PushPinIcon as PPushPin } from "phosphor-react-native/src/icons/PushPin";
@@ -285,6 +286,7 @@ export const Radio = make(PBroadcast, "bold");
 export const RefreshCw = make(PArrowsClockwise, "bold");
 export const Repeat = make(PRepeat, "bold");
 export const RotateCcw = make(PArrowCounterClockwise, "bold");
+export const SkipBack = make(PSkipBack, "fill");
 export const Save = make(PFloppyDisk, "fill");
 export const ScanLine = make(PScan, "bold");
 export const Scissors = make(PScissors, "fill");

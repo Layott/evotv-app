@@ -8,6 +8,7 @@ import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { PressableScale } from "@/components/common/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tokens, useTokens } from "@/lib/theme/tokens";
+import { LiveDot } from "@/components/common/live-dot";
 
 /**
  * The flagship channel, pinned to the top of home.
@@ -47,7 +48,7 @@ function LiveBadge() {
       className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
       style={{ backgroundColor: "rgba(239,68,68,0.12)" }}
     >
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#ef4444" }} />
+      <LiveDot />
       <Text style={{ fontSize: 10, fontWeight: "600", letterSpacing: 1, color: "#fca5a5" }}>
         LIVE
       </Text>

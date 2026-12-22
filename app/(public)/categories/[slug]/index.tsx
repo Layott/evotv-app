@@ -22,6 +22,7 @@ import { listEvents } from "@/lib/api/events";
 import { listTeams } from "@/lib/api/teams";
 import { listPlayers } from "@/lib/api/players";
 import { listVods } from "@/lib/api/vods";
+import { LiveBadge } from "@/components/common/live-dot";
 
 function formatViewers(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -41,36 +42,6 @@ function formatNgn(n: number): string {
   }
   if (n >= 1_000) return `₦${Math.round(n / 1_000)}K`;
   return `₦${n.toLocaleString()}`;
-}
-
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{
-        backgroundColor: "rgba(239,68,68,0.25)",
-      }}
-    >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: "#ef4444",
-        }}
-      />
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#fca5a5",
-        }}
-      >
-        LIVE
-      </Text>
-    </View>
-  );
 }
 
 export default function CategoryDetailScreen() {

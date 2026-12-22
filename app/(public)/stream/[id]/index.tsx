@@ -38,6 +38,7 @@ import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { useAuth } from "@/components/providers";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
 import type { Stream } from "@/lib/types";
+import { LiveDot } from "@/components/common/live-dot";
 
 /** `HH:MM` on the device's clock, which is the channel's clock in Lagos. */
 function clock(iso: string): string {
@@ -343,7 +344,7 @@ export default function StreamScreen() {
       {stream.isLive ? <ChannelOverlayHost nowNext={nowNext} /> : null}
       {stream.isLive && !rewound ? (
         <View className="absolute left-3 bottom-3 flex-row items-center gap-1.5 rounded bg-red-600/90 px-2 py-1">
-          <View className="size-1.5 rounded-full bg-white" />
+          <LiveDot color="#fff" />
           <Text className="text-[11px] font-bold text-white">
             Live
           </Text>

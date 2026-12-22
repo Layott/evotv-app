@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { LiveDot } from "@/components/common/live-dot";
 
 export default function ChannelPublicPage() {
   const palette = useTokens();
@@ -210,14 +211,7 @@ export default function ChannelPublicPage() {
                     className="absolute left-3 top-3 flex-row items-center gap-1 rounded-full px-2 py-0.5"
                     style={{ backgroundColor: "#dc2626" }}
                   >
-                    <View
-                      style={{
-                        width: 6,
-                        height: 6,
-                        borderRadius: 3,
-                        backgroundColor: "#fff",
-                      }}
-                    />
+                    <LiveDot color="#fff" />
                     <Text className="text-[10px] font-bold text-white">LIVE</Text>
                   </View>
                 </View>

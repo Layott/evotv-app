@@ -2,6 +2,7 @@ import * as React from "react";
 import { Text, View } from "react-native";
 
 import { cn } from "@/lib/utils";
+import { LiveDot } from "@/components/common/live-dot";
 
 /**
  * `violet` is gone on purpose.
@@ -70,7 +71,10 @@ export function StatusBadge({
         className,
       )}
     >
-      {dot ? (
+      {dot && tone === "red" ? (
+        // A red dot badge is the live marker, so it takes the shared beat.
+        <LiveDot color="#f87171" style={{ marginRight: 6 }} />
+      ) : dot ? (
         <View className={cn("mr-1.5 h-1.5 w-1.5 rounded-full", t.dot)} />
       ) : null}
       <Text className={cn("text-xs font-medium", t.text)}>

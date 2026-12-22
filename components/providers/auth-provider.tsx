@@ -68,7 +68,11 @@ interface AuthContextValue {
   publisherMemberships: PublisherMembership[];
   refreshMemberships: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Makes the account. No session until its emailed code is entered. */
   signUp: (input: SignUpInput) => Promise<void>;
+  /** Finishes sign-up: the right code signs the person in. */
+  verifyEmailCode: (email: string, otp: string) => Promise<void>;
+  resendEmailCode: (email: string) => Promise<void>;
   /** Resolves true when this sign-in created the account. */
   signInWithSocial: (provider: "google") => Promise<boolean>;
   signOut: () => Promise<void>;
@@ -97,6 +101,8 @@ export interface SignUpInput {
   password: string;
   name: string;
   handle: string;
+  /** Saved with the account at sign-up, so a later verify keeps it. */
+  country: string;
 }
 
 const FOLLOWS_KEY = "evotv:follows";
@@ -206,17 +212,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, [refreshMemberships]);
 
   const signUp = React.useCallback(async (input: SignUpInput) => {
-    const res = await api<SignInResponse>("/api/auth/sign-up/email", {
+    await api("/api/auth/sign-up/email", {
       method: "POST",
       body: input,
       // Sign-up is refused without a solved bot check (R68).
       headers: { "x-bot-check": await solveBotCheck() },
+    });
+  }, []);
+
+  const verifyEmailCode = React.useCallback(async (email: string, otp: string) => {
+    const res = await api<SignInResponse>("/api/auth/email-otp/verify-email", {
+      method: "POST",
+      body: { email, otp },
     });
     await setToken(res.token);
     setUser(toProfile(res.user));
     setAccountEmail(res.user.email);
     await refreshMemberships();
   }, [refreshMemberships]);
+
+  const resendEmailCode = React.useCallback(async (email: string) => {
+    await api("/api/auth/email-otp/send-verification-otp", {
+      method: "POST",
+      body: { email, type: "email-verification" },
+    });
+  }, []);
 
   /**
    * Open the backend's mobile-auth start endpoint in an in-app browser, wait for
@@ -362,6 +382,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       refreshMemberships,
       signIn,
       signUp,
+      verifyEmailCode,
+      resendEmailCode,
       signInWithSocial,
       signOut,
       toggleFollow,
@@ -385,6 +407,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
       refreshMemberships,
       signIn,
       signUp,
+      verifyEmailCode,
+      resendEmailCode,
       signInWithSocial,
       signOut,
       toggleFollow,

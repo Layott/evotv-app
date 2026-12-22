@@ -35,7 +35,7 @@ export function EmailCodeStep({
   onChangeEmail,
 }: {
   email: string;
-  onVerified: () => void;
+  onVerified: () => void | Promise<void>;
   onChangeEmail: () => void;
 }) {
   const palette = useTokens();
@@ -60,7 +60,8 @@ export function EmailCodeStep({
     setNotice(null);
     try {
       await verifyEmailCode(email, code);
-      onVerified();
+      // Stays busy while the next screen loads.
+      void onVerified();
     } catch (err) {
       setError(authErrorSentence(err));
       setBusy(false);

@@ -28,7 +28,7 @@ import { PasswordStrengthMeter } from "@/components/auth/password-strength";
 import { useAuth } from "@/components/providers";
 import { ApiError } from "@/lib/api/_client";
 import { getEmailStatus } from "@/lib/api/account";
-import { updateMyProfile } from "@/lib/api/me";
+import { getMyProfile } from "@/lib/api/me";
 import { authErrorSentence } from "@/lib/auth/errors";
 import {
   getLastSignInMethod,
@@ -165,8 +165,7 @@ export function SignInScreen() {
       } catch (err) {
         const code = err instanceof ApiError ? (err.body as { code?: string } | null)?.code : null;
         if (code !== "EMAIL_NOT_VERIFIED") throw err;
-        // The server has just sent a code. The country was never asked here.
-        setCountry("");
+        // The server has just sent a code.
         goTo("code");
         return;
       }
@@ -194,17 +193,19 @@ export function SignInScreen() {
     }
     setErrors({});
     void run("email", async () => {
-      await signUp({ email, password, name: handle, handle });
+      await signUp({ email, password, name: handle, handle, country });
       goTo("code");
     });
   };
 
-  const onVerified = () => {
-    // Sign-up takes no country, so it is saved on the profile afterwards.
-    if (country) void updateMyProfile({ country }).catch(() => undefined);
+  const onVerified = async () => {
     void setLastSignInMethod("email");
     toast.success("Email verified");
-    router.replace("/(auth)/onboarding");
+    // Somebody who only had to verify may have finished onboarding long ago.
+    const profile = await getMyProfile().catch(() => null);
+    router.replace(
+      profile?.onboardedAt ? "/(public)/home" : "/(auth)/onboarding",
+    );
   };
 
   if (step === "code") {

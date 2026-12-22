@@ -101,6 +101,8 @@ export interface SignUpInput {
   password: string;
   name: string;
   handle: string;
+  /** Saved with the account at sign-up, so a later verify keeps it. */
+  country: string;
 }
 
 const FOLLOWS_KEY = "evotv:follows";

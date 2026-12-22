@@ -18,6 +18,7 @@ const SENTENCES: Record<string, string> = {
   USER_ALREADY_EXISTS: EXISTS,
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: EXISTS,
   EMAIL_NOT_VERIFIED: "Verify your email first. Enter the code we sent you.",
+  CODE_JUST_SENT: "We just sent a code. Wait 30 seconds, then ask again.",
   INVALID_OTP: "That code is not right. Check it and try again.",
   OTP_EXPIRED: "That code has expired. Request a new one.",
   TOO_MANY_ATTEMPTS: "Too many wrong codes. Request a new one.",

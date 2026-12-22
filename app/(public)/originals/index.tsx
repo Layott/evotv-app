@@ -2,7 +2,7 @@ import * as React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Film, History, Star } from "@/components/icons";
+import { Film, History, RatingStar } from "@/components/icons";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -91,12 +91,14 @@ function HeroCard({ show }: { show: Show }) {
             {show.synopsis}
           </Text>
           <View className="mt-1 flex-row items-center gap-3">
-            <View className="flex-row items-center gap-1">
-              <Star size={11} color="#fbbf24" />
-              <Text className="text-[11px] font-semibold" style={{ color: "#fbbf24" }}>
-                {show.rating.toFixed(1)}
-              </Text>
-            </View>
+            {show.ratingCount > 0 && show.rating !== null ? (
+              <View className="flex-row items-center gap-1">
+                <RatingStar size={11} color="#fbbf24" />
+                <Text className="text-[11px] font-semibold" style={{ color: "#fbbf24" }}>
+                  {show.rating.toFixed(1)} ({show.ratingCount})
+                </Text>
+              </View>
+            ) : null}
             <Text className="text-[11px]" style={{ color: "rgba(255,255,255,0.6)" }}>
               {show.totalSeasons} season{show.totalSeasons === 1 ? "" : "s"} ·{" "}
               {show.totalEpisodes} episodes
@@ -142,10 +144,15 @@ function ShowPosterCard({ show }: { show: Show }) {
           {show.title}
         </Text>
         <View className="mt-1 flex-row items-center gap-1">
-          <Star size={9} color="#fbbf24" />
-          <Text className="text-[10px] text-muted-foreground">
-            {show.rating.toFixed(1)} · S{show.totalSeasons}
-          </Text>
+          {show.ratingCount > 0 && show.rating !== null ? (
+            <>
+              <RatingStar size={9} color="#fbbf24" />
+              <Text className="text-[10px] text-muted-foreground">
+                {show.rating.toFixed(1)} ({show.ratingCount}) ·
+              </Text>
+            </>
+          ) : null}
+          <Text className="text-[10px] text-muted-foreground">S{show.totalSeasons}</Text>
         </View>
       </View>
     </Pressable>

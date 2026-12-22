@@ -3,7 +3,7 @@ import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bookmark, BookmarkCheck, Play, Star } from "@/components/icons";
+import { ArrowLeft, Bookmark, BookmarkCheck, Play, RatingStar } from "@/components/icons";
 import { toast } from "sonner-native";
 
 import { Badge } from "@/components/ui/badge";
@@ -255,12 +255,14 @@ export default function ShowLandingScreen() {
           <Text className="text-2xl font-bold text-foreground">{show.title}</Text>
 
           <View className="flex-row items-center gap-3 flex-wrap">
-            <View className="flex-row items-center gap-1">
-              <Star size={12} color="#fbbf24" />
-              <Text className="text-xs font-semibold" style={{ color: "#fbbf24" }}>
-                {show.rating.toFixed(1)}
-              </Text>
-            </View>
+            {show.ratingCount > 0 && show.rating !== null ? (
+              <View className="flex-row items-center gap-1">
+                <RatingStar size={12} color="#fbbf24" />
+                <Text className="text-xs font-semibold" style={{ color: "#fbbf24" }}>
+                  {show.rating.toFixed(1)} ({show.ratingCount})
+                </Text>
+              </View>
+            ) : null}
             <Text className="text-xs text-muted-foreground">
               {show.totalSeasons} season{show.totalSeasons === 1 ? "" : "s"} ·{" "}
               {show.totalEpisodes} episodes

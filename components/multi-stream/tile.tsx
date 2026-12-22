@@ -94,7 +94,7 @@ export function TileVideo({ streamId, url, muted, paused, onTap, onDoubleTap }: 
               if (!paused) player.play();
             }}
             accessibilityRole="button"
-            className="mt-3 h-11 justify-center rounded-md bg-brand px-5"
+            className="mt-3 h-12 justify-center rounded-md bg-brand px-5"
           >
             <Text className="text-sm font-semibold text-background">Try again</Text>
           </Pressable>

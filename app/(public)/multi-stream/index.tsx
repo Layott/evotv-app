@@ -26,6 +26,7 @@ import {
 } from "@/lib/api/multi-stream";
 import {
   addStream,
+  bringIn,
   clampLayout,
   EMPTY_LAYOUT,
   giveSound,
@@ -82,15 +83,20 @@ export default function MultiStreamScreen() {
     const liveIds = home.data.live.map((s) => s.id);
     void persist.get<Layout>(STORAGE_KEY).then((saved) => {
       if (cancelled) return;
-      let next = restoreLayout(saved ? serializeLayout(saved) : null, liveIds, limit);
-      if (add && liveIds.includes(add)) next = giveSound(addStream(next, add, limit), add);
-      setLayout(next);
+      setLayout(restoreLayout(saved ? serializeLayout(saved) : null, liveIds, limit));
       setRestored(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [restored, home.data, limit, add]);
+  }, [restored, home.data, limit]);
+
+  // The screen stays mounted as a tab, so "Watch several" can name a stream long after the first visit.
+  React.useEffect(() => {
+    if (!restored || !add || !home.data?.live.some((s) => s.id === add)) return;
+    setLayout((l) => bringIn(l, add, limit));
+    router.setParams({ add: undefined });
+  }, [restored, add, home.data, limit, router]);
 
   React.useEffect(() => {
     if (restored) void persist.set(STORAGE_KEY, layout);
@@ -132,7 +138,7 @@ export default function MultiStreamScreen() {
         onPress={() => router.back()}
         accessibilityRole="button"
         accessibilityLabel="Back"
-        className="h-11 w-11 items-center justify-center"
+        className="h-12 w-12 items-center justify-center"
       >
         <ArrowLeft color={palette.fg} size={20} />
       </Pressable>
@@ -298,7 +304,7 @@ export default function MultiStreamScreen() {
               {swapping ? "Swap in" : ids.length === 0 ? "Pick what to watch" : "Add a stream"}
             </Text>
             {swapping ? (
-              <Pressable onPress={() => setSwapping(null)} accessibilityRole="button" className="h-11 justify-center px-3">
+              <Pressable onPress={() => setSwapping(null)} accessibilityRole="button" className="h-12 justify-center px-3">
                 <Text className="text-sm font-semibold text-muted-foreground">Cancel</Text>
               </Pressable>
             ) : null}
@@ -369,7 +375,7 @@ function IconButton({ label, onPress, children }: { label: string; onPress: () =
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className="h-11 w-11 items-center justify-center active:opacity-70"
+      className="h-12 w-12 items-center justify-center active:opacity-70"
     >
       {children}
     </Pressable>

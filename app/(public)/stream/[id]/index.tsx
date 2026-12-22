@@ -387,7 +387,7 @@ export default function StreamScreen() {
         <Pressable
           onPress={() => router.push(`/multi-stream?add=${encodeURIComponent(stream.id)}`)}
           accessibilityRole="button"
-          className="h-11 items-center justify-center self-start rounded-md bg-secondary px-5 active:opacity-80"
+          className="h-12 items-center justify-center self-start rounded-md bg-secondary px-5 active:opacity-80"
         >
           <Text className="text-sm font-semibold text-foreground">Watch several</Text>
         </Pressable>

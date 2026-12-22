@@ -34,7 +34,16 @@ function BuyButton({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-export function PremiumLadder({ tier, onBuy }: { tier: Tier; onBuy: () => void }) {
+export function PremiumLadder({
+  tier,
+  onBuy,
+  aside,
+}: {
+  tier: Tier;
+  onBuy: () => void;
+  /** Shown under the headline: the way to the other plans. */
+  aside?: React.ReactNode;
+}) {
   const { role } = useAuth();
   const has = role === "premium";
   const button = has ? null : <BuyButton label={tier.cta} onPress={onBuy} />;
@@ -60,6 +69,7 @@ export function PremiumLadder({ tier, onBuy }: { tier: Tier; onBuy: () => void }
         {has ? (
           <Text className="text-sm font-semibold text-brand">You have Premium.</Text>
         ) : null}
+        {aside}
       </View>
 
       <View className="gap-4">

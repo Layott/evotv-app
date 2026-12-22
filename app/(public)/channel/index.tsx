@@ -535,8 +535,8 @@ export default function ChannelScreen() {
             className="flex-1 text-xs leading-relaxed text-muted-foreground"
           >
             The EVO TV Channel is our flagship broadcast feed: simulcasts,
-            shows, and highlights. Free viewers see pre-roll ads; Premium
-            subscribers get an ad-free feed.
+            shows, and highlights. Free and Supporter viewers see pre-roll ads;
+            Premium and Premium Plus get an ad-free feed.
           </Text>
         </View>
       </ScrollView>

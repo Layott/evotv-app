@@ -32,6 +32,8 @@ interface LiveChatProps {
   className?: string;
 }
 
+const PLAN_BADGES = { free: "", supporter: "supporter", premium: "prem", plus: "plus" } as const;
+
 function roleColor(role: Role): string {
   switch (role) {
     case "admin":
@@ -96,6 +98,11 @@ function MessageRow({ msg, onReply, canReply }: RowProps) {
             }}
           >
             {msg.userHandle}
+            {msg.memberPlan ? (
+              <Text className="text-[10px]" style={{ color: "#fbbf24" }}>
+                {` ${PLAN_BADGES[msg.memberPlan]}`}
+              </Text>
+            ) : null}
           </Text>
           <Text className="text-neutral-300">
             {`  ${msg.isDeleted ? "[message removed]" : msg.body}`}

@@ -29,7 +29,7 @@ import { syncRemove } from "@/lib/storage/persist";
 import { getProductById } from "@/lib/api/products";
 import { createOrder } from "@/lib/api/orders";
 import { initPlanCheckout } from "@/lib/api/payments";
-import { isOnSale, listTiers } from "@/lib/api/subs";
+import { getPlanState, isOnSale, listTiers } from "@/lib/api/subs";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/_client";
 import * as WebBrowser from "expo-web-browser";
@@ -112,6 +112,14 @@ export default function CheckoutScreen() {
     enabled: isSubscription,
   });
   const planTier = tiersQ.data?.find((t) => t.id === params.plan && isOnSale(t));
+  // What this payment changes about a plan they already hold, in the server's
+  // words. An older server sends none.
+  const planQ = useQuery({
+    queryKey: ["plan-change", params.plan],
+    queryFn: () => getPlanState(params.plan),
+    enabled: isSubscription && !!user,
+  });
+  const change = planQ.data?.change;
 
   const [lines, setLines] = React.useState<CartLine[]>([]);
   const [products, setProducts] = React.useState<Record<string, Product>>({});
@@ -228,12 +236,13 @@ export default function CheckoutScreen() {
         setProcessing(false);
         if (err instanceof ApiError) {
           const body = err.body as { error?: string; code?: string } | null;
+          const body409 = err.body as { message?: string } | null;
           if (body?.code === "TIER_NOT_ON_SALE") {
             toast.error("That plan is not available right now.");
           } else if (err.status === 401) {
             toast.error("Sign in again to upgrade");
-          } else if (body?.code === "ALREADY_RENEWING") {
-            toast.error("Premium already renews automatically. See Billing.");
+          } else if (body?.code === "ALREADY_RENEWING" || body?.code === "CHECKOUT_PENDING") {
+            toast.error(body409?.message ?? "You already renew every month. See Billing.");
           } else if (body?.code === "RENEWAL_STOP_FAILED") {
             toast.error("We could not reach Paystack. Nothing was charged.");
           } else if (body?.code === "PAYMENT_UNAVAILABLE") {
@@ -655,10 +664,25 @@ export default function CheckoutScreen() {
               </View>
             </View>
 
+            {isSubscription && change?.sentence ? (
+              <View className="mt-3 gap-1">
+                <Text className="text-sm leading-5 text-foreground">{change.sentence}</Text>
+                {change.allowed ? null : (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={() => router.push("/(authed)/settings/billing" as never)}
+                    className="min-h-11 justify-center active:opacity-70"
+                  >
+                    <Text className="text-sm font-semibold text-brand">Open Billing</Text>
+                  </Pressable>
+                )}
+              </View>
+            ) : null}
+
             <View className="mt-4 gap-2">
               <Button
                 onPress={finishOrder}
-                disabled={processing}
+                disabled={processing || (isSubscription && change?.allowed === false)}
                 className="bg-brand"
                 textClassName="text-black"
               >

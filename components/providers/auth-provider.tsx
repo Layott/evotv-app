@@ -7,6 +7,7 @@ import { api, ApiError, setToken } from "@/lib/api/_client";
 import { getMyMemberships, type PublisherMembership } from "@/lib/api/partner";
 import { getMyProfile, markOnboarded } from "@/lib/api/me";
 import { persist } from "@/lib/storage/persist";
+import { solveBotCheck } from "@/lib/bot-check";
 
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3060";
@@ -42,7 +43,12 @@ interface BackendUser {
 }
 
 interface SessionResponse {
-  session: { token: string; userId: string; expiresAt: string } | null;
+  session: {
+    token: string;
+    userId: string;
+    createdAt: string;
+    expiresAt: string;
+  } | null;
   user: BackendUser | null;
 }
 
@@ -63,7 +69,8 @@ interface AuthContextValue {
   refreshMemberships: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<void>;
-  signInWithSocial: (provider: "google") => Promise<void>;
+  /** Resolves true when this sign-in created the account. */
+  signInWithSocial: (provider: "google") => Promise<boolean>;
   signOut: () => Promise<void>;
   toggleFollow: (targetType: FollowTarget, targetId: string) => void;
   isFollowing: (targetType: FollowTarget, targetId: string) => boolean;
@@ -94,6 +101,8 @@ export interface SignUpInput {
 
 const FOLLOWS_KEY = "evotv:follows";
 const ONBOARD_KEY = "evotv:onboarded";
+// Google creates the account and its first session in one callback.
+const NEW_ACCOUNT_MS = 60_000;
 
 const AuthContext = React.createContext<AuthContextValue | null>(null);
 
@@ -200,6 +209,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const res = await api<SignInResponse>("/api/auth/sign-up/email", {
       method: "POST",
       body: input,
+      // Sign-up is refused without a solved bot check (R68).
+      headers: { "x-bot-check": await solveBotCheck() },
     });
     await setToken(res.token);
     setUser(toProfile(res.user));
@@ -247,6 +258,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(toProfile(session.user));
       setAccountEmail(session.user.email);
       await refreshMemberships();
+      // Both stamps are the server's own, so a wrong phone clock cannot matter.
+      const age =
+        Date.parse(session.session?.createdAt ?? "") -
+        Date.parse(session.user.createdAt);
+      return age < NEW_ACCOUNT_MS;
     },
     [refreshMemberships],
   );

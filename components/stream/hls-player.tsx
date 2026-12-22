@@ -6,6 +6,7 @@ import { useVideoPlayer, VideoView, type VideoSource } from "expo-video";
 import { Maximize, Pause, Play, Volume2, VolumeX } from "@/components/icons";
 
 import { cn } from "@/lib/utils";
+import type { PlayerControls } from "@/lib/player-controls";
 
 export interface HlsPlayerProps {
   src: string;
@@ -43,6 +44,8 @@ export interface HlsPlayerProps {
    * screen, so live gets its own controls instead of the platform's.
    */
   isLive?: boolean;
+  /** Hands the screen a way to read and move the player, for a watch party. */
+  onControls?: (controls: PlayerControls | null) => void;
 }
 
 /** How long the live controls stay up after a tap. */
@@ -66,6 +69,7 @@ export function HlsPlayer({
   startAtSec,
   onEnded,
   isLive = false,
+  onControls,
 }: HlsPlayerProps) {
   const palette = useTokens();
   const [hasStarted, setHasStarted] = React.useState(autoPlay);
@@ -88,6 +92,22 @@ export function HlsPlayer({
     p.loop = false;
     if (autoPlay) p.play();
   });
+
+  React.useEffect(() => {
+    if (!onControls) return;
+    onControls({
+      ready: () => player.status === "readyToPlay",
+      playing: () => player.playing,
+      position: () => player.currentTime,
+      duration: () => player.duration,
+      seek: (sec) => {
+        player.currentTime = sec;
+      },
+      play: () => player.play(),
+      pause: () => player.pause(),
+    });
+    return () => onControls(null);
+  }, [player, onControls]);
 
   // Listen for status changes to surface load/error. On readyToPlay we
   // also apply the optional startAtSec seek (one-shot per mount via the

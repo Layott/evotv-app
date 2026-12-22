@@ -6,6 +6,7 @@ import { Play } from "@/components/icons";
 import Hls from "hls.js";
 
 import { cn } from "@/lib/utils";
+import type { PlayerControls } from "@/lib/player-controls";
 
 export interface HlsPlayerProps {
   src: string;
@@ -34,6 +35,8 @@ export interface HlsPlayerProps {
    * from the browser and are removed by not asking for them.
    */
   isLive?: boolean;
+  /** Hands the screen a way to read and move the player, for a watch party. */
+  onControls?: (controls: PlayerControls | null) => void;
 }
 
 export function HlsPlayer({
@@ -50,6 +53,7 @@ export function HlsPlayer({
   progressIntervalMs = 15_000,
   startAtSec,
   onEnded,
+  onControls,
 }: HlsPlayerProps) {
   const palette = useTokens();
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -57,6 +61,23 @@ export function HlsPlayer({
   const [errored, setErrored] = React.useState(false);
   // One-shot seek latch - never re-seek if user has manually scrubbed.
   const seekedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!onControls) return;
+    const el = () => videoRef.current;
+    onControls({
+      ready: () => (el()?.readyState ?? 0) >= 3,
+      playing: () => Boolean(el() && !el()!.paused),
+      position: () => el()?.currentTime ?? 0,
+      duration: () => el()?.duration ?? 0,
+      seek: (sec) => {
+        if (el()) el()!.currentTime = sec;
+      },
+      play: () => void el()?.play().catch(() => {}),
+      pause: () => el()?.pause(),
+    });
+    return () => onControls(null);
+  }, [onControls]);
 
   React.useEffect(() => {
     const video = videoRef.current;

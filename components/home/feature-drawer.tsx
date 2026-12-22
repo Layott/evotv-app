@@ -63,6 +63,7 @@ const GROUPS: FeatureGroup[] = [
     items: [
       { label: "Profile", href: "/profile-tab", Icon: UserIcon },
       { label: "Library", href: "/library-tab", Icon: Library },
+      { label: "Watch parties", href: "/watch-parties", Icon: UsersIcon },
       { label: "Notifications", href: "/notifications", Icon: Bell },
       { label: "Cart", href: "/cart", Icon: ShoppingBag },
       { label: "Orders", href: "/profile/orders", Icon: ListChecks },

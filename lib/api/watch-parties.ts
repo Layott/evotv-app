@@ -1,155 +1,101 @@
-/**
- * Watch-parties API client - backed by /api/parties/* (Phase 7.1).
- *
- * Shape difference vs lib/mock/watch-parties.ts:
- *  - Backend uses isPrivate:boolean + inviteCode, mock used visibility:"public"|"invite"
- *  - Backend doesn't track language or topic - those mock fields are dropped on flip
- *  - Backend lists 50 most-recent active parties (endedAt is null)
- */
+import { api, BASE_URL } from "./_client";
+import type { SyncState } from "@/lib/parties-sync";
 
-import { api } from "./_client";
+/** Watch parties: the website's /api/parties routes. Each answers `{ status, data }`. */
 
-export interface PartyListItem {
-  id: string;
+export type TargetType = "stream" | "vod" | "episode";
+
+export type MediaLock =
+  | "sign_in"
+  | "premium"
+  | "early_access"
+  | "unaired"
+  | "coming_soon"
+  | "off_air"
+  | "gone";
+
+export const LOCK_SENTENCE: Record<MediaLock, string> = {
+  sign_in: "Sign in to watch.",
+  premium: "This one is for Premium members. Your own plan decides what plays for you.",
+  early_access: "This episode is early access. It is not on demand for your plan yet.",
+  unaired: "This episode has not aired yet.",
+  coming_soon: "This video is not out yet.",
+  off_air: "The channel is off air.",
+  gone: "This video is no longer available.",
+};
+
+export interface PartyRoom {
+  token: string;
   name: string;
-  hostUserId: string;
-  hostName: string | null;
-  hostHandle: string | null;
-  hostAvatarUrl: string | null;
-  streamId: string | null;
-  streamTitle: string | null;
-  streamThumbnailUrl: string | null;
-  maxMembers: number;
-  isPrivate: boolean;
-  inviteCode: string | null;
-  startedAt: string;
-  activeMembers: number;
-}
-
-export interface PartyMemberRow {
-  userId: string;
-  name: string | null;
-  handle: string | null;
-  avatarUrl: string | null;
-  joinedAt: string;
-  isHost: boolean;
-}
-
-export interface PartyDetail extends PartyListItem {
-  endedAt: string | null;
-  host: {
-    id: string;
-    name: string;
-    handle: string | null;
-    image: string | null;
-  } | null;
-  stream: {
+  ended: boolean;
+  host: { name: string; handle: string | null; avatarUrl: string | null };
+  media: {
+    type: TargetType;
     id: string;
     title: string;
     thumbnailUrl: string;
-    streamerName: string;
-    hlsUrl?: string;
-  } | null;
-  members: PartyMemberRow[];
+    isPremium: boolean;
+    isLive: boolean;
+    src: string | null;
+    locked: MediaLock | null;
+  };
+  memberCount: number;
+  maxMembers: number;
+  /** No seat can be had, idle ones included. */
+  full: boolean;
+  viewer: { signedIn: boolean; isHost: boolean; isMember: boolean; removed: boolean };
+  members: Array<{ userId: string; name: string; avatarUrl: string | null; isHost: boolean; here: boolean }>;
+  sync: SyncState | null;
 }
 
-export async function listWatchParties(): Promise<PartyListItem[]> {
-  return api<PartyListItem[]>("/api/parties");
-}
-
-export async function getWatchParty(id: string): Promise<PartyDetail> {
-  return api<PartyDetail>(`/api/parties/${encodeURIComponent(id)}`);
-}
-
-export interface CreatePartyPayload {
-  name: string;
-  streamId?: string;
-  maxMembers?: number;
-  isPrivate?: boolean;
-}
-
-export interface CreatePartyResult {
+export interface PartyMessage {
   id: string;
-  inviteCode: string | null;
-}
-
-export async function createWatchParty(
-  payload: CreatePartyPayload,
-): Promise<CreatePartyResult> {
-  return api<CreatePartyResult>("/api/parties", {
-    method: "POST",
-    body: payload,
-  });
-}
-
-export async function joinWatchParty(
-  partyId: string,
-  inviteCode?: string,
-): Promise<{ ok: true; activeMembers: number }> {
-  return api(`/api/parties/${encodeURIComponent(partyId)}/join`, {
-    method: "POST",
-    body: inviteCode ? { inviteCode } : {},
-  });
-}
-
-export async function leaveWatchParty(
-  partyId: string,
-): Promise<{ ok: true }> {
-  return api(`/api/parties/${encodeURIComponent(partyId)}/leave`, {
-    method: "POST",
-  });
-}
-
-export async function endWatchParty(partyId: string): Promise<{ ok: true }> {
-  return api(`/api/parties/${encodeURIComponent(partyId)}`, {
-    method: "DELETE",
-  });
-}
-
-export interface PartySyncPayload {
-  type: "play" | "pause" | "seek";
-  positionMs?: number;
-}
-
-/** Host-only. Broadcasts a play/pause/seek event via SSE. */
-export async function syncWatchParty(
-  partyId: string,
-  payload: PartySyncPayload,
-): Promise<{ ok: true }> {
-  return api(`/api/parties/${encodeURIComponent(partyId)}/sync`, {
-    method: "POST",
-    body: payload,
-  });
-}
-
-export interface PartyChatMessage {
-  id: string;
-  partyId: string;
   userId: string;
   body: string;
-  isSystem: boolean;
-  createdAt: string;
-  userName: string | null;
-  userHandle: string | null;
-  userAvatarUrl: string | null;
+  userName: string;
 }
 
-/** GET /api/parties/[id]/messages - last 100, oldest→newest. Requires membership. */
-export async function listPartyMessages(
-  partyId: string,
-): Promise<PartyChatMessage[]> {
-  return api<PartyChatMessage[]>(
-    `/api/parties/${encodeURIComponent(partyId)}/messages`,
-  );
+export interface MyParty {
+  token: string;
+  name: string;
+  isHost: boolean;
+  hostName: string;
+  memberCount: number;
+  thumbnailUrl: string;
 }
 
-/** POST /api/parties/[id]/messages - append + broadcast via SSE. */
-export async function sendPartyMessage(
-  partyId: string,
-  body: string,
-): Promise<PartyChatMessage> {
-  return api<PartyChatMessage>(
-    `/api/parties/${encodeURIComponent(partyId)}/messages`,
-    { method: "POST", body: { body } },
-  );
+export type PartyFrame =
+  | { type: "hello"; sync: SyncState | null }
+  | ({ type: "sync" } & SyncState)
+  | { type: "message"; message: PartyMessage }
+  | { type: "members" | "removed" | "ended" };
+
+/** The website, which is where an invite link opens. In production the API is `api.` in front of it. */
+const SITE_URL = BASE_URL.replace("//api.", "//").replace(/\/+$/, "");
+/** An invite token as the website makes them. Anything else in a link is not one and is never sent on (R85). */
+export const isInviteToken = (token: unknown): token is string =>
+  typeof token === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(token);
+
+export const inviteLink = (token: string) => `${SITE_URL}/watch-parties/${token}`;
+
+async function data<T>(path: string, opts?: Parameters<typeof api>[1]): Promise<T> {
+  return (await api<{ data: T }>(path, opts)).data;
 }
+
+const at = (token: string) => `/api/parties/${encodeURIComponent(token)}`;
+
+export const getRoom = (token: string) => data<PartyRoom>(at(token));
+export const getMyParties = () => data<MyParty[]>("/api/parties");
+export const startParty = (targetType: TargetType, targetId: string) =>
+  data<{ token: string }>("/api/parties", { method: "POST", body: { targetType, targetId } });
+export const joinRoom = (token: string) => data<PartyRoom>(`${at(token)}/join`, { method: "POST" });
+export const leaveRoom = (token: string) => data(`${at(token)}/leave`, { method: "POST" });
+export const endRoom = (token: string) => data(at(token), { method: "DELETE" });
+export const removeGuest = (token: string, userId: string) =>
+  data(`${at(token)}/members/${encodeURIComponent(userId)}`, { method: "DELETE" });
+export const sendHostState = (token: string, playing: boolean, positionSec: number) =>
+  data(`${at(token)}/sync`, { method: "POST", body: { playing, positionSec } });
+export const getPartyMessages = (token: string) => data<PartyMessage[]>(`${at(token)}/messages`);
+export const sendPartyChat = (token: string, body: string) =>
+  data<PartyMessage>(`${at(token)}/messages`, { method: "POST", body: { body } });
+export const partyEventsUrl = (token: string) => `${BASE_URL}/api/sse/party/${encodeURIComponent(token)}`;

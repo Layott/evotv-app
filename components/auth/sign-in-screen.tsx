@@ -35,6 +35,7 @@ import {
   setLastSignInMethod,
   type SignInMethod,
 } from "@/lib/auth/last-used";
+import { afterSignIn } from "@/lib/return-path";
 import { useTokens } from "@/lib/theme/tokens";
 import { cn } from "@/lib/utils";
 
@@ -136,7 +137,7 @@ export function SignInScreen() {
       toast.success("Welcome to EVO TV");
       // Only a new account is walked through onboarding. An old one may have
       // no onboarding stamp and must not be sent back.
-      router.replace(newAccount ? "/(auth)/onboarding" : "/(public)/home");
+      router.replace(newAccount ? "/(auth)/onboarding" : afterSignIn());
     });
   };
 
@@ -171,7 +172,7 @@ export function SignInScreen() {
       }
       await setLastSignInMethod("email");
       toast.success("Welcome back to EVO TV");
-      router.replace("/(public)/home");
+      router.replace(afterSignIn());
     });
   };
 

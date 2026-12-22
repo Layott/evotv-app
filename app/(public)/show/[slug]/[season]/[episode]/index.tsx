@@ -16,6 +16,7 @@ import {
   setEpisodeProgress,
 } from "@/lib/api/shows";
 import { useAuth } from "@/components/providers";
+import { WatchTogether } from "@/components/parties/watch-together";
 
 const BRAND = "#46E3CE";
 
@@ -224,6 +225,7 @@ export default function EpisodePlayerScreen() {
             <Text className="text-sm text-foreground/85">
               {episode.synopsis}
             </Text>
+            {episode.hlsUrl ? <WatchTogether targetType="episode" targetId={episode.id} /> : null}
           </View>
 
           {/* UP NEXT */}

@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { ArrowLeft, Calendar, MapPin, Trophy } from "@/components/icons";
 
 import type { EsportsEvent, Game } from "@/lib/types";
+import { LiveBadge } from "@/components/common/live-dot";
 
 export interface EventHeroProps {
   event: EsportsEvent;
@@ -101,33 +102,6 @@ export function EventHero({ event, game }: EventHeroProps) {
                 TIER {(event.tier ?? "").toUpperCase()}
               </Text>
             </View>
-            {event.status === "live" ? (
-              <View
-                className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-                style={{
-                  backgroundColor: "rgba(239,68,68,0.25)",
-                }}
-              >
-                <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 3,
-                    backgroundColor: "#ef4444",
-                  }}
-                />
-                <Text
-                  style={{
-                    fontSize: 10,
-                    fontWeight: "600",
-                    letterSpacing: 1,
-                    color: "#fca5a5",
-                  }}
-                >
-                  LIVE NOW
-                </Text>
-              </View>
-            ) : null}
             {event.status === "completed" ? (
               <View
                 className="rounded-md px-2 py-0.5"
@@ -152,6 +126,7 @@ export function EventHero({ event, game }: EventHeroProps) {
             {event.title}
           </Text>
           <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+            {event.status === "live" ? <LiveBadge /> : null}
             {game ? (
               <Text style={{ fontSize: 11, color: "#67e8f9" }}>{game.name}</Text>
             ) : null}

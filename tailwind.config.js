@@ -59,6 +59,8 @@ module.exports = {
         "muted-foreground": "rgb(var(--muted-foreground) / <alpha-value>)",
         accent: "rgb(var(--accent) / <alpha-value>)",
         "accent-foreground": "rgb(var(--accent-foreground) / <alpha-value>)",
+        // The solid fill of the LIVE label, the same red on both themes and on the web.
+        live: "#dc2626",
         destructive: "rgb(var(--destructive) / <alpha-value>)",
         "destructive-foreground": "rgb(var(--destructive-foreground) / <alpha-value>)",
         /*

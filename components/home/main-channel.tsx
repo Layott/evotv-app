@@ -8,6 +8,7 @@ import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { PressableScale } from "@/components/common/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tokens, useTokens } from "@/lib/theme/tokens";
+import { LiveBadge } from "@/components/common/live-dot";
 
 /**
  * The flagship channel, pinned to the top of home.
@@ -39,20 +40,6 @@ function formatViewers(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return String(n);
-}
-
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{ backgroundColor: "rgba(239,68,68,0.12)" }}
-    >
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#ef4444" }} />
-      <Text style={{ fontSize: 10, fontWeight: "600", letterSpacing: 1, color: "#fca5a5" }}>
-        LIVE
-      </Text>
-    </View>
-  );
 }
 
 export function MainChannel({ data, loading }: Props) {
@@ -100,7 +87,6 @@ export function MainChannel({ data, loading }: Props) {
               </View>
             </View>
             <View className="absolute left-3 top-3 flex-row items-center gap-2">
-              {channel.isLive ? <LiveBadge /> : null}
               {channel.isLive && (channel.viewerCount ?? 0) > 0 ? (
                 <View
                   className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
@@ -116,12 +102,15 @@ export function MainChannel({ data, loading }: Props) {
           </View>
 
           <View className="gap-1 p-4">
-            <Text
-              numberOfLines={1}
-              style={{ fontSize: 18, fontWeight: "700", color: palette.fg }}
-            >
-              {channel.title}
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <Text
+                numberOfLines={1}
+                style={{ flexShrink: 1, fontSize: 18, fontWeight: "700", color: palette.fg }}
+              >
+                {channel.title}
+              </Text>
+              {channel.isLive ? <LiveBadge /> : null}
+            </View>
 
             {/* On air: what is playing. Off air: when it comes back. Never a
                 bare "offline", which tells a viewer nothing they can act on. */}

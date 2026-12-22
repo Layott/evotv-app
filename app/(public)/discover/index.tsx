@@ -20,6 +20,7 @@ import { listPlayers } from "@/lib/api/players";
 import { globalSearch, searchSuggestions } from "@/lib/api/search";
 import { filterByMaturity } from "@/lib/content/maturity";
 import { useMaturityPreference } from "@/lib/content/use-maturity-preference";
+import { LiveBadge } from "@/components/common/live-dot";
 
 type ContentType = "all" | "streams" | "vods" | "teams" | "players";
 
@@ -34,36 +35,6 @@ function formatDuration(sec: number): string {
   const m = Math.floor((sec % 3600) / 60);
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
-}
-
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{
-        backgroundColor: "rgba(239,68,68,0.25)",
-      }}
-    >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: "#ef4444",
-        }}
-      />
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#fca5a5",
-        }}
-      >
-        LIVE
-      </Text>
-    </View>
-  );
 }
 
 function useDebounced<T>(value: T, delay = 200): T {
@@ -345,10 +316,6 @@ export default function DiscoverScreen() {
                             fallbackLabel={s.title}
                             tintSeed={s.id}
                           />
-                          <View className="absolute left-2 top-2 flex-row items-center gap-1.5">
-                            {s.isLive ? <LiveBadge /> : null}
-                            <MaturityBadge rating={s.maturityRating} />
-                          </View>
                           {typeof s.viewerCount === "number" ? (
                             <View
                               className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
@@ -373,11 +340,15 @@ export default function DiscoverScreen() {
                           >
                             {s.title}
                           </Text>
-                          <Text
-                            style={{ fontSize: 11, color: palette.muted }}
-                          >
-                            {s.streamerName}
-                          </Text>
+                          <View className="flex-row flex-wrap items-center gap-1.5">
+                            <Text
+                              style={{ fontSize: 11, color: palette.muted }}
+                            >
+                              {s.streamerName}
+                            </Text>
+                            {s.isLive ? <LiveBadge /> : null}
+                            <MaturityBadge rating={s.maturityRating} />
+                          </View>
                           {game ? (
                             <Text
                               style={{ fontSize: 11, color: "#67e8f9" }}
@@ -421,11 +392,6 @@ export default function DiscoverScreen() {
                             fallbackLabel={v.title}
                             tintSeed={v.id}
                           />
-                          {v.maturityRating ? (
-                            <View className="absolute left-2 top-2">
-                              <MaturityBadge rating={v.maturityRating} />
-                            </View>
-                          ) : null}
                           <View
                             className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
                             style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
@@ -445,13 +411,16 @@ export default function DiscoverScreen() {
                           >
                             {v.title}
                           </Text>
-                          {game ? (
-                            <Text
-                              style={{ fontSize: 11, color: "#67e8f9" }}
-                            >
-                              {game.shortName}
-                            </Text>
-                          ) : null}
+                          <View className="flex-row items-center gap-1.5">
+                            {game ? (
+                              <Text
+                                style={{ fontSize: 11, color: "#67e8f9" }}
+                              >
+                                {game.shortName}
+                              </Text>
+                            ) : null}
+                            <MaturityBadge rating={v.maturityRating} />
+                          </View>
                         </View>
                       </PressableScale>
                     );

@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { MaturityBadge } from "@/components/common/maturity-badge";
 import { PressableScale } from "@/components/common/pressable-scale";
+import { LiveBadge } from "@/components/common/live-dot";
 
 interface LiveNowProps {
   streams: Stream[];
@@ -22,36 +23,6 @@ function formatViewers(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return String(n);
-}
-
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{
-        backgroundColor: "rgba(239,68,68,0.25)",
-      }}
-    >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: "#ef4444",
-        }}
-      />
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#fca5a5",
-        }}
-      >
-        LIVE
-      </Text>
-    </View>
-  );
 }
 
 function SkeletonCard() {
@@ -127,10 +98,6 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
                     fallbackLabel={s.title}
                     tintSeed={s.id}
                   />
-                  <View className="absolute left-2 top-2 flex-row items-center gap-1.5">
-                    <LiveBadge />
-                    <MaturityBadge rating={s.maturityRating} />
-                  </View>
                   {typeof s.viewerCount === "number" ? (
                     <View
                       className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
@@ -150,9 +117,13 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
                   >
                     {s.title}
                   </Text>
-                  <Text className="text-xs text-muted-foreground">
-                    {s.streamerName}
-                  </Text>
+                  <View className="flex-row flex-wrap items-center gap-1.5">
+                    <Text className="text-xs text-muted-foreground">
+                      {s.streamerName}
+                    </Text>
+                    <LiveBadge />
+                    <MaturityBadge rating={s.maturityRating} />
+                  </View>
                   {game ? (
                     <Text style={{ fontSize: 11, color: palette.brand }}>
                       {game.shortName}

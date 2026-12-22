@@ -16,6 +16,7 @@ import {
 } from "@/lib/api/schedule";
 import { useReminder } from "@/hooks/useReminder";
 import { useAuth } from "@/components/providers";
+import { LiveBadge } from "@/components/common/live-dot";
 
 type PillarFilter = "all" | EpgPillar;
 
@@ -89,36 +90,6 @@ function KindIcon({ kind, size = 13, color = "#9FBDBD" }: { kind: EpgRow["kind"]
   if (kind === "live_stream") return <Radio size={size} color={color} />;
   if (kind === "match") return <Trophy size={size} color={color} />;
   return <Film size={size} color={color} />;
-}
-
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{
-        backgroundColor: "rgba(239,68,68,0.25)",
-      }}
-    >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: "#ef4444",
-        }}
-      />
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#fca5a5",
-        }}
-      >
-        LIVE
-      </Text>
-    </View>
-  );
 }
 
 /**
@@ -241,11 +212,6 @@ function EpgCard({
             {pillar.label.toUpperCase()}
           </Text>
         </View>
-        {isLive ? (
-          <View className="absolute left-2 top-9">
-            <LiveBadge />
-          </View>
-        ) : null}
         {upNext ? (
           <View className="absolute left-2 top-9">
             <UpNextBadge />
@@ -262,6 +228,7 @@ function EpgCard({
           />
         ) : null}
         <View className="flex-row items-center gap-1 pr-7">
+          {isLive ? <LiveBadge /> : null}
           <Clock size={11} color={palette.muted} />
           <Text style={{ fontSize: 11, color: palette.muted, fontWeight: "500" }}>
             {formatTime(row.airsAt)}

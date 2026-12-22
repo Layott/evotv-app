@@ -42,6 +42,7 @@ import { ReportButton } from "@/components/common/report-button";
 import { useAuth } from "@/components/providers";
 import { PremiumLadder } from "@/components/premium/premium-ladder";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
 import { listTiers, premiumPlan } from "@/lib/api/subs";
 
 function relTime(iso: string): string {
@@ -309,7 +310,9 @@ export default function VodScreen() {
     );
   }
 
-  const paywalled = vod.isPremium && role !== "premium" && role !== "admin";
+  // Sold on its own, the plan paywall does not apply: the server has already decided.
+  const notBought = Boolean(vod.requiresPurchase);
+  const paywalled = !vod.paid && vod.isPremium && role !== "premium" && role !== "admin";
 
   const onLike = async () => {
     if (!isAuthenticated) {
@@ -377,7 +380,9 @@ export default function VodScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View className="relative bg-black">
-          {paywalled ? (
+          {notBought ? (
+            <LockedForSale />
+          ) : paywalled ? (
             <PaywallOverlay
               vod={vod}
               onUpgrade={() =>
@@ -410,6 +415,7 @@ export default function VodScreen() {
         </View>
 
         <View className="px-4 pt-4 gap-4">
+          {vod.paid ? <BuyAccess itemType="vod" itemId={vod.id} title={vod.title} /> : null}
           <View>
             <Text
               className="text-xl font-bold text-foreground leading-tight"

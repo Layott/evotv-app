@@ -35,6 +35,7 @@ import { ChannelOverlayHost } from "@/components/stream/channel-overlay-host";
 import { getMainChannel } from "@/lib/api/channel";
 import { ReportButton } from "@/components/common/report-button";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
 import { useAuth } from "@/components/providers";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
 import type { Stream } from "@/lib/types";
@@ -249,7 +250,9 @@ export default function StreamScreen() {
 
   const playerBlock = (
     <View className="relative bg-black">
-      {gated ? (
+      {stream.requiresPurchase && !stream.requiresAuth ? (
+        <LockedForSale />
+      ) : gated ? (
         <View className="aspect-video w-full items-center justify-center bg-black">
           {stream.thumbnailUrl ? (
             <Image
@@ -433,6 +436,13 @@ export default function StreamScreen() {
     </View>
   );
 
+  // In thumb reach, under the player. A long offer scrolls inside its own space so the tabs stay usable.
+  const buyBlock = stream.paid ? (
+    <ScrollView className="max-h-96 grow-0 px-4 pt-3" keyboardShouldPersistTaps="handled">
+      <BuyAccess itemType="stream" itemId={stream.id} title={stream.title} />
+    </ScrollView>
+  ) : null;
+
   if (isWide) {
     return (
       <>
@@ -450,6 +460,7 @@ export default function StreamScreen() {
               {playerBlock}
               {rewindBar}
               {headerBlock}
+              {buyBlock}
               <View className="pt-5">{channelVideos}</View>
               <View className="px-4 pt-5">
                 <AboutContent stream={stream} />
@@ -476,7 +487,9 @@ export default function StreamScreen() {
       <View className="flex-1 bg-background">
         {playerBlock}
         {rewindBar}
+        {stream.requiresPurchase ? buyBlock : null}
         {headerBlock}
+        {stream.requiresPurchase ? null : buyBlock}
 
         <Tabs defaultValue="chat" className="flex-1">
           <View className="px-4 pt-3">

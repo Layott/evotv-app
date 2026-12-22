@@ -8,6 +8,7 @@ import { ArrowLeft, ChevronRight, Forward } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
 import {
   getEpisodeProgress,
   getShowWithSeasonsBySlug,
@@ -152,13 +153,17 @@ export default function EpisodePlayerScreen() {
       <View className="flex-1 bg-background">
         {/* PLAYER */}
         <View className="relative bg-black">
-          <HLSPlayer
-            src={episode.hlsUrl}
-            poster={episode.thumbnailUrl}
-            onProgress={onPlayerProgress}
-            startAtSec={startAtSec}
-            onEnded={onPlayerEnded}
-          />
+          {episode.requiresPurchase ? (
+            <LockedForSale />
+          ) : (
+            <HLSPlayer
+              src={episode.hlsUrl}
+              poster={episode.thumbnailUrl}
+              onProgress={onPlayerProgress}
+              startAtSec={startAtSec}
+              onEnded={onPlayerEnded}
+            />
+          )}
           <Pressable
             onPress={() => router.back()}
             className="absolute left-3 top-12 h-9 w-9 items-center justify-center rounded-full"
@@ -189,6 +194,7 @@ export default function EpisodePlayerScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View className="px-4 pt-4 gap-3">
+            {episode.paid ? <BuyAccess itemType="episode" itemId={episode.id} title={episode.title} /> : null}
             <Pressable
               onPress={() => router.push(`/show/${show.slug}` as never)}
               className="flex-row items-center gap-1.5"

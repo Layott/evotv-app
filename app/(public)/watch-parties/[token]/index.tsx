@@ -168,6 +168,18 @@ function Invite({ data, onJoin }: { data: PartyRoom; onJoin: () => void }) {
 }
 
 function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
+  // Guests the host just removed, hidden before the server answers.
+  const [removing, setRemoving] = React.useState<readonly string[]>([]);
+  const members = data.members.filter((m) => !removing.includes(m.userId));
+  const remove = (userId: string) => {
+    setRemoving((ids) => [...ids, userId]);
+    removeGuest(token, userId)
+      .then(refetch)
+      .catch((err) => {
+        setRemoving((ids) => ids.filter((id) => id !== userId));
+        say(err);
+      });
+  };
   const { token, media, viewer } = data;
   const router = useRouter();
   const t = useTokens();
@@ -279,11 +291,11 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
       <View className="gap-2 px-4 pt-3">
         <Text className="text-sm text-muted-foreground">
           {viewer.isHost ? "You are hosting." : `Hosted by ${data.host.name}.`}
-          {media.isLive ? " Everyone is at the live edge." : ""} {data.members.length} of {data.maxMembers} watching.
+          {media.isLive ? " Everyone is at the live edge." : ""} {members.length} of {data.maxMembers} watching.
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View className="flex-row gap-2">
-            {data.members.map((m) => (
+            {members.map((m) => (
               <View key={m.userId} className="h-11 flex-row items-center gap-1 rounded-full bg-card pl-4 pr-1">
                 <Text className="pr-3 text-sm text-foreground">
                   {m.name}
@@ -294,7 +306,7 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
                   <Pressable
                     accessibilityLabel={`Remove ${m.name}`}
                     className="h-11 w-11 items-center justify-center"
-                    onPress={() => removeGuest(token, m.userId).then(refetch).catch(say)}
+                    onPress={() => remove(m.userId)}
                   >
                     <X size={14} color={t.muted} />
                   </Pressable>

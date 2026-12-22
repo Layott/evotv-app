@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
+import { LockedVideo } from "@/components/stream/locked-video";
 import {
   getEpisodeProgress,
   getShowWithSeasonsBySlug,
@@ -153,9 +154,9 @@ export default function EpisodePlayerScreen() {
       <View className="flex-1 bg-background">
         {/* PLAYER */}
         <View className="relative bg-black">
-          {episode.requiresPurchase ? (
+          {episode.requiresPurchase && !episode.requiresAuth ? (
             <LockedForSale />
-          ) : (
+          ) : episode.hlsUrl ? (
             <HLSPlayer
               src={episode.hlsUrl}
               poster={episode.thumbnailUrl}
@@ -163,6 +164,15 @@ export default function EpisodePlayerScreen() {
               startAtSec={startAtSec}
               onEnded={onPlayerEnded}
             />
+          ) : (
+            <View style={{ aspectRatio: 16 / 9 }}>
+              <LockedVideo
+                poster={episode.thumbnailUrl}
+                requiresAuth={episode.requiresAuth}
+                requiresPremium={episode.requiresPremium}
+                comingSoon={episode.comingSoon}
+              />
+            </View>
           )}
           <Pressable
             onPress={() => router.back()}

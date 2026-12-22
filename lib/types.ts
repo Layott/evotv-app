@@ -84,6 +84,15 @@ export interface Episode {
   thumbnailUrl: string;
   runtimeSec: number;
   hlsUrl: string;
+  /**
+   * Set by the API when it withheld `hlsUrl`: signed out, not on a plan that
+   * opens it, or not aired yet. `availableAt` is when an early-access episode
+   * opens to everyone.
+   */
+  requiresAuth?: true;
+  requiresPremium?: true;
+  comingSoon?: true;
+  availableAt?: string;
   /** Skip-intro markers. Both seconds-since-start. Optional. */
   introStartSec?: number;
   introEndSec?: number;
@@ -362,6 +371,10 @@ export interface Clip {
   creatorAvatarUrl: string;
   durationSec: number;
   mp4Url: string;
+  /** Set by the API when it withheld `mp4Url`: cut from a video this viewer may not watch. */
+  requiresAuth?: true;
+  requiresPremium?: true;
+  comingSoon?: true;
   thumbnailUrl: string;
   /**
    * Audience size, admin only.

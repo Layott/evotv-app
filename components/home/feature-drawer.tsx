@@ -233,7 +233,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
                               className="text-[10px] font-semibold"
                               style={{ color: "#EAB308" }}
                             >
-                              PRO
+                              PREMIUM
                             </Text>
                           </View>
                         ) : null}

@@ -5,7 +5,7 @@ import { Stack, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "@/components/icons";
 
-import { listTiers, type Tier } from "@/lib/api/subs";
+import { isOnSale, listTiers, type Tier } from "@/lib/api/subs";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { formatNgn, PremiumLadder } from "@/components/premium/premium-ladder";
@@ -53,7 +53,7 @@ const FAQ = [
   },
   {
     q: "Do I need to pay to chat?",
-    a: "No. Chat is free on every stream. Paid plans add a badge and access to premium-only rooms.",
+    a: "No. Chat is free on every stream. Premium also lifts slow mode.",
   },
 ];
 
@@ -102,14 +102,14 @@ export default function UpgradeScreen() {
   const tiersQ = useQuery({ queryKey: ["tiers"], queryFn: () => listTiers() });
 
   const tiers = tiersQ.data ?? [];
-  const premium = tiers.find((t) => t.id === "premium");
+  const premium = tiers.find((t) => t.id === "premium" && isOnSale(t));
   // Split by who the plan is for rather than by price. Anything that is not
   // free, not Premium and not the creator plan is a viewer plan, so a new
   // middle tier appears here on its own without a code change.
   const otherPlans = tiers.filter(
-    (t) => t.priceNgn > 0 && t.id !== "pro" && t.id !== "premium",
+    (t) => isOnSale(t) && t.id !== "pro" && t.id !== "premium",
   );
-  const creatorPlan = tiers.find((t) => t.id === "pro");
+  const creatorPlan = tiers.find((t) => t.id === "pro" && isOnSale(t));
 
   const goToCheckout = (planId: string) => {
     router.push(`/(authed)/checkout?plan=${planId}` as never);

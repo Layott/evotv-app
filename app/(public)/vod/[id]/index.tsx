@@ -42,7 +42,7 @@ import { ReportButton } from "@/components/common/report-button";
 import { useAuth } from "@/components/providers";
 import { PremiumLadder } from "@/components/premium/premium-ladder";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
-import { listTiers } from "@/lib/api/subs";
+import { isOnSale, listTiers } from "@/lib/api/subs";
 
 function relTime(iso: string): string {
   const diff = Math.max(0, Date.now() - new Date(iso).getTime());
@@ -177,7 +177,7 @@ export default function VodScreen() {
     queryFn: () => listTiers(),
     enabled: !!vod?.isPremium,
   });
-  const premium = tiers?.find((t) => t.id === "premium");
+  const premium = tiers?.find((t) => t.id === "premium" && isOnSale(t));
   const { data: related } = useQuery({
     queryKey: ["vod-related", vodId],
     queryFn: () => listRelatedVods(vodId, 6),

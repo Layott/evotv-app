@@ -26,7 +26,6 @@ import {
 import { PasswordStrengthMeter } from "@/components/auth/password-strength";
 import { useAuth } from "@/components/providers";
 import { getEmailStatus } from "@/lib/api/account";
-import { getMyProfile } from "@/lib/api/me";
 import { authErrorSentence } from "@/lib/auth/errors";
 import {
   getLastSignInMethod,
@@ -126,18 +125,13 @@ export function SignInScreen() {
   };
 
   const withGoogle = () => {
-    void setLastSignInMethod("google");
-    setLastUsed("google");
     void run("google", async () => {
-      await signInWithSocial("google");
+      const newAccount = await signInWithSocial("google");
+      await setLastSignInMethod("google");
       toast.success("Welcome to EVO TV");
-      // Google does not say whether the account is new, the account does.
-      const profile = await getMyProfile().catch(() => null);
-      router.replace(
-        profile && !profile.onboardedAt
-          ? "/(auth)/onboarding"
-          : "/(public)/home",
-      );
+      // Only a new account is walked through onboarding. An old one may have
+      // no onboarding stamp and must not be sent back.
+      router.replace(newAccount ? "/(auth)/onboarding" : "/(public)/home");
     });
   };
 

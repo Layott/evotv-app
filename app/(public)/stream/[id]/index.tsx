@@ -12,7 +12,7 @@ import {
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Eye, Lock, MessageSquare, Info, Play, Film, Star } from "@/components/icons";
+import { ArrowLeft, Eye, Lock, MessageSquare, Info, Play, Film, ThumbsUp } from "@/components/icons";
 import { format } from "date-fns";
 
 import { getStreamById, getStreamDvr } from "@/lib/api/streams";
@@ -494,7 +494,7 @@ export default function StreamScreen() {
                 <Text className="text-sm font-medium text-foreground">About</Text>
               </TabsTrigger>
               <TabsTrigger value="reviews">
-                <Star color={palette.muted} size={14} />
+                <ThumbsUp color={palette.muted} size={14} />
                 <Text className="text-sm font-medium text-foreground">Reviews</Text>
               </TabsTrigger>
             </TabsList>

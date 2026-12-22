@@ -8,7 +8,7 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 
-import { Star } from "@/components/icons";
+import { RatingStar } from "@/components/icons";
 import { ReportButton } from "@/components/common/report-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -97,7 +97,7 @@ function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
     >
       {[1, 2, 3, 4, 5].map((n) => (
         <View key={n} style={{ opacity: n <= rating ? 1 : 0.35 }}>
-          <Star size={size} color={n <= rating ? palette.brand : palette.muted} />
+          <RatingStar size={size} color={n <= rating ? palette.brand : palette.muted} />
         </View>
       ))}
     </View>
@@ -134,7 +134,7 @@ function ReviewForm({
             className="h-11 w-11 items-center justify-center"
           >
             <View style={{ opacity: n <= draft.rating ? 1 : 0.45 }}>
-              <Star
+              <RatingStar
                 size={28}
                 color={n <= draft.rating ? palette.brand : palette.muted}
               />

@@ -1,4 +1,5 @@
 import "../global.css";
+import * as React from "react";
 import { useColorScheme } from "nativewind";
 import { useTokens } from "@/lib/theme/tokens";
 
@@ -15,6 +16,7 @@ import { ErrorBoundary } from "@/components/providers/error-boundary";
 import { GlobalBanner } from "@/components/common/global-banner";
 import { initSentry } from "@/sentry.config";
 import { applyDefaultTextFont } from "@/lib/theme/default-text-font";
+import { blockScreenCapture } from "@/lib/security/screen-capture";
 
 initSentry();
 
@@ -31,6 +33,8 @@ export default function RootLayout() {
    */
   const t = useTokens();
   const { colorScheme: scheme } = useColorScheme();
+  // After mount, not at import: the block applies to the current Activity, which has to exist.
+  React.useEffect(() => blockScreenCapture(), []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

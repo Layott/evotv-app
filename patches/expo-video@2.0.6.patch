@@ -1,0 +1,178 @@
+diff --git a/android/src/main/java/expo/modules/video/FullscreenPlayerActivity.kt b/android/src/main/java/expo/modules/video/FullscreenPlayerActivity.kt
+index 97de7b896127b8ad08637c5ce1b694a36ec57e9d..5ffdd23cf4d11ca780eb239b84fe2c2de89c2f21 100644
+--- a/android/src/main/java/expo/modules/video/FullscreenPlayerActivity.kt
++++ b/android/src/main/java/expo/modules/video/FullscreenPlayerActivity.kt
+@@ -3,8 +3,16 @@ package expo.modules.video
+ import android.app.Activity
+ import android.content.res.Configuration
+ import android.os.Build
++import android.graphics.Color
++import android.graphics.Typeface
+ import android.os.Bundle
++import android.os.Handler
++import android.os.Looper
+ import android.util.Log
++import android.view.ViewGroup
++import android.widget.FrameLayout
++import android.widget.TextView
++import kotlin.random.Random
+ import android.view.View
+ import android.view.WindowInsets
+ import android.view.WindowInsetsController
+@@ -26,6 +34,48 @@ class FullscreenPlayerActivity : Activity() {
+   private var didFinish = false
+   private var wasAutoPaused = false
+ 
++  // The account code over the picture. Moved by a native timer: JavaScript timers stop while this screen is up.
++  private val markHandler = Handler(Looper.getMainLooper())
++  private var markView: TextView? = null
++  private var markSpot = 0
++  private val moveMark = object : Runnable {
++    override fun run() {
++      val mark = videoView.viewerMark
++      val spots = minOf(mark?.tops?.size ?: 0, mark?.lefts?.size ?: 0)
++      if (mark == null || mark.code.isEmpty() || spots < 2 || mContentView.width == 0) {
++        markView?.visibility = View.GONE
++        markHandler.postDelayed(this, 1000)
++        return
++      }
++      markSpot = (markSpot + 1 + Random.nextInt(spots - 1)) % spots
++      placeMark()
++      val min = mark.minMs.toLong().coerceAtLeast(1000)
++      markHandler.postDelayed(this, Random.nextLong(min, mark.maxMs.toLong().coerceAtLeast(min) + 1))
++    }
++  }
++
++  private fun placeMark() {
++    val mark = videoView.viewerMark ?: return
++    if (mark.code.isEmpty() || markSpot >= mark.tops.size || markSpot >= mark.lefts.size) return
++    val view = markView ?: TextView(this).also {
++      it.setTextColor(Color.argb(153, 255, 255, 255))
++      it.setBackgroundColor(Color.argb(64, 0, 0, 0))
++      it.typeface = Typeface.MONOSPACE
++      it.textSize = 12f
++      val pad = (4 * resources.displayMetrics.density).toInt()
++      it.setPadding(pad, 0, pad, 0)
++      (mContentView as ViewGroup).addView(
++        it,
++        FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++      )
++      markView = it
++    }
++    view.text = mark.code
++    view.visibility = View.VISIBLE
++    view.x = (mContentView.width * mark.lefts[markSpot] / 100).toFloat()
++    view.y = (mContentView.height * mark.tops[markSpot] / 100).toFloat()
++  }
++
+   override fun onCreate(savedInstanceState: Bundle?) {
+     super.onCreate(savedInstanceState)
+     setContentView(R.layout.fullscreen_player_activity)
+@@ -59,6 +109,10 @@ class FullscreenPlayerActivity : Activity() {
+     }
+     playerView.setShowSubtitleButton(videoView.showsSubtitlesButton)
+ 
++    markHandler.post(moveMark)
++    // A rotation changes the size the percentages are taken from.
++    mContentView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> mContentView.post { placeMark() } }
++
+     playerView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+       applyRectHint(this, calculateRectHint(playerView))
+     }
+@@ -96,6 +150,7 @@ class FullscreenPlayerActivity : Activity() {
+ 
+   override fun onDestroy() {
+     super.onDestroy()
++    markHandler.removeCallbacksAndMessages(null)
+     videoView.exitFullscreen()
+     VideoManager.unregisterFullscreenPlayerActivity(hashCode().toString())
+   }
+diff --git a/android/src/main/java/expo/modules/video/VideoModule.kt b/android/src/main/java/expo/modules/video/VideoModule.kt
+index 412c6ba97df3b73f787c529590725fbfe861c302..26c38e6847059478ffd1c88607c395cc78a94b68 100644
+--- a/android/src/main/java/expo/modules/video/VideoModule.kt
++++ b/android/src/main/java/expo/modules/video/VideoModule.kt
+@@ -12,6 +12,7 @@ import expo.modules.kotlin.functions.Coroutine
+ import expo.modules.kotlin.modules.Module
+ import expo.modules.kotlin.modules.ModuleDefinition
+ import expo.modules.kotlin.types.Either
++import expo.modules.video.records.ViewerMark
+ import expo.modules.video.enums.AudioMixingMode
+ import expo.modules.video.enums.ContentFit
+ import expo.modules.video.player.VideoPlayer
+@@ -64,6 +65,10 @@ class VideoModule : Module() {
+         view.autoEnterPiP = autoEnterPiP
+       }
+ 
++      Prop("viewerMark") { view: VideoView, mark: ViewerMark? ->
++        view.viewerMark = mark
++      }
++
+       Prop("allowsFullscreen") { view: VideoView, allowsFullscreen: Boolean? ->
+         view.allowsFullscreen = allowsFullscreen ?: true
+       }
+diff --git a/android/src/main/java/expo/modules/video/VideoView.kt b/android/src/main/java/expo/modules/video/VideoView.kt
+index 6e6096088485ee679e605ba0dc37f69df0823713..d18769776316c969500adc68608ffae96dd92233 100644
+--- a/android/src/main/java/expo/modules/video/VideoView.kt
++++ b/android/src/main/java/expo/modules/video/VideoView.kt
+@@ -13,6 +13,7 @@ import android.widget.ImageButton
+ import androidx.fragment.app.FragmentActivity
+ import androidx.media3.common.Tracks
+ import androidx.media3.ui.PlayerView
++import expo.modules.video.records.ViewerMark
+ import expo.modules.kotlin.AppContext
+ import expo.modules.kotlin.viewevent.EventDispatcher
+ import expo.modules.kotlin.views.ExpoView
+@@ -83,6 +84,8 @@ class VideoView(context: Context, appContext: AppContext) : ExpoView(context, ap
+       field = value
+     }
+ 
++  var viewerMark: ViewerMark? = null
++
+   var allowsFullscreen: Boolean = true
+     set(value) {
+       if (value) {
+diff --git a/android/src/main/java/expo/modules/video/records/ViewerMark.kt b/android/src/main/java/expo/modules/video/records/ViewerMark.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..96d4da33ec7f6572929a7d7753b355ddd566b75e
+--- /dev/null
++++ b/android/src/main/java/expo/modules/video/records/ViewerMark.kt
+@@ -0,0 +1,17 @@
++package expo.modules.video.records
++
++import expo.modules.kotlin.records.Field
++import expo.modules.kotlin.records.Record
++
++/** The account code to draw over the fullscreen player, and where and how often it moves. Decided in JavaScript. */
++class ViewerMark : Record {
++  @Field var code: String = ""
++
++  @Field var tops: List<Double> = emptyList()
++
++  @Field var lefts: List<Double> = emptyList()
++
++  @Field var minMs: Double = 0.0
++
++  @Field var maxMs: Double = 0.0
++}
+diff --git a/build/VideoView.types.d.ts b/build/VideoView.types.d.ts
+index 924ca4f990cba6128c8b4d7ee95c4c2fae7fed19..e0faec420adaa3cb6bd8ef95dabad5252f49f231 100644
+--- a/build/VideoView.types.d.ts
++++ b/build/VideoView.types.d.ts
+@@ -17,6 +17,17 @@ export interface VideoViewProps extends ViewProps {
+      * @default true
+      */
+     nativeControls?: boolean;
++    /**
++     * Android: an account code drawn over the system fullscreen player, moving between the given spots
++     * (percentages of the screen).
++     */
++    viewerMark?: {
++        code: string;
++        tops: number[];
++        lefts: number[];
++        minMs: number;
++        maxMs: number;
++    };
+     /**
+      * Describes how the video should be scaled to fit in the container.
+      * Options are `'contain'`, `'cover'`, and `'fill'`.

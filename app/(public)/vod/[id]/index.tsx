@@ -401,6 +401,7 @@ export default function VodScreen() {
               // The ladder when there is one, the MP4 otherwise: an upload with only an MP4 had nothing to play here.
               src={vod.hlsUrl || vod.mp4Url}
               poster={vod.thumbnailUrl}
+              premium={vod.isPremium}
               onProgress={onPlayerProgress}
               startAtSec={startAtSec}
               onEnded={onPlayerEnded}

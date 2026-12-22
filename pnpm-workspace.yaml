@@ -1,0 +1,2 @@
+patchedDependencies:
+  expo-video@2.0.6: patches/expo-video@2.0.6.patch

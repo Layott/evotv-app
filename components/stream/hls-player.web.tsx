@@ -37,6 +37,8 @@ export interface HlsPlayerProps {
   isLive?: boolean;
   /** Hands the screen a way to read and move the player, for a watch party. */
   onControls?: (controls: PlayerControls | null) => void;
+  /** A premium item: no casting, AirPlay, picture in picture or download. */
+  premium?: boolean;
 }
 
 export function HlsPlayer({
@@ -46,6 +48,7 @@ export function HlsPlayer({
   muted = true,
   controls = true,
   isLive = false,
+  premium = false,
   className,
   onLoad,
   onError,
@@ -249,6 +252,9 @@ export function HlsPlayer({
       {React.createElement("video", {
         ref: videoRef,
         playsInline: true,
+        ...(premium
+          ? { disablePictureInPicture: true, disableRemotePlayback: true, "x-webkit-airplay": "deny" }
+          : {}),
         /*
          * Left as the browser's full control set, including the scrub bar.
          *

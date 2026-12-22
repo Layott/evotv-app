@@ -323,6 +323,7 @@ export default function StreamScreen() {
           poster={stream.thumbnailUrl}
           // A recording: the platform player's own scrub bar and skip buttons are the point here.
           isLive={false}
+          premium={stream.isPremium}
           startAtSec={rewound.start}
           onProgress={setPositionSec}
           progressIntervalMs={1000}
@@ -335,6 +336,7 @@ export default function StreamScreen() {
           // Removes seeking. Without it the platform player offers a scrub bar
           // and skip buttons on a broadcast that has no beginning.
           isLive={stream.isLive}
+          premium={stream.isPremium}
         />
       )}
       <Pressable

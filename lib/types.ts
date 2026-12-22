@@ -61,6 +61,8 @@ export interface Show {
   maturityRating?: MaturityRating;
   /** Free-form content descriptors ("violence", "language", ...). Optional. */
   contentTags?: string[];
+  /** Paid. An episode's own value overrides its show's. */
+  isPremium?: boolean;
 }
 
 export interface Season {
@@ -101,6 +103,8 @@ export interface Episode {
   /** Premiere drop time (used for countdown UI on upcoming episodes). */
   premiereAt: ISODate;
   releasedAt: ISODate;
+  /** Paid. An episode's own value overrides its show's. */
+  isPremium?: boolean;
 }
 
 export interface EpisodeProgress {

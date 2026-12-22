@@ -8,6 +8,9 @@ import { Maximize, Pause, Play, Volume2, VolumeX } from "@/components/icons";
 import { usePlaybackSrc } from "@/hooks/usePlaybackSrc";
 import { cn } from "@/lib/utils";
 import type { PlayerControls } from "@/lib/player-controls";
+import { useScreenSeat } from "@/hooks/useScreenSeat";
+import { ViewerMark } from "@/components/stream/viewer-mark";
+import { fullscreenMark } from "@/lib/playback-model";
 
 export interface HlsPlayerProps {
   src: string;
@@ -47,6 +50,8 @@ export interface HlsPlayerProps {
   isLive?: boolean;
   /** Hands the screen a way to read and move the player, for a watch party. */
   onControls?: (controls: PlayerControls | null) => void;
+  /** A premium item: no AirPlay and no picture in picture. Free items keep them. */
+  premium?: boolean;
 }
 
 /** How long the live controls stay up after a tap. */
@@ -71,6 +76,7 @@ export function HlsPlayer({
   onEnded,
   isLive = false,
   onControls,
+  premium = false,
 }: HlsPlayerProps) {
   const palette = useTokens();
   const [hasStarted, setHasStarted] = React.useState(autoPlay);
@@ -94,6 +100,7 @@ export function HlsPlayer({
   const player = useVideoPlayer(source, (p) => {
     p.muted = muted;
     p.loop = false;
+    p.allowsExternalPlayback = !premium;
     if (autoPlay) p.play();
   });
 
@@ -112,6 +119,13 @@ export function HlsPlayer({
     });
     return () => onControls(null);
   }, [player, onControls]);
+  // One screen per playing device, counted against the plan; also brings the code drawn over the picture.
+  const seat = useScreenSeat(player);
+
+  // The item's tier can arrive after the player was made.
+  React.useEffect(() => {
+    player.allowsExternalPlayback = !premium;
+  }, [player, premium]);
 
   // Listen for status changes to surface load/error. On readyToPlay we
   // also apply the optional startAtSec seek (one-shot per mount via the
@@ -306,8 +320,11 @@ export function HlsPlayer({
         requiresLinearPlayback={isLive}
         showsTimecodes={!isLive}
         allowsFullscreen
-        allowsPictureInPicture
-        startsPictureInPictureAutomatically
+        allowsPictureInPicture={!premium}
+        startsPictureInPictureAutomatically={!premium}
+        // The system fullscreen player is its own Android screen, out of reach of anything drawn here, so the
+        // native side draws the code there (patches/expo-video). An older build ignores this.
+        viewerMark={seat.code ? fullscreenMark(seat.code) : undefined}
         onFullscreenExit={() => {
           setFullscreenChrome(false);
         }}
@@ -412,6 +429,26 @@ export function HlsPlayer({
             </View>
           </View>
         </Pressable>
+      ) : null}
+
+      {seat.code ? <ViewerMark code={seat.code} /> : null}
+
+      {/* Refused: the account is playing on as many screens as its plan has. */}
+      {seat.refused ? (
+        <View
+          className="absolute inset-0 items-center justify-center gap-3 px-6"
+          style={{ backgroundColor: "rgba(0,0,0,0.92)" }}
+        >
+          <Text className="text-center text-sm text-white">{seat.refused}</Text>
+          <Pressable
+            onPress={() => player.play()}
+            accessibilityRole="button"
+            className="min-h-12 items-center justify-center rounded-xl px-6"
+            style={{ backgroundColor: "rgba(255,255,255,0.16)" }}
+          >
+            <Text className="text-sm font-semibold text-white">Try again</Text>
+          </Pressable>
+        </View>
       ) : null}
 
       {errored ? (

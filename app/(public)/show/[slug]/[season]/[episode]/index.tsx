@@ -160,6 +160,8 @@ export default function EpisodePlayerScreen() {
             <HLSPlayer
               src={episode.hlsUrl}
               poster={episode.thumbnailUrl}
+              // Early access is a paid window, so it is treated as premium until the release date.
+              premium={(episode.isPremium ?? show.isPremium) || Date.parse(episode.releasedAt ?? "") > Date.now()}
               onProgress={onPlayerProgress}
               startAtSec={startAtSec}
               onEnded={onPlayerEnded}

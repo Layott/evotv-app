@@ -1,7 +1,7 @@
 import type { Subscription } from "@/lib/types";
 import { api } from "./_client";
 
-export type TierId = "free" | "supporter" | "premium" | "pro";
+export type TierId = "free" | "supporter" | "premium" | "plus";
 
 export interface Tier {
   id: TierId;
@@ -21,6 +21,8 @@ export interface Tier {
   cta: string;
   /** Whether it can be bought today. Absent from older backends. */
   onSale?: boolean;
+  /** What the plan unlocks. Absent from older backends. */
+  capabilities?: string[];
   /** Premium only, and absent from older backends (R93). */
   comparisons?: TierComparison[];
   promises?: { cancel?: string; refund?: string; reminder?: string };
@@ -42,6 +44,30 @@ export interface TierComparison {
  */
 export function isOnSale(tier: Tier): boolean {
   return tier.priceNgn > 0 && (tier.onSale ?? tier.id === "premium");
+}
+
+/**
+ * The plan that opens premium programmes: the cheapest on sale that says so.
+ * An older backend sends no capabilities, and Premium is that plan.
+ */
+export function premiumPlan(tiers: Tier[] | undefined): Tier | undefined {
+  return (tiers ?? [])
+    .filter((t) => isOnSale(t) && (t.capabilities?.includes("premiumContent") ?? t.id === "premium"))
+    .sort((a, b) => a.priceNgn - b.priceNgn)[0];
+}
+
+/** The plan charged next, and a lower plan queued after this one. */
+export interface PlanState {
+  subscription: Subscription | null;
+  renewing?: { planName: string; priceNgn: number; nextChargeAt: string | null } | null;
+  then?: { planName: string; from: string; until: string } | null;
+  /** Only when a plan was asked about. */
+  change?: { kind: string; sentence: string | null; allowed: boolean };
+}
+
+/** GET /api/subscriptions/me - auth required. With `plan`, what buying it would do. */
+export function getPlanState(plan?: string): Promise<PlanState> {
+  return api<PlanState>("/api/subscriptions/me", { query: plan ? { plan } : undefined });
 }
 
 /** GET /api/tiers - public, returns full tier ladder. */

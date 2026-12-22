@@ -51,7 +51,9 @@ export interface Show {
   primaryCreatorHandle: string;
   totalSeasons: number;
   totalEpisodes: number;
-  rating: number; // 0-10
+  /** Average of the viewer reviews, out of 5. Null when there are none. */
+  rating: number | null;
+  ratingCount: number;
   releasedAt: ISODate;
   /** Optional tags surfaced on show landing chips: "Action", "Talk show", etc. */
   tags: string[];

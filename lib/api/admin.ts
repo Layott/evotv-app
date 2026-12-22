@@ -254,6 +254,8 @@ export interface AdminSubscriptionRow {
   currentPeriodEnd: string;
   priceNgn: number;
   createdAt: string;
+  autoRenew?: boolean;
+  nextChargeAt?: string | null;
   userEmail: string;
   userName: string;
   userHandle: string | null;

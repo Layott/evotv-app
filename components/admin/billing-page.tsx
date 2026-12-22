@@ -306,7 +306,9 @@ function SubscriptionRow({
             {row.tier} · {row.provider}
           </Text>
           <Text className="text-[10px] text-muted-foreground">
-            Renews {formatDateTime(row.currentPeriodEnd)}
+            {row.autoRenew
+              ? `Renews ${formatDateTime(row.nextChargeAt ?? row.currentPeriodEnd)}`
+              : `Ends ${formatDateTime(row.currentPeriodEnd)}`}
           </Text>
         </View>
         <Text

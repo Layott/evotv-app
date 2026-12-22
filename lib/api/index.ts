@@ -25,6 +25,7 @@ export {
   listTiers,
   getActiveSubscription,
   cancelSubscription,
+  getCardUpdateLink,
   type TierId,
   type Tier as SubscriptionTier,
 } from "./subs";

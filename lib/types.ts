@@ -436,6 +436,9 @@ export interface Subscription {
   currentPeriodEnd: ISODate;
   priceNgn: number;
   createdAt: ISODate;
+  /** Absent from older backends. */
+  autoRenew?: boolean;
+  nextChargeAt?: ISODate | null;
 }
 
 export interface ProductVariant {

@@ -231,7 +231,7 @@ export function SubscriptionsPage() {
               </Text>
               <Text className="text-xs text-muted-foreground">
                 {sub.currentPeriodEnd
-                  ? `Access until ${formatDate(sub.currentPeriodEnd)}`
+                  ? `Access until ${formatDate(sub.currentPeriodEnd)}${sub.autoRenew ? ", renews automatically" : ""}`
                   : "No end date"}
               </Text>
               <Text className="text-xs capitalize text-muted-foreground">

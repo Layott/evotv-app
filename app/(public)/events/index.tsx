@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -25,30 +26,6 @@ function formatNgn(n: number): string {
   return `₦${n.toLocaleString()}`;
 }
 
-function tierStyle(t: string): {
-  backgroundColor: string;
-  color: string;
-} {
-  switch (t) {
-    case "s":
-      return {
-        backgroundColor: "#46E3CE",
-        color: "#05191B",
-      };
-    case "a":
-    case "b":
-      return {
-        backgroundColor: "#103133",
-        color: "#EAF6F5",
-      };
-    default:
-      return {
-        backgroundColor: "#103133",
-        color: "#d4d4d4",
-      };
-  }
-}
-
 function EventCard({
   event,
   gameName,
@@ -58,7 +35,6 @@ function EventCard({
 }) {
   const palette = useTokens();
   const router = useRouter();
-  const tier = tierStyle(event.tier);
   return (
     <PressableScale
       onPress={() => router.push(`/events/${event.id}`)}
@@ -77,23 +53,6 @@ function EventCard({
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
         />
-        <View
-          className="absolute left-2 top-2 rounded-md px-1.5 py-0.5"
-          style={{
-            backgroundColor: tier.backgroundColor,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 10,
-              fontWeight: "600",
-              letterSpacing: 1,
-              color: tier.color,
-            }}
-          >
-            {event.tier.toUpperCase()}
-          </Text>
-        </View>
       </View>
       <View className="flex-1 gap-1 p-3">
         <Text
@@ -104,6 +63,7 @@ function EventCard({
         </Text>
         <View className="flex-row items-center gap-1.5">
           {event.status === "live" ? <LiveBadge /> : null}
+          <StatusChip tone={event.tier === "s" ? "positive" : "neutral"}>Tier {event.tier.toUpperCase()}</StatusChip>
           {gameName ? (
             <Text style={{ fontSize: 11, color: "#67e8f9" }}>{gameName}</Text>
           ) : null}
@@ -266,7 +226,6 @@ export default function EventsScreen() {
           <View className="flex-row flex-wrap items-center gap-2">
             <Text style={{ fontSize: 11, color: palette.muted }}>Tier:</Text>
             {(["s", "a", "b", "c"] as EventTier[]).map((t) => {
-              const tone = tierStyle(t);
               return (
                 <Chip
                   key={t}

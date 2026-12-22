@@ -81,7 +81,7 @@ function MessageRow({ msg, onReply, canReply }: RowProps) {
         {/* The quoted line, so a reply reads on its own once the message it
             answers has scrolled away. */}
         {parent ? (
-          <View className="mb-0.5 rounded-md bg-card/70 px-2 py-1">
+          <View className="mb-0.5 rounded-md bg-card px-2 py-1">
             <Text className="text-[11px]" numberOfLines={1}>
               <Text style={{ color: palette.brand, fontWeight: "600" }}>
                 {parent.userHandle ?? "someone"}

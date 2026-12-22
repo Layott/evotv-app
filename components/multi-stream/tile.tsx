@@ -2,7 +2,6 @@ import * as React from "react";
 import { Pressable, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 
-import { Volume2, VolumeX } from "@/components/icons";
 import { ViewerMark } from "@/components/stream/viewer-mark";
 import { useScreenSeat } from "@/hooks/useScreenSeat";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
@@ -74,17 +73,7 @@ export function TileVideo({ streamId, url, muted, paused, onTap, onDoubleTap }: 
         accessibilityRole="button"
         accessibilityLabel={muted ? "Turn on this stream's sound" : "Sound is on for this stream"}
         className="absolute inset-0"
-      >
-        <View
-          className={`absolute left-2 top-2 flex-row items-center gap-1.5 rounded-md px-2 py-1 ${muted ? "" : "bg-brand"}`}
-          style={muted ? { backgroundColor: "rgba(0,0,0,0.7)" } : undefined}
-        >
-          {muted ? <VolumeX size={13} color="#FFFFFF" /> : <Volume2 size={13} color="#05191B" />}
-          <Text className={`text-[11px] font-bold ${muted ? "text-white" : "text-background"}`}>
-            {muted ? "Muted" : "Sound on"}
-          </Text>
-        </View>
-      </Pressable>
+      />
       {seat.code ? <ViewerMark code={seat.code} /> : null}
       {seat.refused ? (
         <View

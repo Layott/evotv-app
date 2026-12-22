@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -98,26 +99,6 @@ function KindIcon({ kind, size = 13, color = "#9FBDBD" }: { kind: EpgRow["kind"]
  * Quieter than LIVE on purpose: one thing is happening, the other is only
  * about to. Same shape, no red, and no dot, since nothing is on air.
  */
-function UpNextBadge() {
-  return (
-    <View
-      className="rounded-md px-2 py-0.5"
-      style={{ backgroundColor: "#46E3CE" }}
-    >
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#05191B",
-        }}
-      >
-        UP NEXT
-      </Text>
-    </View>
-  );
-}
-
 function ReminderBell({
   targetId,
   airsAt,
@@ -147,7 +128,7 @@ function ReminderBell({
       onPress={onPress}
       hitSlop={8}
       disabled={reminder.isPending}
-      className="absolute right-2 top-2 rounded-md border bg-card/70 px-1.5 py-1 active:opacity-70"
+      className="absolute right-2 top-2 rounded-md bg-card px-1.5 py-1 active:opacity-70"
       style={{
         opacity: reminder.isPending ? 0.5 : 1,
       }}
@@ -195,28 +176,6 @@ function EpgCard({
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
         />
-        <View
-          className="absolute left-2 top-2 rounded-md px-1.5 py-0.5"
-          style={{
-            backgroundColor: pillar.backgroundColor,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 10,
-              fontWeight: "600",
-              letterSpacing: 0.5,
-              color: pillar.color,
-            }}
-          >
-            {pillar.label.toUpperCase()}
-          </Text>
-        </View>
-        {upNext ? (
-          <View className="absolute left-2 top-9">
-            <UpNextBadge />
-          </View>
-        ) : null}
       </View>
 
       <View className="flex-1 gap-1 p-3">
@@ -227,6 +186,10 @@ function EpgCard({
             isAuthenticated={isAuthenticated}
           />
         ) : null}
+        <View className="flex-row flex-wrap gap-1.5 pr-7">
+          <StatusChip>{pillar.label}</StatusChip>
+          {upNext ? <StatusChip tone="positive">Up next</StatusChip> : null}
+        </View>
         <View className="flex-row items-center gap-1 pr-7">
           {isLive ? <LiveBadge /> : null}
           <Clock size={11} color={palette.muted} />

@@ -7,7 +7,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   Calendar,
-  Clock,
   Eye,
   Trophy,
 } from "@/components/icons";
@@ -230,19 +229,6 @@ export default function CategoryDetailScreen() {
                           style={{ width: "100%", height: "100%" }}
                           contentFit="cover"
                         />
-                        {typeof s.viewerCount === "number" ? (
-                          <View
-                            className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                            style={{ backgroundColor: "#000000" }}
-                          >
-                            <Eye size={11} color={palette.fg} />
-                            <Text
-                              style={{ fontSize: 11, color: palette.fg }}
-                            >
-                              {formatViewers(s.viewerCount)}
-                            </Text>
-                          </View>
-                        ) : null}
                       </View>
                       <View className="p-3">
                         <Text
@@ -251,6 +237,9 @@ export default function CategoryDetailScreen() {
                         >
                           {s.title}
                         </Text>
+                        {typeof s.viewerCount === "number" ? (
+                          <Text className="text-xs text-muted-foreground">{formatViewers(s.viewerCount)} watching</Text>
+                        ) : null}
                         <View className="mt-1 flex-row items-center gap-1.5">
                           <Text className="text-xs text-muted-foreground">
                             {s.streamerName}
@@ -447,17 +436,6 @@ export default function CategoryDetailScreen() {
                           style={{ width: "100%", height: "100%" }}
                           contentFit="cover"
                         />
-                        <View
-                          className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                          style={{ backgroundColor: "#000000" }}
-                        >
-                          <Clock size={11} color={palette.fg} />
-                          <Text
-                            style={{ fontSize: 11, color: palette.fg }}
-                          >
-                            {formatDuration(v.durationSec)}
-                          </Text>
-                        </View>
                       </View>
                       <View className="p-3">
                         <Text
@@ -466,6 +444,7 @@ export default function CategoryDetailScreen() {
                         >
                           {v.title}
                         </Text>
+                        <Text className="text-xs text-muted-foreground">{formatDuration(v.durationSec)}</Text>
                       </View>
                     </Pressable>
                   ))}

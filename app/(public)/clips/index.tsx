@@ -40,57 +40,37 @@ function ClipCard({ clip }: { clip: Clip }) {
   return (
     <Pressable
       onPress={() => router.push(`/clips/${clip.id}`)}
-      style={{ flex: 1, aspectRatio: 9 / 16 }}
+      style={{ flex: 1 }}
       className="overflow-hidden rounded-xl border border-border bg-card active:opacity-80"
     >
-      <View className="relative h-full w-full">
+      <View style={{ aspectRatio: 9 / 16 }}>
         <Image
           source={clip.thumbnailUrl}
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
         />
-        <View
-          className="absolute inset-x-0 bottom-0 h-2/3"
-          style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
-          pointerEvents="none"
-        />
-
-        {/* Play count, staff only */}
-        {typeof clip.viewCount === "number" ? (
-          <View
-            className="absolute left-2 top-2 flex-row items-center gap-1 rounded px-1.5 py-0.5"
-            style={{ backgroundColor: "#000000" }}
-          >
-            <Play size={11} color="#fff" />
-            <Text style={{ fontSize: 10, color: "#fff" }}>
-              {compact(clip.viewCount)}
-            </Text>
-          </View>
-        ) : null}
-        <View
-          className="absolute right-2 top-2 flex-row items-center gap-1 rounded px-1.5 py-0.5"
-          style={{ backgroundColor: "#000000" }}
-        >
-          <Heart size={11} color="#fff" />
-          <Text style={{ fontSize: 10, color: "#fff" }}>
-            {compact(clip.likeCount)}
+      </View>
+      <View className="gap-1 p-2">
+        <Text className="text-xs font-semibold text-foreground" numberOfLines={2}>
+          {clip.title}
+        </Text>
+        <View className="flex-row items-center justify-between">
+          <Text style={{ fontSize: 10, color: palette.muted }} numberOfLines={1}>
+            @{clip.creatorHandle}
           </Text>
+          <Text style={{ fontSize: 10, color: palette.muted }}>{relTime(clip.createdAt)}</Text>
         </View>
-
-        <View className="absolute inset-x-2 bottom-2 gap-0.5">
-          <Text
-            className="text-xs font-semibold text-white"
-            numberOfLines={2}
-          >
-            {clip.title}
-          </Text>
-          <View className="flex-row items-center justify-between">
-            <Text style={{ fontSize: 10, color: "#d4d4d4" }} numberOfLines={1}>
-              @{clip.creatorHandle}
-            </Text>
-            <Text style={{ fontSize: 10, color: palette.muted }}>
-              {relTime(clip.createdAt)}
-            </Text>
+        <View className="flex-row items-center gap-3">
+          {/* Play count, staff only */}
+          {typeof clip.viewCount === "number" ? (
+            <View className="flex-row items-center gap-1">
+              <Play size={11} color={palette.muted} />
+              <Text style={{ fontSize: 10, color: palette.muted }}>{compact(clip.viewCount)}</Text>
+            </View>
+          ) : null}
+          <View className="flex-row items-center gap-1">
+            <Heart size={11} color={palette.muted} />
+            <Text style={{ fontSize: 10, color: palette.muted }}>{compact(clip.likeCount)}</Text>
           </View>
         </View>
       </View>

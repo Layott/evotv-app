@@ -8,7 +8,7 @@ import { MaturityBadge } from "@/components/common/maturity-badge";
 import { PressableScale } from "@/components/common/pressable-scale";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Eye, Search, UserRound, Users, X } from "@/components/icons";
+import { Search, UserRound, Users, X } from "@/components/icons";
 
 import { TopNavbar } from "@/components/home/top-navbar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -315,22 +315,6 @@ export default function DiscoverScreen() {
                             fallbackLabel={s.title}
                             tintSeed={s.id}
                           />
-                          {typeof s.viewerCount === "number" ? (
-                            <View
-                              className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                              style={{ backgroundColor: "#000000" }}
-                            >
-                              <Eye size={11} color={palette.fg} />
-                              <Text
-                                style={{
-                                  fontSize: 11,
-                                  color: palette.fg,
-                                }}
-                              >
-                                {formatViewers(s.viewerCount)}
-                              </Text>
-                            </View>
-                          ) : null}
                         </View>
                         <View className="gap-1 p-3">
                           <Text
@@ -339,6 +323,9 @@ export default function DiscoverScreen() {
                           >
                             {s.title}
                           </Text>
+                          {typeof s.viewerCount === "number" ? (
+                            <Text className="text-xs text-muted-foreground">{formatViewers(s.viewerCount)} watching</Text>
+                          ) : null}
                           <View className="flex-row flex-wrap items-center gap-1.5">
                             <Text
                               style={{ fontSize: 11, color: palette.muted }}
@@ -391,17 +378,6 @@ export default function DiscoverScreen() {
                             fallbackLabel={v.title}
                             tintSeed={v.id}
                           />
-                          <View
-                            className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                            style={{ backgroundColor: "#000000" }}
-                          >
-                            <Clock size={11} color={palette.fg} />
-                            <Text
-                              style={{ fontSize: 11, color: palette.fg }}
-                            >
-                              {formatDuration(v.durationSec)}
-                            </Text>
-                          </View>
                         </View>
                         <View className="gap-1 p-3">
                           <Text
@@ -410,6 +386,7 @@ export default function DiscoverScreen() {
                           >
                             {v.title}
                           </Text>
+                          <Text className="text-xs text-muted-foreground">{formatDuration(v.durationSec)}</Text>
                           <View className="flex-row items-center gap-1.5">
                             {game ? (
                               <Text

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 
+import { StatusChip } from "@/components/common/status-chip";
 import type { Vod } from "@/lib/types";
 
 function fmtDuration(sec: number) {
@@ -54,37 +55,6 @@ export function VodRelated({ vods }: { vods: Vod[] }) {
                 style={{ width: "100%", height: "100%" }}
                 contentFit="cover"
               />
-              <View
-                className="absolute right-1.5 bottom-1.5 rounded px-1.5 py-0.5"
-                style={{ backgroundColor: "#000000" }}
-              >
-                <Text
-                  style={{
-                    fontSize: 10,
-                    color: "#fff",
-                    fontFamily: "monospace",
-                  }}
-                >
-                  {fmtDuration(v.durationSec)}
-                </Text>
-              </View>
-              {v.isPremium ? (
-                <View
-                  className="absolute left-1.5 top-1.5 rounded px-1.5 py-0.5"
-                  style={{ backgroundColor: "#f59e0b" }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 9,
-                      color: "#000",
-                      fontWeight: "700",
-                      letterSpacing: 0.4,
-                    }}
-                  >
-                    PREMIUM
-                  </Text>
-                </View>
-              ) : null}
             </View>
             <View className="px-3 py-2">
               <Text
@@ -93,10 +63,12 @@ export function VodRelated({ vods }: { vods: Vod[] }) {
               >
                 {v.title}
               </Text>
+              {v.isPremium ? <StatusChip className="mt-1">Premium</StatusChip> : null}
               <Text
                 className="mt-1 text-xs text-muted-foreground"
                 numberOfLines={1}
               >
+                {`${fmtDuration(v.durationSec)} · `}
                 {typeof v.viewCount === "number"
                   ? `${compact(v.viewCount)} views · `
                   : ""}

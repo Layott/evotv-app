@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Eye, Lock, Play } from "@/components/icons";
+import { Lock, Play } from "@/components/icons";
 
 import type { MainChannelResponse } from "@/lib/api/channel";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
@@ -86,19 +86,6 @@ export function MainChannel({ data, loading }: Props) {
                 )}
               </View>
             </View>
-            <View className="absolute left-3 top-3 flex-row items-center gap-2">
-              {channel.isLive && (channel.viewerCount ?? 0) > 0 ? (
-                <View
-                  className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-                  style={{ backgroundColor: "#05191B" }}
-                >
-                  <Eye color={palette.muted} size={11} />
-                  <Text style={{ fontSize: 10, color: palette.muted }}>
-                    {formatViewers(channel.viewerCount ?? 0)}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
           </View>
 
           <View className="gap-1 p-4">
@@ -110,6 +97,11 @@ export function MainChannel({ data, loading }: Props) {
                 {channel.title}
               </Text>
               {channel.isLive ? <LiveBadge /> : null}
+              {channel.isLive && (channel.viewerCount ?? 0) > 0 ? (
+                <Text style={{ fontSize: 11, color: palette.muted }}>
+                  {formatViewers(channel.viewerCount ?? 0)} watching
+                </Text>
+              ) : null}
             </View>
 
             {/* On air: what is playing. Off air: when it comes back. Never a

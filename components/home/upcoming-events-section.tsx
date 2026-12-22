@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -22,30 +23,6 @@ function formatNgn(n: number): string {
   }
   if (n >= 1_000) return `₦${Math.round(n / 1_000)}K`;
   return `₦${n.toLocaleString()}`;
-}
-
-function tierStyle(t: string): {
-  backgroundColor: string;
-  color: string;
-} {
-  switch (t) {
-    case "s":
-      return {
-        backgroundColor: "#46E3CE",
-        color: "#05191B",
-      };
-    case "a":
-    case "b":
-      return {
-        backgroundColor: "#103133",
-        color: "#EAF6F5",
-      };
-    default:
-      return {
-        backgroundColor: "#103133",
-        color: "#d4d4d4",
-      };
-  }
 }
 
 function SkeletonCard() {
@@ -112,7 +89,6 @@ export function UpcomingEvents({
         <View className="gap-3 px-4">
           {events.map((ev) => {
             const game = gameMap.get(ev.gameId);
-            const tier = tierStyle(ev.tier);
             return (
               <PressableScale
                 key={ev.id}
@@ -128,27 +104,6 @@ export function UpcomingEvents({
                     style={{ width: "100%", height: "100%" }}
                     contentFit="cover"
                   />
-                  <View
-                    className="absolute inset-x-0 bottom-0 h-2/3"
-                    style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
-                  />
-                  <View
-                    className="absolute left-2 top-2 rounded-md px-2 py-0.5"
-                    style={{
-                      backgroundColor: tier.backgroundColor,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 10,
-                        fontWeight: "600",
-                        letterSpacing: 1,
-                        color: tier.color,
-                      }}
-                    >
-                      TIER {ev.tier.toUpperCase()}
-                    </Text>
-                  </View>
                 </View>
 
                 <View className="gap-2 p-3">
@@ -158,6 +113,7 @@ export function UpcomingEvents({
                   >
                     {ev.title}
                   </Text>
+                  <StatusChip tone={ev.tier === "s" ? "positive" : "neutral"}>Tier {ev.tier.toUpperCase()}</StatusChip>
                   <View className="flex-row items-center gap-2">
                     <Calendar size={12} color={palette.muted} />
                     <Text

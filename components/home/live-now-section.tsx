@@ -3,7 +3,6 @@ import * as React from "react";
 import { useTokens } from "@/lib/theme/tokens";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Eye } from "@/components/icons";
 
 import type { Game, Stream } from "@/lib/types";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -110,17 +109,6 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
                     fallbackLabel={s.title}
                     tintSeed={s.id}
                   />
-                  {typeof s.viewerCount === "number" ? (
-                    <View
-                      className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                      style={{ backgroundColor: "#000000" }}
-                    >
-                      <Eye size={12} color={palette.fg} />
-                      <Text style={{ fontSize: 11, color: palette.fg }}>
-                        {formatViewers(s.viewerCount)}
-                      </Text>
-                    </View>
-                  ) : null}
                 </View>
                 <View className="gap-1 p-3">
                   <Text
@@ -129,6 +117,9 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
                   >
                     {s.title}
                   </Text>
+                  {typeof s.viewerCount === "number" ? (
+                    <Text className="text-xs text-muted-foreground">{formatViewers(s.viewerCount)} watching</Text>
+                  ) : null}
                   <View className="flex-row flex-wrap items-center gap-1.5">
                     <Text className="text-xs text-muted-foreground">
                       {s.streamerName}

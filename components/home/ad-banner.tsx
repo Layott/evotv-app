@@ -59,10 +59,8 @@ export function AdBanner({ placement = "home_banner" }: AdBannerProps) {
           style={{ height: 96, width: "100%" }}
           contentFit="cover"
         />
-        <View
-          className="absolute right-2 top-2 rounded-md px-2 py-0.5"
-          style={{ backgroundColor: "#000000" }}
-        >
+        </View>
+      <View className="px-3 py-1.5">
           <Text
             style={{
               fontSize: 10,
@@ -73,7 +71,6 @@ export function AdBanner({ placement = "home_banner" }: AdBannerProps) {
           >
             AD &middot; {ad.advertiser.toUpperCase()}
           </Text>
-        </View>
       </View>
     </Pressable>
   );

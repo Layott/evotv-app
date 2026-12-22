@@ -5,7 +5,6 @@ import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import type { Product } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { Price } from "@/components/ui/price";
 
@@ -42,19 +41,6 @@ export function ProductCard({ product }: { product: Product }) {
           fallbackLabel={product.name}
           tintSeed={product.id}
         />
-        <View className="absolute left-2 top-2">
-          <Badge
-            className="border-border bg-background"
-            textClassName="capitalize text-foreground"
-          >
-            {product.category}
-          </Badge>
-        </View>
-        {product.featured ? (
-          <View className="absolute right-2 top-2">
-            <StatusChip tone="positive">Featured</StatusChip>
-          </View>
-        ) : null}
       </View>
       <View className="flex-1 p-3">
         <Text
@@ -63,6 +49,10 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {product.name}
         </Text>
+        <View className="mt-2 flex-row flex-wrap gap-1.5">
+          <StatusChip className="capitalize">{product.category}</StatusChip>
+          {product.featured ? <StatusChip tone="positive">Featured</StatusChip> : null}
+        </View>
         <Price
           ngn={product.priceNgn}
           style={{

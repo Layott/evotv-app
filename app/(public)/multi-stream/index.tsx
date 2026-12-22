@@ -258,12 +258,18 @@ export default function MultiStreamScreen() {
                   </Text>
                   {tile?.state === "live" ? (
                     <>
-                      <IconButton
-                        label={sound ? "Sound is on for this stream" : "Turn on this stream's sound"}
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={sound ? "Sound is on for this stream" : "Turn on this stream's sound"}
+                        accessibilityState={{ selected: sound }}
                         onPress={() => setLayout((l) => giveSound(l, id))}
+                        className={`h-11 flex-row items-center gap-1.5 rounded-md px-3 ${sound ? "bg-brand" : "bg-muted"}`}
                       >
-                        {sound ? <Volume2 size={18} color={palette.brand} /> : <VolumeX size={18} color={palette.fg} />}
-                      </IconButton>
+                        {sound ? <Volume2 size={16} color="#05191B" /> : <VolumeX size={16} color={palette.fg} />}
+                        <Text className={`text-xs font-semibold ${sound ? "text-background" : "text-foreground"}`}>
+                          {sound ? "Sound on" : "Muted"}
+                        </Text>
+                      </Pressable>
                       {ids.length > 1 ? (
                         <IconButton
                           label={big ? "Make this stream smaller" : "Make this stream the big one"}

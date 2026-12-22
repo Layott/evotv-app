@@ -327,18 +327,6 @@ export default function ChannelScreen() {
                         }}
                         contentFit="cover"
                       />
-                      {typeof s.viewerCount === "number" ? (
-                        <View
-                          className="absolute right-2 top-2 rounded-md px-1.5 py-0.5"
-                          style={{ backgroundColor: "#000000" }}
-                        >
-                          <Text
-                            style={{ fontSize: 10, color: palette.fg }}
-                          >
-                            {fmtViewers(s.viewerCount)}
-                          </Text>
-                        </View>
-                      ) : null}
                     </View>
                     <View className="p-3">
                       <Text
@@ -347,6 +335,9 @@ export default function ChannelScreen() {
                       >
                         {s.title}
                       </Text>
+                      {typeof s.viewerCount === "number" ? (
+                        <Text className="text-xs text-muted-foreground">{fmtViewers(s.viewerCount)} watching</Text>
+                      ) : null}
                       <View className="mt-1 flex-row items-center gap-1.5">
                         <Text style={{ fontSize: 11, color: palette.muted }}>
                           {s.streamerName}

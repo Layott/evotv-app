@@ -80,10 +80,10 @@ export function TrendingClips({ clips, loading }: TrendingClipsProps) {
           renderItem={({ item: c }) => (
             <PressableScale
               onPress={() => router.push(`/clips/${c.id}`)}
-              style={{ width: CARD_WIDTH, aspectRatio: 9 / 16 }}
+              style={{ width: CARD_WIDTH }}
               className="overflow-hidden rounded-xl border border-border bg-card"
             >
-              <View className="relative h-full w-full">
+              <View style={{ aspectRatio: 9 / 16 }}>
                 <ImageWithFallback
                   source={c.thumbnailUrl}
                   style={{ width: "100%", height: "100%" }}
@@ -92,12 +92,6 @@ export function TrendingClips({ clips, loading }: TrendingClipsProps) {
                   tintSeed={c.id}
                   fallbackChildren={<Play size={28} color="rgba(255,255,255,0.35)" />}
                 />
-                {/* Bottom shadow */}
-                <View
-                  className="absolute inset-x-0 bottom-0 h-1/2"
-                  style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
-                />
-
                 {/* Creator avatar overlay top-right */}
                 {c.creatorAvatarUrl ? (
                   <View
@@ -135,25 +129,19 @@ export function TrendingClips({ clips, loading }: TrendingClipsProps) {
                   </View>
                 </View>
 
-                {/* Title + views */}
-                <View className="absolute inset-x-2 bottom-2 gap-1">
-                  <Text
-                    className="text-xs font-semibold text-white"
-                    numberOfLines={2}
-                  >
-                    {c.title}
-                  </Text>
-                  <View className="flex-row items-center gap-1.5">
-                    {typeof c.viewCount === "number" ? (
-                      <View className="flex-row items-center gap-1">
-                        <Eye size={11} color="#d4d4d4" />
-                        <Text style={{ fontSize: 10, color: "#d4d4d4" }}>
-                          {formatViewers(c.viewCount)}
-                        </Text>
-                      </View>
-                    ) : null}
-                    <MaturityBadge rating={c.maturityRating} />
-                  </View>
+              </View>
+              <View className="gap-1 p-2">
+                <Text className="text-xs font-semibold text-foreground" numberOfLines={2}>
+                  {c.title}
+                </Text>
+                <View className="flex-row flex-wrap items-center gap-1.5">
+                  {typeof c.viewCount === "number" ? (
+                    <View className="flex-row items-center gap-1">
+                      <Eye size={11} color={palette.muted} />
+                      <Text style={{ fontSize: 10, color: palette.muted }}>{formatViewers(c.viewCount)}</Text>
+                    </View>
+                  ) : null}
+                  <MaturityBadge rating={c.maturityRating} />
                 </View>
               </View>
             </PressableScale>

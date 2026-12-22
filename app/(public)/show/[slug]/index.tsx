@@ -243,7 +243,7 @@ export default function ShowLandingScreen() {
                   : show.status === "completed"
                     ? "text-muted-foreground"
                     : show.status === "upcoming"
-                      ? "text-amber-300"
+                      ? "text-foreground"
                       : "text-muted-foreground"
               }
             >
@@ -255,8 +255,8 @@ export default function ShowLandingScreen() {
 
           <View className="flex-row items-center gap-3 flex-wrap">
             <View className="flex-row items-center gap-1">
-              <Star size={12} color="#46E3CE" />
-              <Text className="text-xs font-semibold" style={{ color: "#46E3CE" }}>
+              <Star size={12} color={palette.rating} />
+              <Text className="text-xs font-semibold" style={{ color: palette.rating }}>
                 {show.rating.toFixed(1)}
               </Text>
             </View>

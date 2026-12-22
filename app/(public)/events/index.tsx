@@ -126,9 +126,9 @@ function EventCard({
           </View>
         </View>
         <View className="mt-auto flex-row items-center gap-1 pt-1">
-          <Trophy size={13} color="#fcd34d" />
+          <Trophy size={13} color={palette.fg} />
           <Text
-            style={{ fontSize: 13, fontWeight: "600", color: "#fcd34d" }}
+            style={{ fontSize: 13, fontWeight: "600", color: palette.fg }}
           >
             {formatNgn(event.prizePoolNgn)}
           </Text>

@@ -247,8 +247,6 @@ export default function ChannelScreen() {
                   className="flex-row items-center justify-between gap-3 px-4 py-3"
                   style={{
                     backgroundColor: i % 2 === 0 ? palette.surface : "transparent",
-                    borderBottomWidth: i < scheduleRows.length - 1 ? 1 : 0,
-                    borderBottomColor: palette.subtle,
                   }}
                 >
                   <Text

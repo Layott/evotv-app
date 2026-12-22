@@ -350,7 +350,7 @@ function CreatePollDrawer({
             {loading ? (
               <ActivityIndicator color="#46E3CE" />
             ) : liveStreams.length === 0 ? (
-              <Text className="mb-3 text-xs text-amber-400">
+              <Text className="mb-3 text-xs text-foreground">
                 No live streams. Start a stream before creating a poll.
               </Text>
             ) : (

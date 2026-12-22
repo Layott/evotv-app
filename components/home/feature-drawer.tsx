@@ -41,6 +41,7 @@ import {
 } from "@/components/icons";
 
 import { useAuth } from "@/components/providers";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { hasMinRole } from "@/lib/auth/roles";
 
 interface FeatureLink {
@@ -111,6 +112,7 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
   const palette = useTokens();
   const router = useRouter();
   const { user, role, login, logout } = useAuth();
+  const { includedPlans } = useEntitlements();
   if (!open) return null;
 
   // Ladder, not equality: a head_admin is more than an admin.
@@ -158,8 +160,6 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
           width: "85%",
           maxWidth: 360,
           backgroundColor: palette.bg,
-          borderLeftWidth: 1,
-          borderLeftColor: "#1F1F1F",
         }}
       >
         <ScrollView contentContainerClassName="pb-12 pt-12">
@@ -204,16 +204,13 @@ export function FeatureDrawer({ open, onClose }: FeatureDrawerProps) {
                 <View className="rounded-xl overflow-hidden border border-border bg-card/40">
                   {group.items.map((item, idx) => {
                     if (item.adminOnly && !isAdmin) return null;
+                    if (item.href === "/upgrade" && includedPlans.includes("premium")) return null;
                     const Icon = item.Icon;
                     return (
                       <Pressable
                         key={item.label}
                         onPress={() => handleNav(item)}
                         className="flex-row items-center gap-3 px-3 py-3 active:bg-muted/40"
-                        style={{
-                          borderTopWidth: idx === 0 ? 0 : 1,
-                          borderTopColor: "#1F1F1F",
-                        }}
                       >
                         <View
                           className="h-8 w-8 rounded-md items-center justify-center"

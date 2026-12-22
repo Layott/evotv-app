@@ -99,7 +99,7 @@ function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
         <RatingStar
           key={n}
           size={size}
-          color={n <= rating ? palette.brand : palette.muted}
+          color={n <= rating ? palette.rating : palette.muted}
           weight={n <= rating ? "fill" : "regular"}
         />
       ))}
@@ -138,7 +138,7 @@ function ReviewForm({
           >
             <RatingStar
               size={28}
-              color={n <= draft.rating ? palette.brand : palette.muted}
+              color={n <= draft.rating ? palette.rating : palette.muted}
               weight={n <= draft.rating ? "fill" : "regular"}
             />
           </Pressable>

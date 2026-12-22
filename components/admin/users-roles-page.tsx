@@ -362,7 +362,7 @@ export function UsersRolesPage() {
                         >
                           <View className="flex-row items-start justify-between gap-2">
                             <View className="flex-1">
-                              <Text className="text-xs font-bold text-amber-400">
+                              <Text className="text-xs font-bold text-foreground">
                                 {s.kind.replace("_", " ")}
                               </Text>
                               <Text className="text-xs text-foreground mt-0.5">

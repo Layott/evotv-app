@@ -308,12 +308,12 @@ export default function CategoryDetailScreen() {
                           </Text>
                         </View>
                         <View className="mt-1 flex-row items-center gap-1">
-                          <Trophy size={11} color="#fcd34d" />
+                          <Trophy size={11} color={palette.fg} />
                           <Text
                             style={{
                               fontSize: 11,
                               fontWeight: "600",
-                              color: "#fcd34d",
+                              color: palette.fg,
                             }}
                           >
                             {formatNgn(ev.prizePoolNgn)}

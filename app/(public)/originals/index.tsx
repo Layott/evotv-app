@@ -1,3 +1,4 @@
+import { useTokens } from "@/lib/theme/tokens";
 import * as React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -109,6 +110,7 @@ function HeroCard({ show }: { show: Show }) {
 
 function ShowPosterCard({ show }: { show: Show }) {
   const router = useRouter();
+  const palette = useTokens();
   return (
     <Pressable
       onPress={() => router.push(`/show/${show.slug}` as never)}
@@ -141,7 +143,7 @@ function ShowPosterCard({ show }: { show: Show }) {
           {show.title}
         </Text>
         <View className="mt-1 flex-row items-center gap-1">
-          <Star size={9} color="#46E3CE" />
+          <Star size={9} color={palette.rating} />
           <Text className="text-[10px] text-muted-foreground">
             {show.rating.toFixed(1)} · S{show.totalSeasons}
           </Text>

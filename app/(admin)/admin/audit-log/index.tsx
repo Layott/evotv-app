@@ -39,13 +39,6 @@ function fmtTime(iso: string): string {
   }
 }
 
-function actionColor(action: string): string {
-  if (action.endsWith(".delete") || action.endsWith(".force_end")) return "#EF4444";
-  if (action.startsWith("user.sanction")) return "#F59E0B";
-  if (action.startsWith("role.")) return "#A855F7";
-  return "#46E3CE";
-}
-
 function AuditRow({ row }: { row: AuditLogEntry }) {
   const [expanded, setExpanded] = React.useState(false);
   const metaCount = row.meta ? Object.keys(row.meta).length : 0;
@@ -56,8 +49,7 @@ function AuditRow({ row }: { row: AuditLogEntry }) {
     >
       <View className="flex-row items-center justify-between mb-1.5">
         <Text
-          className="text-[11px] font-bold"
-          style={{ color: actionColor(row.action) }}
+          className="text-[11px] font-bold text-foreground"
         >
           {row.action}
         </Text>

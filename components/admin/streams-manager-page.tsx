@@ -578,7 +578,7 @@ export function StreamsManagerPage() {
                           className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-muted  px-3 py-3"
                         >
                           <Square size={14} color="#F59E0B" />
-                          <Text className="text-sm font-semibold text-amber-400">
+                          <Text className="text-sm font-semibold text-foreground">
                             {forceEndMut.isPending ? "Ending…" : "Force-end"}
                           </Text>
                         </Pressable>

@@ -1226,7 +1226,7 @@ export function ScheduleManagerPage() {
               </Text>
             </Button>
             {configDirty ? (
-              <Text className="mt-2 text-center text-[11px] text-amber-400">
+              <Text className="mt-2 text-center text-[11px] text-foreground">
                 Unsaved changes.
               </Text>
             ) : null}

@@ -104,7 +104,7 @@ function ReportCard({
 
       {report.targetPreview ? (
         <View className="mt-2 rounded-md bg-muted  p-2">
-          <Text className="text-[10px] font-bold text-amber-400">
+          <Text className="text-[10px] font-bold text-foreground">
             Reported message
           </Text>
           <Text className="mt-1 text-sm italic text-foreground">

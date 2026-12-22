@@ -89,7 +89,7 @@ export default function PartnerDashboard() {
                         ? "bg-muted text-emerald-300"
                         : m.publisher.kycState === "rejected"
                           ? "bg-muted text-rose-300"
-                          : "bg-muted text-amber-300",
+                          : "bg-muted text-foreground",
                     )}
                   >
                     {m.publisher.kycState}

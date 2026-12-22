@@ -22,12 +22,6 @@ const KIND_TABS: { value: SanctionKind | "all"; label: string }[] = [
   { value: "banned", label: "Permabans" },
 ];
 
-function kindColor(kind: SanctionKind): string {
-  if (kind === "banned") return "#EF4444";
-  if (kind === "suspended") return "#F59E0B";
-  return "#46E3CE";
-}
-
 function fmtDate(iso: string | null): string {
   if (!iso) return "permanent";
   try {
@@ -155,8 +149,7 @@ export default function SanctionsListScreen() {
                 </View>
                 <View className="mt-3">
                   <Text
-                    className="text-[11px] font-bold"
-                    style={{ color: kindColor(s.kind as SanctionKind) }}
+                    className="text-[11px] font-bold text-foreground"
                   >
                     {s.kind.replace("_", " ")}
                   </Text>

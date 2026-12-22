@@ -77,7 +77,7 @@ export function removeLine(productId: string, variantId: string | null): void {
 }
 
 export function clearCart(): void {
-  discountCode = "";
+  setDiscountCode("");
   writeCart([]);
 }
 
@@ -90,6 +90,7 @@ export function getDiscountCode(): string {
 
 export function setDiscountCode(code: string): void {
   discountCode = code;
+  emit();
 }
 
 export function readLocalOrders(): unknown[] {

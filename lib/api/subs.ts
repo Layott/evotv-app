@@ -19,6 +19,17 @@ export interface Tier {
    */
   tagline: string;
   cta: string;
+  /** Premium only, and absent from older backends (R93). */
+  comparisons?: TierComparison[];
+  promises?: { cancel?: string; refund?: string; reminder?: string };
+}
+
+export interface TierComparison {
+  item: string;
+  priceNgn: number;
+  source: string;
+  sourceUrl: string;
+  checkedOn: string;
 }
 
 /** GET /api/tiers - public, returns full tier ladder. */

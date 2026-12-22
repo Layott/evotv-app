@@ -103,11 +103,13 @@ export function SignInScreen() {
     React.useCallback(() => {
       const sub = BackHandler.addEventListener("hardwareBackPress", () => {
         if (step === "start") return false;
+        // A request in flight would pull the screen forward again.
+        if (busy) return true;
         goTo(step === "email" ? "start" : "email");
         return true;
       });
       return () => sub.remove();
-    }, [step, goTo]),
+    }, [step, busy, goTo]),
   );
 
   const run = async (method: SignInMethod, work: () => Promise<void>) => {

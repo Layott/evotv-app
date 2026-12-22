@@ -8,6 +8,7 @@ import { ArrowLeft, ChevronRight, Forward } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { LockedVideo } from "@/components/stream/locked-video";
 import {
   getEpisodeProgress,
   getShowWithSeasonsBySlug,
@@ -152,15 +153,26 @@ export default function EpisodePlayerScreen() {
       <View className="flex-1 bg-background">
         {/* PLAYER */}
         <View className="relative bg-black">
-          <HLSPlayer
-            src={episode.hlsUrl}
-            poster={episode.thumbnailUrl}
-            // Early access is a paid window, so it is treated as premium until the release date.
-            premium={(episode.isPremium ?? show.isPremium) || Date.parse(episode.releasedAt ?? "") > Date.now()}
-            onProgress={onPlayerProgress}
-            startAtSec={startAtSec}
-            onEnded={onPlayerEnded}
-          />
+          {episode.hlsUrl ? (
+            <HLSPlayer
+              src={episode.hlsUrl}
+              poster={episode.thumbnailUrl}
+              // Early access is a paid window, so it is treated as premium until the release date.
+              premium={(episode.isPremium ?? show.isPremium) || Date.parse(episode.releasedAt ?? "") > Date.now()}
+              onProgress={onPlayerProgress}
+              startAtSec={startAtSec}
+              onEnded={onPlayerEnded}
+            />
+          ) : (
+            <View style={{ aspectRatio: 16 / 9 }}>
+              <LockedVideo
+                poster={episode.thumbnailUrl}
+                requiresAuth={episode.requiresAuth}
+                requiresPremium={episode.requiresPremium}
+                comingSoon={episode.comingSoon}
+              />
+            </View>
+          )}
           <Pressable
             onPress={() => router.back()}
             className="absolute left-3 top-12 h-9 w-9 items-center justify-center rounded-full"

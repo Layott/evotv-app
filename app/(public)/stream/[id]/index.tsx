@@ -30,6 +30,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HLSPlayer } from "@/components/stream/hls-player";
+import { WatchTogether } from "@/components/parties/watch-together";
 import { LiveChat } from "@/components/stream/live-chat";
 import { ChannelOverlayHost } from "@/components/stream/channel-overlay-host";
 import { getMainChannel } from "@/lib/api/channel";
@@ -418,6 +419,7 @@ export default function StreamScreen() {
           </View>
         </View>
         <View className="flex-row items-center gap-2">
+          {stream.isLive ? <WatchTogether targetType="stream" targetId={stream.id} /> : null}
           <ReportButton targetType="stream" targetId={stream.id} />
           <Button
             variant={followed ? "outline" : "default"}

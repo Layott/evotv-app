@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
+import { WatchTogether } from "@/components/parties/watch-together";
 import { VodRelated } from "@/components/vod/vod-related";
 import { VodComments } from "@/components/vod/vod-comments";
 import { ReportButton } from "@/components/common/report-button";
@@ -493,6 +494,7 @@ export default function VodScreen() {
               {saved ? "Saved" : "Save"}
             </Button>
             <ReportButton targetType="vod" targetId={vod.id} />
+            {paywalled ? null : <WatchTogether targetType="vod" targetId={vod.id} />}
           </View>
 
           {vod.description ? (

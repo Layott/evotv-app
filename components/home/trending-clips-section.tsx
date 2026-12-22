@@ -98,13 +98,6 @@ export function TrendingClips({ clips, loading }: TrendingClipsProps) {
                   style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
                 />
 
-                {/* Maturity pill top-left */}
-                {c.maturityRating ? (
-                  <View className="absolute left-2 top-2">
-                    <MaturityBadge rating={c.maturityRating} />
-                  </View>
-                ) : null}
-
                 {/* Creator avatar overlay top-right */}
                 {c.creatorAvatarUrl ? (
                   <View
@@ -150,14 +143,17 @@ export function TrendingClips({ clips, loading }: TrendingClipsProps) {
                   >
                     {c.title}
                   </Text>
-                  {typeof c.viewCount === "number" ? (
-                    <View className="flex-row items-center gap-1">
-                      <Eye size={11} color="#d4d4d4" />
-                      <Text style={{ fontSize: 10, color: "#d4d4d4" }}>
-                        {formatViewers(c.viewCount)}
-                      </Text>
-                    </View>
-                  ) : null}
+                  <View className="flex-row items-center gap-1.5">
+                    {typeof c.viewCount === "number" ? (
+                      <View className="flex-row items-center gap-1">
+                        <Eye size={11} color="#d4d4d4" />
+                        <Text style={{ fontSize: 10, color: "#d4d4d4" }}>
+                          {formatViewers(c.viewCount)}
+                        </Text>
+                      </View>
+                    ) : null}
+                    <MaturityBadge rating={c.maturityRating} />
+                  </View>
                 </View>
               </View>
             </PressableScale>

@@ -48,6 +48,7 @@ import { SectionLinks } from "./section-links";
 import { StatusBadge } from "./status-badge";
 import { ContentTagsEditor, MaturityEditor } from "./content-meta-editors";
 import { formatCompact, timeAgo } from "./utils";
+import { LiveBadge } from "@/components/common/live-dot";
 
 export function StreamsManagerPage() {
   const queryClient = useQueryClient();
@@ -397,9 +398,7 @@ export function StreamsManagerPage() {
                 </Text>
                 <View className="mt-1 flex-row items-center gap-2">
                   {row.isLive ? (
-                    <StatusBadge tone="red" dot>
-                      LIVE
-                    </StatusBadge>
+                    <LiveBadge />
                   ) : (
                     <StatusBadge tone="neutral">Offline</StatusBadge>
                   )}
@@ -460,9 +459,7 @@ export function StreamsManagerPage() {
 
                 <View className="flex-row flex-wrap gap-2">
                   {selected.isLive ? (
-                    <StatusBadge tone="red" dot>
-                      LIVE
-                    </StatusBadge>
+                    <LiveBadge />
                   ) : (
                     <StatusBadge tone="neutral">Offline</StatusBadge>
                   )}

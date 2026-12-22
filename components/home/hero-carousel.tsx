@@ -114,8 +114,6 @@ export function HeroCarousel({ streams, intervalMs = 5000 }: HeroCarouselProps) 
             />
             <View className="absolute inset-x-0 bottom-0 gap-1 p-4">
               <View className="flex-row items-center gap-2">
-                <LiveBadge />
-                <MaturityBadge rating={s.maturityRating} />
                 {typeof s.viewerCount === "number" ? (
                   <View className="flex-row items-center gap-1">
                     <Eye size={12} color="#d4d4d4" />
@@ -131,9 +129,13 @@ export function HeroCarousel({ streams, intervalMs = 5000 }: HeroCarouselProps) 
               >
                 {s.title}
               </Text>
-              <Text className="text-xs text-neutral-300" numberOfLines={1}>
-                {s.streamerName}
-              </Text>
+              <View className="flex-row items-center gap-1.5">
+                <Text className="shrink text-xs text-neutral-300" numberOfLines={1}>
+                  {s.streamerName}
+                </Text>
+                <LiveBadge />
+                <MaturityBadge rating={s.maturityRating} />
+              </View>
               <View
                 className="mt-1 flex-row items-center gap-2 self-start rounded-md px-3 py-1.5"
                 style={{ backgroundColor: palette.brand }}

@@ -4,7 +4,7 @@ import { ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 
 import type { Match, Team } from "@/lib/types";
-import { LiveDot } from "@/components/common/live-dot";
+import { LiveBadge } from "@/components/common/live-dot";
 
 export interface BracketViewProps {
   matches: Match[];
@@ -105,10 +105,7 @@ function MatchCard({
           Bo{match.bestOf}
         </Text>
         {match.state === "live" ? (
-          <View className="flex-row items-center gap-1">
-            <LiveDot />
-            <Text style={{ fontSize: 10, color: "#fca5a5" }}>Live</Text>
-          </View>
+          <LiveBadge />
         ) : null}
         {match.state === "scheduled" ? (
           <Text style={{ fontSize: 10, color: palette.muted }}>

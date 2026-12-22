@@ -230,9 +230,6 @@ export default function CategoryDetailScreen() {
                           style={{ width: "100%", height: "100%" }}
                           contentFit="cover"
                         />
-                        <View className="absolute left-2 top-2">
-                          <LiveBadge />
-                        </View>
                         {typeof s.viewerCount === "number" ? (
                           <View
                             className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
@@ -254,11 +251,12 @@ export default function CategoryDetailScreen() {
                         >
                           {s.title}
                         </Text>
-                        <Text
-                          className="mt-1 text-xs text-muted-foreground"
-                        >
-                          {s.streamerName}
-                        </Text>
+                        <View className="mt-1 flex-row items-center gap-1.5">
+                          <Text className="text-xs text-muted-foreground">
+                            {s.streamerName}
+                          </Text>
+                          <LiveBadge />
+                        </View>
                       </View>
                     </Pressable>
                   ))}

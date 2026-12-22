@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { LiveDot } from "@/components/common/live-dot";
+import { LiveBadge } from "@/components/common/live-dot";
 
 export default function ChannelPublicPage() {
   const palette = useTokens();
@@ -207,18 +207,14 @@ export default function ChannelPublicPage() {
                       contentFit="cover"
                     />
                   ) : null}
-                  <View
-                    className="absolute left-3 top-3 flex-row items-center gap-1 rounded-full px-2 py-0.5"
-                    style={{ backgroundColor: "#dc2626" }}
-                  >
-                    <LiveDot color="#fff" />
-                    <Text className="text-[10px] font-bold text-white">LIVE</Text>
-                  </View>
                 </View>
                 <View className="p-3">
-                  <Text className="text-sm font-semibold text-foreground" numberOfLines={1}>
-                    {liveStream.title}
-                  </Text>
+                  <View className="flex-row items-center gap-1.5">
+                    <Text className="shrink text-sm font-semibold text-foreground" numberOfLines={1}>
+                      {liveStream.title}
+                    </Text>
+                    <LiveBadge />
+                  </View>
                   {typeof liveStream.viewerCount === "number" ? (
                     <View className="mt-1 flex-row items-center gap-1">
                       <Users size={11} color={palette.muted} />

@@ -26,6 +26,7 @@ import {
 import { PasswordStrengthMeter } from "@/components/auth/password-strength";
 import { useAuth } from "@/components/providers";
 import { getEmailStatus } from "@/lib/api/account";
+import { updateMyProfile } from "@/lib/api/me";
 import { authErrorSentence } from "@/lib/auth/errors";
 import {
   getLastSignInMethod,
@@ -181,6 +182,8 @@ export function SignInScreen() {
     setErrors({});
     void run("email", async () => {
       await signUp({ email, password, name: handle, handle });
+      // Sign-up takes no country, so it is saved on the profile afterwards.
+      void updateMyProfile({ country }).catch(() => undefined);
       await setLastSignInMethod("email");
       toast.success("Account created", {
         description: "Check your inbox for a 6-digit code.",

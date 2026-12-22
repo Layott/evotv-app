@@ -26,6 +26,8 @@ import {
   type CartLine,
 } from "@/components/shop/cart-store";
 import { syncRemove } from "@/lib/storage/persist";
+import { DiscountField } from "@/components/shop/discount-field";
+import { useCartQuote } from "@/components/shop/use-cart-quote";
 import { getProductById } from "@/lib/api/products";
 import { createOrder } from "@/lib/api/orders";
 import { initPlanCheckout } from "@/lib/api/payments";
@@ -75,9 +77,6 @@ const NG_STATES = [
   "Zamfara",
   "FCT Abuja",
 ];
-
-const SHIPPING_FEE = 2500;
-const FREE_SHIPPING_MIN = 50_000;
 
 interface ResolvedLine extends CartLine {
   product: Product;
@@ -179,14 +178,14 @@ export default function CheckoutScreen() {
     })
     .filter((r): r is ResolvedLine => r !== null);
 
-  const cartSubtotal = resolved.reduce((s, r) => s + r.subtotal, 0);
-  const subtotal = isSubscription ? (planTier?.priceNgn ?? 0) : cartSubtotal;
-  const shipping = isSubscription
-    ? 0
-    : cartSubtotal >= FREE_SHIPPING_MIN
-      ? 0
-      : SHIPPING_FEE;
-  const total = subtotal + shipping;
+  const cart = useCartQuote(isSubscription ? [] : resolved);
+  const { quote } = cart;
+  const subtotal = isSubscription ? (planTier?.priceNgn ?? 0) : quote?.subtotalNgn;
+  const shipping = isSubscription ? 0 : quote?.shippingNgn;
+  const total = isSubscription ? subtotal : quote?.totalNgn;
+  const money = (value: number | undefined) => (value === undefined ? "..." : formatNgn(value));
+  // Reused while the same order is being retried, new as soon as it changes.
+  const attempt = React.useRef({ body: "", key: "" });
 
   function validate(): boolean {
     if (isSubscription) return true;
@@ -261,7 +260,8 @@ export default function CheckoutScreen() {
 
     // Real /api/orders flow for product cart.
     try {
-      const res = await createOrder({
+      const order = {
+        discountCode: quote?.discountCode ?? undefined,
         items: resolved.map((r) => ({
           productId: r.product.id,
           variantId: r.variantId,
@@ -276,7 +276,15 @@ export default function CheckoutScreen() {
           state: fields.state,
           country: fields.country || "Nigeria",
         },
-      });
+      };
+      const body = JSON.stringify(order);
+      if (attempt.current.body !== body) {
+        attempt.current = {
+          body,
+          key: `app-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
+        };
+      }
+      const res = await createOrder({ ...order, idempotencyKey: attempt.current.key });
 
       // Cart is consumed once the order row is created, regardless of
       // payment outcome. If payment fails the user can pay from
@@ -303,7 +311,13 @@ export default function CheckoutScreen() {
       setProcessing(false);
       if (err instanceof ApiError) {
         const body = err.body as { error?: string; code?: string } | null;
-        if (err.status === 409 && body?.code === "out_of_stock") {
+        if (body?.code?.startsWith("CODE_") || body?.code === "RATE_LIMITED") {
+          // The server's own sentence says what is wrong with the code.
+          toast.error(err.message);
+          cart.retry();
+        } else if (body?.code === "PAYMENT_UNAVAILABLE") {
+          toast.error(err.message);
+        } else if (err.status === 409 && body?.code === "out_of_stock") {
           toast.error("One of your items just sold out");
         } else if (err.status === 422) {
           toast.error(body?.error ?? "Invalid order");
@@ -423,7 +437,7 @@ export default function CheckoutScreen() {
                     </Text>
                   </View>
                   <Text className="text-sm font-semibold text-foreground">
-                    {formatNgn(subtotal)}
+                    {money(subtotal)}
                   </Text>
                 </View>
               ) : (
@@ -464,9 +478,17 @@ export default function CheckoutScreen() {
               <View className="flex-row items-center justify-between">
                 <Text className="text-sm text-muted-foreground">Subtotal</Text>
                 <Text className="text-sm text-foreground">
-                  {formatNgn(subtotal)}
+                  {money(subtotal)}
                 </Text>
               </View>
+              {!isSubscription && quote?.discountNgn ? (
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-sm text-muted-foreground">Discount</Text>
+                  <Text className="text-sm" style={{ color: palette.brand }}>
+                    -{formatNgn(quote.discountNgn)}
+                  </Text>
+                </View>
+              ) : null}
               {!isSubscription ? (
                 <View className="flex-row items-center justify-between">
                   <Text className="text-sm text-muted-foreground">Shipping</Text>
@@ -474,7 +496,7 @@ export default function CheckoutScreen() {
                     {shipping === 0 ? (
                       <Text style={{ color: palette.brand }}>Free</Text>
                     ) : (
-                      formatNgn(shipping)
+                      money(shipping)
                     )}
                   </Text>
                 </View>
@@ -484,10 +506,11 @@ export default function CheckoutScreen() {
                   Total
                 </Text>
                 <Text className="text-base font-bold text-foreground">
-                  {formatNgn(total)}
+                  {money(total)}
                 </Text>
               </View>
             </View>
+            {!isSubscription ? <DiscountField cart={cart} /> : null}
           </View>
         </View>
 
@@ -682,13 +705,16 @@ export default function CheckoutScreen() {
             <View className="mt-4 gap-2">
               <Button
                 onPress={finishOrder}
-                disabled={processing || (isSubscription && change?.allowed === false)}
+                disabled={
+                  processing ||
+                  (isSubscription ? change?.allowed === false : !quote || cart.checking)
+                }
                 className="bg-brand"
                 textClassName="text-black"
               >
                 {processing
                   ? "Processing..."
-                  : `Pay ${formatNgn(total)} with Paystack`}
+                  : `Pay ${money(total)} with Paystack`}
               </Button>
             </View>
 

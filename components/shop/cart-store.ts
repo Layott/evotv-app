@@ -77,7 +77,19 @@ export function removeLine(productId: string, variantId: string | null): void {
 }
 
 export function clearCart(): void {
+  discountCode = "";
   writeCart([]);
+}
+
+/** Only the typed code is kept. What it is worth is asked of the server each time. */
+let discountCode = "";
+
+export function getDiscountCode(): string {
+  return discountCode;
+}
+
+export function setDiscountCode(code: string): void {
+  discountCode = code;
 }
 
 export function readLocalOrders(): unknown[] {

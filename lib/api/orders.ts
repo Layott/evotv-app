@@ -18,7 +18,9 @@ export interface CreateOrderInput {
     state: string;
     country: string;
   };
-  paymentProvider?: "mock" | "paystack";
+  discountCode?: string;
+  /** One per order being placed, so a double tap cannot place two. */
+  idempotencyKey: string;
 }
 
 export interface CreateOrderResult {
@@ -29,10 +31,33 @@ export interface CreateOrderResult {
 
 /** POST /api/orders - auth required. Returns order + payment redirect. */
 export function createOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
+  const { idempotencyKey, ...body } = input;
   return api<CreateOrderResult>("/api/orders", {
     method: "POST",
-    body: input,
+    body,
+    headers: { "Idempotency-Key": idempotencyKey },
   });
+}
+
+export interface CartQuote {
+  subtotalNgn: number;
+  shippingNgn: number;
+  discountNgn: number;
+  totalNgn: number;
+  /** Set only when the typed code was accepted. */
+  discountCode: string | null;
+}
+
+/** POST /api/orders/quote - the server prices the cart. A refused code throws. */
+export async function quoteCart(
+  items: CreateOrderItem[],
+  discountCode?: string,
+): Promise<CartQuote> {
+  const res = await api<{ data: CartQuote }>("/api/orders/quote", {
+    method: "POST",
+    body: { items, discountCode },
+  });
+  return res.data;
 }
 
 /** GET /api/orders/[id] - auth required, owner or admin. Returns null on

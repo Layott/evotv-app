@@ -305,6 +305,14 @@ export function OrderView({ id }: OrderViewProps) {
                 {formatNgn(order.subtotalNgn)}
               </Text>
             </View>
+            {order.discountNgn ? (
+              <View className="flex-row items-center justify-between">
+                <Text className="text-sm text-muted-foreground">Discount</Text>
+                <Text className="text-sm text-foreground">
+                  -{formatNgn(order.discountNgn)}
+                </Text>
+              </View>
+            ) : null}
             <View className="flex-row items-center justify-between">
               <Text className="text-sm text-muted-foreground">Shipping</Text>
               <Text className="text-sm text-foreground">

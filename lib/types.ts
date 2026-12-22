@@ -493,6 +493,8 @@ export interface Order {
   items: OrderItem[];
   subtotalNgn: number;
   shippingNgn: number;
+  /** What a discount code took off. Absent from older answers. */
+  discountNgn?: number;
   totalNgn: number;
   shipping: {
     fullName: string;

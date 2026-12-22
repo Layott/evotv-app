@@ -380,7 +380,13 @@ export default function VodScreen() {
           {paywalled ? (
             <PaywallOverlay
               vod={vod}
-              onUpgrade={() => router.push("/upgrade")}
+              onUpgrade={() =>
+                router.push(
+                  (premium
+                    ? `/(authed)/checkout?plan=${premium.id}`
+                    : "/upgrade") as never,
+                )
+              }
             />
           ) : (
             <HLSPlayer

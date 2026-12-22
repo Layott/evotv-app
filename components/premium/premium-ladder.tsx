@@ -48,7 +48,7 @@ export function PremiumLadder({ tier, onBuy }: { tier: Tier; onBuy: () => void }
     <View className="gap-10">
       <View className="gap-3">
         <Text className="text-2xl font-bold text-foreground">
-          Watch EVO TV with no pre-roll or mid-roll ads
+          Watch EVO TV in HD with no ad breaks
         </Text>
         <View className="gap-1.5">
           {tier.features.map((f) => (

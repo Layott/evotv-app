@@ -166,6 +166,7 @@ export default function EpisodePlayerScreen() {
                 poster={episode.thumbnailUrl}
                 requiresAuth={episode.requiresAuth}
                 requiresPremium={episode.requiresPremium}
+                comingSoon={episode.comingSoon}
               />
             </View>
           )}

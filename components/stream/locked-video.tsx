@@ -12,13 +12,17 @@ export function LockedVideo({
   poster,
   requiresAuth,
   requiresPremium,
+  comingSoon,
 }: {
   poster?: string;
   requiresAuth?: boolean;
   requiresPremium?: boolean;
+  comingSoon?: boolean;
 }) {
   const router = useRouter();
-  const message = requiresAuth
+  const message = comingSoon
+    ? "Not out yet"
+    : requiresAuth
     ? "Sign in to watch"
     : requiresPremium
       ? "This one needs Premium"

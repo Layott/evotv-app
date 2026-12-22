@@ -94,6 +94,7 @@ function ClipPlayer({
         poster={clip.thumbnailUrl}
         requiresAuth={clip.requiresAuth}
         requiresPremium={clip.requiresPremium}
+        comingSoon={clip.comingSoon}
       />
     );
   }

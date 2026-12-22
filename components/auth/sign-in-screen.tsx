@@ -391,6 +391,22 @@ export function SignInScreen() {
                     Forgot password?
                   </Text>
                 </Pressable>
+                {/* An account made with Google has no password. email-status
+                    answers only whether the account exists, never how it signs
+                    in, so the way out is offered to everyone on this step. */}
+                <Pressable
+                  onPress={withGoogle}
+                  disabled={busy !== null}
+                  accessibilityRole="button"
+                  className="h-[44px] flex-row items-center justify-center"
+                >
+                  <Text className="text-sm text-muted-foreground">
+                    Signed up with Google?{" "}
+                  </Text>
+                  <Text className="text-sm font-semibold text-brand">
+                    Continue with Google
+                  </Text>
+                </Pressable>
               </>
             ) : null}
 

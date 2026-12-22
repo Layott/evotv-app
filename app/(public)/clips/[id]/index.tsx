@@ -2,6 +2,7 @@ import * as React from "react";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Share, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { usePlaybackSrc } from "@/hooks/usePlaybackSrc";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner-native";
@@ -61,7 +62,8 @@ function ClipPlayer({
   setMuted: (b: boolean) => void;
 }) {
   const [playing, setPlaying] = React.useState(true);
-  const player = useVideoPlayer({ uri: clip.mp4Url }, (p) => {
+  const [src] = usePlaybackSrc(clip.mp4Url);
+  const player = useVideoPlayer({ uri: src }, (p) => {
     p.muted = muted;
     p.loop = true;
     p.play();

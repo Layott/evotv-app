@@ -7,8 +7,9 @@ import { ArrowLeft, ChevronRight, Forward } from "@/components/icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
-import { LockedVideo } from "@/components/stream/locked-video";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
+import { LockedVideo } from "@/components/stream/locked-video";
 import {
   getEpisodeProgress,
   getShowWithSeasonsBySlug,
@@ -153,7 +154,9 @@ export default function EpisodePlayerScreen() {
       <View className="flex-1 bg-background">
         {/* PLAYER */}
         <View className="relative bg-black">
-          {episode.hlsUrl ? (
+          {episode.requiresPurchase && !episode.requiresAuth ? (
+            <LockedForSale />
+          ) : episode.hlsUrl ? (
             <HLSPlayer
               src={episode.hlsUrl}
               poster={episode.thumbnailUrl}
@@ -201,6 +204,7 @@ export default function EpisodePlayerScreen() {
           keyboardShouldPersistTaps="handled"
         >
           <View className="px-4 pt-4 gap-3">
+            {episode.paid ? <BuyAccess itemType="episode" itemId={episode.id} title={episode.title} /> : null}
             <Pressable
               onPress={() => router.push(`/show/${show.slug}` as never)}
               className="flex-row items-center gap-1.5"

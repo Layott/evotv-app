@@ -73,6 +73,9 @@ export interface Season {
 }
 
 export interface Episode {
+  /** Sold on its own (pay per view): the server says so and whether it is still to be bought. */
+  paid?: true;
+  requiresPurchase?: true;
   id: UUID;
   showId: UUID;
   seasonId: UUID;
@@ -260,6 +263,9 @@ export interface Match {
 export type StreamerType = "official" | "creator";
 
 export interface Stream {
+  /** Sold on its own (pay per view): the server says so and whether it is still to be bought. */
+  paid?: true;
+  requiresPurchase?: true;
   id: UUID;
   title: string;
   description: string;
@@ -322,6 +328,9 @@ export interface VodChapter {
 }
 
 export interface Vod {
+  /** Sold on its own (pay per view): the server says so and whether it is still to be bought. */
+  paid?: true;
+  requiresPurchase?: true;
   id: UUID;
   /** The channel (streams row) it belongs to, or null. */
   streamId: UUID | null;

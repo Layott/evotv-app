@@ -5,6 +5,7 @@ import { Image } from "expo-image";
 import { useVideoPlayer, VideoView, type VideoSource } from "expo-video";
 import { Maximize, Pause, Play, Volume2, VolumeX } from "@/components/icons";
 
+import { usePlaybackSrc } from "@/hooks/usePlaybackSrc";
 import { cn } from "@/lib/utils";
 import type { PlayerControls } from "@/lib/player-controls";
 
@@ -52,7 +53,7 @@ export interface HlsPlayerProps {
 const CONTROLS_HIDE_MS = 3500;
 
 export function HlsPlayer({
-  src,
+  src: incomingSrc,
   poster,
   autoPlay = true,
   // Sound on. A browser will not autoplay with audio, so the web player has to
@@ -74,6 +75,9 @@ export function HlsPlayer({
   const palette = useTokens();
   const [hasStarted, setHasStarted] = React.useState(autoPlay);
   const [errored, setErrored] = React.useState(false);
+  // The server's ten minute tokens must not restart the video, and a refused one is renewed (hooks/usePlaybackSrc).
+  const [src, renew] = usePlaybackSrc(incomingSrc);
+  const resumeAtRef = React.useRef<number | null>(null);
 
   // Live-only control state. `fullscreenChrome` hands the platform its control
   // bar back for the fullscreen activity, which is a separate Activity that our
@@ -114,9 +118,19 @@ export function HlsPlayer({
   // seekedRef latch - never re-seek if the user has manually scrubbed).
   const seekedRef = React.useRef(false);
   React.useEffect(() => {
+    setErrored(false);
+  }, [src]);
+  React.useEffect(() => {
     const sub = player.addListener("statusChange", (event) => {
       if (event.status === "readyToPlay") {
-        if (
+        if (resumeAtRef.current !== null) {
+          // A renewed address is a new player: go back to where the old one stopped.
+          const at = resumeAtRef.current;
+          resumeAtRef.current = null;
+          seekedRef.current = true;
+          player.currentTime = at;
+          player.play();
+        } else if (
           !seekedRef.current &&
           typeof startAtSec === "number" &&
           // 0 is a real place to start: live rewind opens a broadcast at its very beginning.
@@ -131,14 +145,21 @@ export function HlsPlayer({
         }
         onLoad?.();
       } else if (event.status === "error") {
-        setErrored(true);
-        onError?.(event.error ?? new Error("Playback error"));
+        const at = isLive ? 0 : player.currentTime;
+        void renew().then((renewed) => {
+          if (renewed) {
+            resumeAtRef.current = at > 0 ? at : null;
+            return;
+          }
+          setErrored(true);
+          onError?.(event.error ?? new Error("Playback error"));
+        });
       }
     });
     return () => {
       sub.remove();
     };
-  }, [player, onLoad, onError, startAtSec]);
+  }, [player, onLoad, onError, startAtSec, renew, isLive]);
 
   React.useEffect(() => {
     player.muted = muted;

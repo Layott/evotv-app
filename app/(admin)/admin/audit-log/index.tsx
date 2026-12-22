@@ -39,13 +39,6 @@ function fmtTime(iso: string): string {
   }
 }
 
-function actionColor(action: string): string {
-  if (action.endsWith(".delete") || action.endsWith(".force_end")) return "#EF4444";
-  if (action.startsWith("user.sanction")) return "#F59E0B";
-  if (action.startsWith("role.")) return "#A855F7";
-  return "#46E3CE";
-}
-
 function AuditRow({ row }: { row: AuditLogEntry }) {
   const [expanded, setExpanded] = React.useState(false);
   const metaCount = row.meta ? Object.keys(row.meta).length : 0;
@@ -56,8 +49,7 @@ function AuditRow({ row }: { row: AuditLogEntry }) {
     >
       <View className="flex-row items-center justify-between mb-1.5">
         <Text
-          className="text-[11px] font-bold"
-          style={{ color: actionColor(row.action) }}
+          className="text-[11px] font-bold text-foreground"
         >
           {row.action}
         </Text>
@@ -170,7 +162,7 @@ export default function AuditLogScreen() {
               onPress={() => setFilter(f.value)}
               className={`px-3 py-1.5 rounded-full border ${
                 filter === f.value
-                  ? "border-brand bg-brand/15"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -187,7 +179,7 @@ export default function AuditLogScreen() {
             onPress={() => setShowAdvanced((v) => !v)}
             className={`px-3 py-1.5 rounded-full border flex-row items-center gap-1.5 ${
               showAdvanced
-                ? "border-brand bg-brand/15"
+                ? "bg-muted"
                 : "border-border bg-card"
             }`}
           >
@@ -203,10 +195,10 @@ export default function AuditLogScreen() {
           <Pressable
             onPress={handleExport}
             disabled={exporting}
-            className="px-3 py-1.5 rounded-full bg-emerald-500/25 flex-row items-center gap-1.5"
+            className="px-3 py-1.5 rounded-full bg-brand-400 flex-row items-center gap-1.5"
           >
-            <Download size={11} color="#10B981" />
-            <Text className="text-xs font-semibold text-emerald-400">
+            <Download size={11} color="#05191B" />
+            <Text className="text-xs font-semibold text-ink">
               {exporting ? "Exporting…" : "CSV"}
             </Text>
           </Pressable>

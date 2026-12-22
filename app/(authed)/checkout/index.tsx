@@ -1,9 +1,10 @@
 import * as React from "react";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Check, ShieldCheck } from "@/components/icons";
+import { BadgeCheck, Check, ShieldCheck } from "@/components/icons";
 import { toast } from "sonner-native";
 
 import { Button } from "@/components/ui/button";
@@ -101,6 +102,7 @@ const PHONE_REGEX = /^\+234[0-9\s-]{7,}$/;
 export default function CheckoutScreen() {
   const palette = useTokens();
   const router = useRouter();
+  const { includedPlans } = useEntitlements();
   const { user } = useAuth();
   const params = useLocalSearchParams<{ plan?: string }>();
   const isSubscription = !!params.plan;
@@ -329,6 +331,27 @@ export default function CheckoutScreen() {
     );
   }
 
+  // Staff and comped accounts are never asked to pay for what they have.
+  if (isSubscription && planTier && includedPlans.includes(planTier.id)) {
+    return (
+      <>
+        <Stack.Screen options={{ title: "Checkout" }} />
+        <View className="flex-1 items-center justify-center bg-background px-4">
+          <Text className="text-center text-xl font-bold text-foreground">
+            Your account already includes {planTier.name}
+          </Text>
+          <Button
+            onPress={() => router.replace("/")}
+            className="mt-5 h-12 bg-brand"
+            textClassName="text-black"
+          >
+            Back to home
+          </Button>
+        </View>
+      </>
+    );
+  }
+
   // A link to a plan that is not sold must not offer a pay button.
   if (isSubscription && !planTier) {
     return (
@@ -346,7 +369,7 @@ export default function CheckoutScreen() {
               </Text>
               <Button
                 onPress={() => router.replace("/(public)/upgrade")}
-                className="mt-5 bg-brand"
+                className="mt-5 h-12 bg-brand"
                 textClassName="text-black"
               >
                 See Premium
@@ -371,7 +394,7 @@ export default function CheckoutScreen() {
           </Text>
           <Button
             onPress={() => router.replace("/(public)/shop")}
-            className="mt-5 bg-brand"
+            className="mt-5 h-12 bg-brand"
             textClassName="text-black"
           >
             Go to shop
@@ -407,10 +430,8 @@ export default function CheckoutScreen() {
               {isSubscription ? (
                 <View className="flex-row items-center gap-3 py-3">
                   <View
-                    className="h-14 w-14 items-center justify-center overflow-hidden rounded-lg"
-                    style={{ backgroundColor: "rgba(245,158,11,0.2)" }}
-                  >
-                    <Text style={{ color: "#fbbf24", fontSize: 20 }}>★</Text>
+                    className="h-14 w-14 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                    <BadgeCheck size={24} color={palette.brand} />
                   </View>
                   <View className="flex-1">
                     <Text className="text-sm font-semibold text-foreground">
@@ -642,7 +663,7 @@ export default function CheckoutScreen() {
               <View className="flex-row items-center gap-3">
                 <View
                   className="h-9 w-9 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: "rgba(0,195,247,0.15)" }}
+                  style={{ backgroundColor: "#011B33" }}
                 >
                   <Text
                     className="text-base font-extrabold"
@@ -683,7 +704,7 @@ export default function CheckoutScreen() {
               <Button
                 onPress={finishOrder}
                 disabled={processing || (isSubscription && change?.allowed === false)}
-                className="bg-brand"
+                className="h-12 bg-brand"
                 textClassName="text-black"
               >
                 {processing

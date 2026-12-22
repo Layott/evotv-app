@@ -86,10 +86,10 @@ export default function PartnerDashboard() {
                     className={cn(
                       "rounded-full px-2 py-0.5 text-[10px] font-medium",
                       m.publisher.kycState === "verified"
-                        ? "bg-emerald-500/15 text-emerald-300"
+                        ? "bg-muted text-emerald-300"
                         : m.publisher.kycState === "rejected"
-                          ? "bg-rose-500/15 text-rose-300"
-                          : "bg-amber-500/15 text-amber-300",
+                          ? "bg-muted text-rose-300"
+                          : "bg-muted text-foreground",
                     )}
                   >
                     {m.publisher.kycState}

@@ -1,8 +1,8 @@
 import * as React from "react";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { Linking, Pressable, Text, View } from "react-native";
 
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
-import { useAuth } from "@/components/providers";
 import type { Tier } from "@/lib/api/subs";
 import { formatDateOnly } from "@/lib/utils";
 
@@ -44,9 +44,8 @@ export function PremiumLadder({
   /** Shown under the headline: the way to the other plans. */
   aside?: React.ReactNode;
 }) {
-  const { role } = useAuth();
-  const has = role === "premium";
-  const button = has ? null : <BuyButton label={tier.cta} onPress={onBuy} />;
+  const { premiumContent: has, loading } = useEntitlements();
+  const button = has || loading ? null : <BuyButton label={tier.cta} onPress={onBuy} />;
   const promises = [
     tier.promises?.cancel,
     tier.promises?.refund,

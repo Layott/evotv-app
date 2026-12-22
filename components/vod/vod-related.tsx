@@ -56,7 +56,7 @@ export function VodRelated({ vods }: { vods: Vod[] }) {
               />
               <View
                 className="absolute right-1.5 bottom-1.5 rounded px-1.5 py-0.5"
-                style={{ backgroundColor: "rgba(0,0,0,0.8)" }}
+                style={{ backgroundColor: "#000000" }}
               >
                 <Text
                   style={{

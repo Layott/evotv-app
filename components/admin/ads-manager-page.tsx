@@ -165,7 +165,7 @@ export function AdsManagerPage() {
               onPress={() => setPlacementFilter("all")}
               className={`rounded-full border px-3 py-1 ${
                 placementFilter === "all"
-                  ? "border-cyan-500 bg-cyan-500/10"
+                  ? "bg-muted"
                   : "border-border bg-card"
               }`}
             >
@@ -185,7 +185,7 @@ export function AdsManagerPage() {
                 onPress={() => setPlacementFilter(p.value)}
                 className={`rounded-full border px-3 py-1 ${
                   placementFilter === p.value
-                    ? "border-cyan-500 bg-cyan-500/10"
+                    ? "bg-muted"
                     : "border-border bg-card"
                 }`}
               >
@@ -493,7 +493,7 @@ function AdForm({
                   onPress={() => setForm({ ...form, placement: p.value })}
                   className={`rounded-md border px-2.5 py-1.5 ${
                     form.placement === p.value
-                      ? "border-cyan-500 bg-cyan-500/10"
+                      ? "bg-muted"
                       : "border-border bg-card"
                   }`}
                 >
@@ -520,7 +520,7 @@ function AdForm({
                   onPress={() => setForm({ ...form, weight: w })}
                   className={`flex-1 rounded-md border px-2 py-1.5 ${
                     form.weight === w
-                      ? "border-cyan-500 bg-cyan-500/10"
+                      ? "bg-muted"
                       : "border-border bg-card"
                   }`}
                 >

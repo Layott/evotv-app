@@ -350,7 +350,7 @@ function CreatePollDrawer({
             {loading ? (
               <ActivityIndicator color="#46E3CE" />
             ) : liveStreams.length === 0 ? (
-              <Text className="mb-3 text-xs text-amber-400">
+              <Text className="mb-3 text-xs text-foreground">
                 No live streams. Start a stream before creating a poll.
               </Text>
             ) : (
@@ -362,7 +362,7 @@ function CreatePollDrawer({
                       onPress={() => setStreamId(s.id)}
                       className={`rounded-full border px-3 py-1.5 ${
                         streamId === s.id
-                          ? "border-cyan-500 bg-cyan-500/10"
+                          ? "bg-muted"
                           : "border-border bg-card"
                       }`}
                     >
@@ -439,7 +439,7 @@ function CreatePollDrawer({
                   onPress={() => setDuration(d)}
                   className={`rounded-md border px-3 py-1.5 ${
                     duration === d
-                      ? "border-cyan-500 bg-cyan-500/10"
+                      ? "bg-muted"
                       : "border-border bg-card"
                   }`}
                 >
@@ -468,7 +468,7 @@ function CreatePollDrawer({
                   key={value}
                   onPress={() => setWhoCanVote(value)}
                   className={`flex-1 rounded-md px-3 py-2 ${
-                    whoCanVote === value ? "bg-cyan-500/20" : "bg-card"
+                    whoCanVote === value ? "bg-muted" : "bg-card"
                   }`}
                 >
                   <Text

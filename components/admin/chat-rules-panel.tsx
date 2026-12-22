@@ -86,7 +86,7 @@ export function ChatRulesPanel() {
         <View className="flex-row flex-wrap gap-1.5">
           <Pressable
             onPress={() => setScope(HOUSE)}
-            className={`rounded-full px-3 py-1.5 ${scope === HOUSE ? "bg-cyan-500/20" : "bg-card"}`}
+            className={`rounded-full px-3 py-1.5 ${scope === HOUSE ? "bg-muted" : "bg-card"}`}
           >
             <Text
               className={`text-xs ${scope === HOUSE ? "text-cyan-300" : "text-muted-foreground"}`}
@@ -98,7 +98,7 @@ export function ChatRulesPanel() {
             <Pressable
               key={s.id}
               onPress={() => setScope(s.id)}
-              className={`rounded-full px-3 py-1.5 ${scope === s.id ? "bg-cyan-500/20" : "bg-card"}`}
+              className={`rounded-full px-3 py-1.5 ${scope === s.id ? "bg-muted" : "bg-card"}`}
             >
               <Text
                 className={`text-xs ${scope === s.id ? "text-cyan-300" : "text-muted-foreground"}`}

@@ -1,3 +1,4 @@
+import { useTokens } from "@/lib/theme/tokens";
 import * as React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -12,7 +13,6 @@ import type { ContentPillar, Show } from "@/lib/types";
 import { PILLAR_LABELS } from "@/lib/types";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 /*
  * There is deliberately no colour per pillar here any more.
@@ -53,14 +53,14 @@ function HeroCard({ show }: { show: Show }) {
             <View
               className="rounded-md px-1.5 py-0.5"
               style={{
-                backgroundColor: BRAND_RGBA(0.3),
+                backgroundColor: "#46E3CE",
               }}
             >
               <Text
                 style={{
                   fontSize: 9,
                   fontWeight: "700",
-                  color: BRAND,
+                  color: "#05191B",
                 }}
               >
                 {show.originType === "evo_original"
@@ -93,8 +93,8 @@ function HeroCard({ show }: { show: Show }) {
           <View className="mt-1 flex-row items-center gap-3">
             {show.ratingCount > 0 && show.rating !== null ? (
               <View className="flex-row items-center gap-1">
-                <RatingStar size={11} color="#fbbf24" />
-                <Text className="text-[11px] font-semibold" style={{ color: "#fbbf24" }}>
+                <RatingStar size={11} color="#46E3CE" />
+                <Text className="text-[11px] font-semibold" style={{ color: "#46E3CE" }}>
                   {show.rating.toFixed(1)} ({show.ratingCount})
                 </Text>
               </View>
@@ -112,6 +112,7 @@ function HeroCard({ show }: { show: Show }) {
 
 function ShowPosterCard({ show }: { show: Show }) {
   const router = useRouter();
+  const palette = useTokens();
   return (
     <Pressable
       onPress={() => router.push(`/show/${show.slug}` as never)}
@@ -146,7 +147,7 @@ function ShowPosterCard({ show }: { show: Show }) {
         <View className="mt-1 flex-row items-center gap-1">
           {show.ratingCount > 0 && show.rating !== null ? (
             <>
-              <RatingStar size={9} color="#fbbf24" />
+              <RatingStar size={9} color={palette.rating} />
               <Text className="text-[10px] text-muted-foreground">
                 {show.rating.toFixed(1)} ({show.ratingCount}) ·
               </Text>

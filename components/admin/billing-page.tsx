@@ -217,7 +217,7 @@ export function AdminBillingPage() {
                   onPress={() => setStatusFilter(s)}
                   className={`rounded-full border px-3 py-1 ${
                     statusFilter === s
-                      ? "border-cyan-500 bg-cyan-500/10"
+                      ? "bg-muted"
                       : "border-border bg-card"
                   }`}
                 >
@@ -360,7 +360,7 @@ function MetricCard({
 }) {
   return (
     <View className="min-w-[30%] flex-1 flex-row items-center gap-3 rounded-2xl border border-border bg-card/40 p-3">
-      <View className="h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/25">
+      <View className="h-10 w-10 items-center justify-center rounded-lg bg-muted">
         <Icon size={20} color="#67E8F0" />
       </View>
       <View className="flex-1">

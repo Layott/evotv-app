@@ -77,7 +77,7 @@ export function MainChannel({ data, loading }: Props) {
             <View className="absolute inset-0 items-center justify-center">
               <View
                 className="h-14 w-14 items-center justify-center rounded-full"
-                style={{ backgroundColor: "rgba(5,25,27,0.72)" }}
+                style={{ backgroundColor: "#05191B" }}
               >
                 {channel.requiresAuth ? (
                   <Lock color={palette.fg} size={22} />
@@ -90,7 +90,7 @@ export function MainChannel({ data, loading }: Props) {
               {channel.isLive && (channel.viewerCount ?? 0) > 0 ? (
                 <View
                   className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-                  style={{ backgroundColor: "rgba(5,25,27,0.72)" }}
+                  style={{ backgroundColor: "#05191B" }}
                 >
                   <Eye color={palette.muted} size={11} />
                   <Text style={{ fontSize: 10, color: palette.muted }}>

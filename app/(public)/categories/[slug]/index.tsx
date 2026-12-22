@@ -233,7 +233,7 @@ export default function CategoryDetailScreen() {
                         {typeof s.viewerCount === "number" ? (
                           <View
                             className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                            style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+                            style={{ backgroundColor: "#000000" }}
                           >
                             <Eye size={11} color={palette.fg} />
                             <Text
@@ -308,12 +308,12 @@ export default function CategoryDetailScreen() {
                           </Text>
                         </View>
                         <View className="mt-1 flex-row items-center gap-1">
-                          <Trophy size={11} color="#fcd34d" />
+                          <Trophy size={11} color={palette.fg} />
                           <Text
                             style={{
                               fontSize: 11,
                               fontWeight: "600",
-                              color: "#fcd34d",
+                              color: palette.fg,
                             }}
                           >
                             {formatNgn(ev.prizePoolNgn)}
@@ -449,7 +449,7 @@ export default function CategoryDetailScreen() {
                         />
                         <View
                           className="absolute bottom-2 right-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+                          style={{ backgroundColor: "#000000" }}
                         >
                           <Clock size={11} color={palette.fg} />
                           <Text

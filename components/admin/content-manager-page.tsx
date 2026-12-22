@@ -237,7 +237,7 @@ export function ContentManagerPage() {
                       </StatusBadge>
                       <StatusBadge tone="neutral">{row.platform}</StatusBadge>
                       {row.featured ? (
-                        <StatusBadge tone="amber">Featured</StatusBadge>
+                        <StatusBadge tone="neutral">Featured</StatusBadge>
                       ) : null}
                       {row.enabled ? (
                         <StatusBadge tone="emerald">Live</StatusBadge>

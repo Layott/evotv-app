@@ -32,14 +32,14 @@ function tierStyle(t: string): {
   switch (t) {
     case "s":
       return {
-        backgroundColor: "rgba(245,158,11,0.3)",
-        color: "#fcd34d",
+        backgroundColor: "#46E3CE",
+        color: "#05191B",
       };
     case "a":
     case "b":
       return {
-        backgroundColor: "rgba(70,227,206,0.3)",
-        color: "#67e8f9",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
       };
     default:
       return {
@@ -126,9 +126,9 @@ function EventCard({
           </View>
         </View>
         <View className="mt-auto flex-row items-center gap-1 pt-1">
-          <Trophy size={13} color="#fcd34d" />
+          <Trophy size={13} color={palette.fg} />
           <Text
-            style={{ fontSize: 13, fontWeight: "600", color: "#fcd34d" }}
+            style={{ fontSize: 13, fontWeight: "600", color: palette.fg }}
           >
             {formatNgn(event.prizePoolNgn)}
           </Text>
@@ -142,22 +142,20 @@ function Chip({
   active,
   onPress,
   label,
-  toneActive,
 }: {
   active: boolean;
   onPress: () => void;
   label: string;
-  toneActive?: { backgroundColor: string; color: string };
 }) {
   const palette = useTokens();
   return (
     <Pressable
       onPress={onPress}
-      className="rounded-full border px-3 py-1 active:opacity-70"
+      className="rounded-full px-3 py-1 active:opacity-70"
       style={{
         backgroundColor: active
-          ? toneActive?.backgroundColor ?? "rgba(70,227,206,0.1)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
       }}
     >
       <Text
@@ -165,7 +163,7 @@ function Chip({
           fontSize: 12,
           fontWeight: "500",
           color: active
-            ? toneActive?.color ?? "#67e8f9"
+            ? "#05191B"
             : palette.muted,
         }}
       >
@@ -275,7 +273,6 @@ export default function EventsScreen() {
                   active={tierFilter === t}
                   onPress={() => setTierFilter(tierFilter === t ? null : t)}
                   label={t.toUpperCase()}
-                  toneActive={tone}
                 />
               );
             })}

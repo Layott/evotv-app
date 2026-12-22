@@ -57,7 +57,7 @@ function Row({ vods }: { vods: Vod[] }) {
             {v.thumbnailUrl ? (
               <Image source={{ uri: v.thumbnailUrl }} className="h-full w-full" resizeMode="cover" />
             ) : null}
-            <View className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5">
+            <View className="absolute bottom-1.5 right-1.5 rounded bg-black px-1.5 py-0.5">
               <Text className="font-mono text-[11px] text-white">{duration(v.durationSec)}</Text>
             </View>
           </View>

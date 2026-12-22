@@ -35,7 +35,6 @@ import { useAuth } from "@/components/providers";
 import { toggleFollow as apiToggleFollow } from "@/lib/api/follows";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 function formatCount(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -76,7 +75,7 @@ function NotFound({ handle, onBack }: { handle: string; onBack: () => void }) {
     <View className="flex-1 items-center justify-center bg-background px-6">
       <View
         className="h-14 w-14 items-center justify-center rounded-full"
-        style={{ backgroundColor: BRAND_RGBA(0.3) }}
+        style={{ backgroundColor: "#103133" }}
       >
         <Users size={24} color={BRAND} />
       </View>
@@ -155,7 +154,7 @@ function ClipCard({ clip }: { clip: PublicProfileClip }) {
         )}
         <View
           className="absolute bottom-1.5 right-1.5 rounded-md px-1.5 py-0.5"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          style={{ backgroundColor: "#000000" }}
         >
           <Text style={{ color: "#fff", fontSize: 10, fontWeight: "600" }}>
             {formatDuration(clip.durationSec)}
@@ -202,7 +201,7 @@ function VodCard({ vod }: { vod: PublicProfileVod }) {
         )}
         <View
           className="absolute bottom-1.5 right-1.5 rounded-md px-1.5 py-0.5"
-          style={{ backgroundColor: "rgba(0,0,0,0.7)" }}
+          style={{ backgroundColor: "#000000" }}
         >
           <Text style={{ color: "#fff", fontSize: 10, fontWeight: "600" }}>
             {formatDuration(vod.durationSec)}

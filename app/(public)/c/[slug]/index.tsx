@@ -42,26 +42,30 @@ export default function ChannelPublicPage() {
       query.state.data?.liveStream ? 60_000 : false,
   });
 
+  // The button and count change at once; a refusal puts them back.
   const followMut = useMutation({
     mutationFn: () => toggleChannelFollow(slug!),
-    onSuccess: (res) => {
-      qc.setQueryData<ChannelPageData>(["channel", slug], (prev) => {
-        if (!prev) return prev;
-        const delta = res.following ? 1 : -1;
-        return {
-          ...prev,
-          followedByMe: res.following,
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: ["channel", slug] });
+      const before = qc.getQueryData<ChannelPageData>(["channel", slug]);
+      if (before) {
+        const following = !before.followedByMe;
+        qc.setQueryData<ChannelPageData>(["channel", slug], {
+          ...before,
+          followedByMe: following,
           channel: {
-            ...prev.channel,
-            followerCount: Math.max(0, prev.channel.followerCount + delta),
+            ...before.channel,
+            followerCount: Math.max(0, before.channel.followerCount + (following ? 1 : -1)),
           },
-        };
-      });
-      toast.success(res.following ? "Following" : "Unfollowed");
+        });
+      }
+      return { before };
     },
-    onError: (err) => {
-      toast.error(err instanceof Error ? err.message : "Action failed");
+    onError: (_err, _vars, context) => {
+      if (context?.before) qc.setQueryData(["channel", slug], context.before);
+      toast.error("Could not update your follow. Try again.");
     },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["channel", slug] }),
   });
 
   const onFollow = () => {
@@ -167,7 +171,7 @@ export default function ChannelPublicPage() {
 
           <Button
             className={cn(
-              "mt-4 h-10",
+              "mt-4 h-12",
               followedByMe ? "bg-muted" : "bg-brand",
             )}
             disabled={followMut.isPending}
@@ -193,7 +197,7 @@ export default function ChannelPublicPage() {
               href={`/stream/${liveStream.id}` as never}
               asChild
             >
-              <Pressable className="mt-5 overflow-hidden rounded-2xl bg-brand/20 bg-card/60 active:opacity-80">
+              <Pressable className="mt-5 overflow-hidden rounded-2xl bg-muted bg-card/60 active:opacity-80">
                 <View
                   style={{
                     backgroundColor: "#1f1f1f",

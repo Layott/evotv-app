@@ -48,8 +48,6 @@ export default function TopNavbar({ onSearchPress }: TopNavbarProps) {
         style={{
           paddingTop: insets.top,
           backgroundColor: t.bg,
-          borderBottomWidth: 1,
-          borderBottomColor: "rgba(70,227,206, 0.2)",
         }}
       >
         <View className="flex-row items-center justify-between px-4 py-3">

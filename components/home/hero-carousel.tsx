@@ -171,7 +171,7 @@ export function HeroCarousel({ streams, intervalMs = 5000 }: HeroCarouselProps) 
               width: i === index ? 24 : 6,
               borderRadius: 3,
               backgroundColor:
-                i === index ? palette.brand : "rgba(115,115,115,0.6)",
+                i === index ? palette.brand : palette.muted,
             }}
           />
         ))}

@@ -66,21 +66,21 @@ function pillarStyle(p: EpgPillar): {
   switch (p) {
     case "anime":
       return {
-        backgroundColor: "rgba(244,114,182,0.3)",
-        color: "#f9a8d4",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
         label: "Anime",
       };
     case "lifestyle":
       return {
-        backgroundColor: "rgba(168,85,247,0.3)",
-        color: "#d8b4fe",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
         label: "Lifestyle",
       };
     case "esports":
     default:
       return {
-        backgroundColor: "rgba(70,227,206,0.3)",
-        color: "#67e8f9",
+        backgroundColor: "#103133",
+        color: "#EAF6F5",
         label: "Esports",
       };
   }
@@ -102,14 +102,14 @@ function UpNextBadge() {
   return (
     <View
       className="rounded-md px-2 py-0.5"
-      style={{ backgroundColor: "rgba(56,189,248,0.25)" }}
+      style={{ backgroundColor: "#46E3CE" }}
     >
       <Text
         style={{
           fontSize: 10,
           fontWeight: "600",
           letterSpacing: 1,
-          color: "#7dd3fc",
+          color: "#05191B",
         }}
       >
         UP NEXT
@@ -140,7 +140,7 @@ function ReminderBell({
   };
 
   const Icon = reminder.active ? Bell : BellOff;
-  const color = reminder.active ? "#67e8f9" : palette.muted;
+  const color = reminder.active ? "#05191B" : palette.muted;
 
   return (
     <Pressable
@@ -271,29 +271,27 @@ function Chip({
   active,
   onPress,
   label,
-  toneActive,
 }: {
   active: boolean;
   onPress: () => void;
   label: string;
-  toneActive?: { backgroundColor: string; color: string };
 }) {
   const palette = useTokens();
   return (
     <Pressable
       onPress={onPress}
-      className="rounded-full border px-3 py-1 active:opacity-70"
+      className="rounded-full px-3 py-1 active:opacity-70"
       style={{
         backgroundColor: active
-          ? toneActive?.backgroundColor ?? "rgba(70,227,206,0.1)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
       }}
     >
       <Text
         style={{
           fontSize: 12,
           fontWeight: "500",
-          color: active ? toneActive?.color ?? "#67e8f9" : palette.muted,
+          color: active ? "#05191B" : palette.muted,
         }}
       >
         {label}
@@ -317,11 +315,11 @@ function DayChip({
   return (
     <Pressable
       onPress={onPress}
-      className="items-center rounded-xl border px-4 py-2 active:opacity-70"
+      className="items-center rounded-xl px-4 py-2 active:opacity-70"
       style={{
         backgroundColor: active
-          ? "rgba(70,227,206,0.1)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
         minWidth: 76,
       }}
     >
@@ -329,7 +327,7 @@ function DayChip({
         style={{
           fontSize: 12,
           fontWeight: "600",
-          color: active ? "#67e8f9" : palette.fg,
+          color: active ? "#05191B" : palette.fg,
         }}
       >
         {label}
@@ -337,7 +335,7 @@ function DayChip({
       <Text
         style={{
           fontSize: 11,
-          color: active ? "#67e8f9" : palette.muted,
+          color: active ? "#05191B" : palette.muted,
           marginTop: 2,
         }}
       >
@@ -423,19 +421,16 @@ export default function ScheduleScreen() {
             active={pillar === "esports"}
             onPress={() => setPillar("esports")}
             label="Esports"
-            toneActive={pillarStyle("esports")}
           />
           <Chip
             active={pillar === "anime"}
             onPress={() => setPillar("anime")}
             label="Anime"
-            toneActive={pillarStyle("anime")}
           />
           <Chip
             active={pillar === "lifestyle"}
             onPress={() => setPillar("lifestyle")}
             label="Lifestyle"
-            toneActive={pillarStyle("lifestyle")}
           />
         </ScrollView>
 

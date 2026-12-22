@@ -1,4 +1,6 @@
 import * as React from "react";
+import { useEntitlements } from "@/hooks/useEntitlements";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
@@ -37,6 +39,7 @@ const FAILED_CHARGE = "If a monthly charge fails, you keep your plan for 3 days,
 export default function BillingScreen() {
   const palette = useTokens();
   const router = useRouter();
+  const { includedPlans } = useEntitlements();
   const { user } = useAuth();
   const [sub, setSub] = React.useState<Subscription | null>(null);
   const [state, setState] = React.useState<PlanState | null>(null);
@@ -112,7 +115,7 @@ export default function BillingScreen() {
             <View className="flex-row items-start gap-3">
               <BadgeCheck
                 size={26}
-                color={sub ? "#fbbf24" : palette.muted}
+                color={sub ? palette.brand : palette.muted}
               />
               <View className="flex-1">
                 <View className="flex-row flex-wrap items-center gap-2">
@@ -120,18 +123,13 @@ export default function BillingScreen() {
                     {sub ? planName : "Free plan"}
                   </Text>
                   {sub ? (
-                    <Badge style={{ backgroundColor: "rgba(56,189,248,0.15)" }}>
-                      <Text
-                        className="text-xs font-medium"
-                        style={{ color: "#7dd3fc" }}
-                      >
-                        {sub.status === "past_due"
+                    <StatusChip tone={sub.status === "past_due" ? "danger" : "positive"}>
+                      {sub.status === "past_due"
                           ? "Card declined"
                           : sub.status === "canceled"
                             ? "Ending"
                             : "Active"}
-                      </Text>
-                    </Badge>
+                    </StatusChip>
                   ) : null}
                 </View>
 
@@ -160,18 +158,20 @@ export default function BillingScreen() {
                 )}
 
                 <View className="mt-4 flex-row flex-wrap gap-2">
+                  {includedPlans.includes("plus") || (!sub && includedPlans.includes("premium")) ? null : (
                   <Button
                     onPress={() => router.push("/(public)/upgrade")}
-                    className="h-11 bg-brand"
+                    className="h-12 bg-brand"
                     textClassName="text-black"
                   >
                     {sub ? "Change plan" : "Upgrade"}
                   </Button>
+                  )}
                   {sub && sub.status !== "canceled" && (sub.autoRenew || sub.status === "active") ? (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button
-                          className="h-11 bg-secondary"
+                          className="h-12 bg-secondary"
                           textClassName="text-foreground"
                           disabled={cancelling}
                         >
@@ -298,20 +298,7 @@ export default function BillingScreen() {
                     {formatNgn(sub.priceNgn)}
                   </Text>
                   <View style={{ width: 60 }} className="items-end">
-                    <Badge
-                      className="border"
-                      style={{
-                        borderColor: "rgba(56,189,248,0.4)",
-                        backgroundColor: "rgba(56,189,248,0.15)",
-                      }}
-                    >
-                      <Text
-                        className="text-[10px] font-medium"
-                        style={{ color: "#7dd3fc" }}
-                      >
-                        Paid
-                      </Text>
-                    </Badge>
+                    <StatusChip tone="positive" className="self-end">Paid</StatusChip>
                   </View>
                 </View>
               )}

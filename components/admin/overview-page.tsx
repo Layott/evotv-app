@@ -288,7 +288,7 @@ export function OverviewPage() {
                   <View
                     key={d.date}
                     style={{ height: h }}
-                    className="flex-1 rounded-sm bg-brand/60"
+                    className="flex-1 rounded-sm bg-muted"
                   />
                 );
               })}

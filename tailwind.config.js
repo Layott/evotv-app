@@ -61,6 +61,8 @@ module.exports = {
         "accent-foreground": "rgb(var(--accent-foreground) / <alpha-value>)",
         // The solid fill of the LIVE label, the same red on both themes and on the web.
         live: "#dc2626",
+        // Type on a solid mint or amber fill, the same on both themes.
+        ink: "#05191b",
         destructive: "rgb(var(--destructive) / <alpha-value>)",
         "destructive-foreground": "rgb(var(--destructive-foreground) / <alpha-value>)",
         /*

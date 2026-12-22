@@ -264,7 +264,7 @@ export function HlsPlayer({
               style={{
                 width: 64,
                 height: 64,
-                backgroundColor: "rgba(70,227,206,0.9)",
+                backgroundColor: "#46E3CE",
               }}
             >
               <Play size={28} color={palette.bg} />

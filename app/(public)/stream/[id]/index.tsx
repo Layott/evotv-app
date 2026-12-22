@@ -10,11 +10,14 @@ import {
   View,
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Eye, Lock, MessageSquare, Info } from "@/components/icons";
+import { ArrowLeft, Eye, Lock, MessageSquare, Info, Play, Film } from "@/components/icons";
 import { format } from "date-fns";
 
-import { getStreamById } from "@/lib/api/streams";
+import { getStreamById, getStreamDvr } from "@/lib/api/streams";
+import { RewindBar } from "@/components/stream/rewind-bar";
+import { ChannelVideos, useChannelVideos } from "@/components/stream/channel-videos";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -105,6 +108,65 @@ export default function StreamScreen() {
     staleTime: 60_000,
   });
 
+  /*
+   * Live rewind and replays (22 December 2026: "Build it all"). Two players, never both: the live feed as it has
+   * always been, and the broadcast's own recording opened where the viewer picked. "Go live" swaps back. The
+   * server says when rewind exists (never on the 24/7 channel, never signed out), the same answer the website gets.
+   */
+  const [rewound, setRewound] = React.useState<{ url: string; start: number } | null>(null);
+  /*
+   * The screen stays mounted under anything pushed on top of it, and so did its player: opening a past broadcast
+   * from the Videos tab played the replay over the live channel, both with sound. The player exists only while
+   * this screen is the one in front.
+   */
+  const focused = useIsFocused();
+  const [opening, setOpening] = React.useState(false);
+  const [positionSec, setPositionSec] = React.useState(0);
+  const dvr = useQuery({
+    queryKey: ["stream", stream?.id ?? "", "dvr"],
+    queryFn: () => getStreamDvr(stream!.id),
+    enabled: !!stream?.isLive && !stream?.isMainChannel,
+    refetchInterval: 30_000,
+  });
+  // The recording grows a second a second; count it up between answers rather than asking again.
+  const [now, setNow] = React.useState(() => Date.now());
+  React.useEffect(() => {
+    if (!dvr.data?.available) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [dvr.data?.available]);
+  const recordedSec = dvr.data?.available
+    ? (dvr.data.durationSec ?? 0) + Math.max(0, (now - dvr.dataUpdatedAt) / 1000)
+    : 0;
+  // A broadcast that ends while rewound leaves the viewer on the recording, which is now the replay.
+  React.useEffect(() => {
+    if (stream && !stream.isLive && rewound) setRewound(null);
+  }, [stream, rewound]);
+
+  const rewindTo = React.useCallback(
+    async (target: number) => {
+      if (!stream || opening) return;
+      setOpening(true);
+      try {
+        const fresh = await getStreamDvr(stream.id);
+        if (!fresh.available || !fresh.url) return;
+        // Never open on a segment that may not have landed yet.
+        const latest = Math.max(0, (fresh.durationSec ?? 0) - 6);
+        const start = Math.min(Math.max(0, target), latest);
+        setPositionSec(start);
+        setRewound({ url: fresh.url, start });
+      } finally {
+        setOpening(false);
+      }
+    },
+    [stream, opening],
+  );
+
+  const videos = useChannelVideos(stream?.id ?? "", {
+    isLive: !!stream?.isLive,
+    endedAt: stream?.endedAt ?? null,
+  });
+
   if (isLoading) {
     return (
       <>
@@ -156,6 +218,10 @@ export default function StreamScreen() {
    * point is to ask someone to sign in, not to hide that the channel exists.
    */
   const gated = Boolean(stream.requiresAuth) && !stream.hlsUrl;
+  // One of our channels, off air: its feed is gone, so the player area offers the broadcast that was missed.
+  const offAirChannel = !stream.isLive && !stream.isMainChannel && stream.ingestKind === "rtmp";
+  const latestReplay = videos.data?.replays[0];
+  const replayOfThis = latestReplay && stream.startedAt && latestReplay.publishedAt === stream.startedAt;
 
   // Nothing is written per show: the words come straight off the guide, so a
   // programme added this afternoon is announced tonight with nothing redrawn.
@@ -207,8 +273,55 @@ export default function StreamScreen() {
             </Text>
           </Button>
         </View>
+      ) : offAirChannel ? (
+        <View className="aspect-video w-full items-center justify-center bg-black px-8">
+          {(latestReplay?.thumbnailUrl || stream.thumbnailUrl) ? (
+            <Image
+              source={{ uri: latestReplay?.thumbnailUrl || stream.thumbnailUrl }}
+              className="absolute inset-0 h-full w-full opacity-30"
+              resizeMode="cover"
+            />
+          ) : null}
+          <Text className="text-base font-semibold text-foreground">
+            {stream.endedAt ? "This broadcast has ended" : "Not currently live"}
+          </Text>
+          {latestReplay ? (
+            <Pressable
+              onPress={() => router.push(`/vod/${latestReplay.id}`)}
+              accessibilityRole="button"
+              className="mt-4 h-11 flex-row items-center gap-2 rounded-md bg-brand px-5"
+            >
+              <Play color="#05191B" size={16} />
+              <Text className="text-sm font-semibold text-background">
+                {replayOfThis ? "Watch the replay" : "Watch the latest broadcast"}
+              </Text>
+            </Pressable>
+          ) : videos.isLoading ? null : (
+            <Text className="mt-1 text-center text-xs text-muted-foreground">
+              Check the schedule for what is on next.
+            </Text>
+          )}
+        </View>
+      ) : !focused ? (
+        <View className="aspect-video w-full bg-black">
+          {stream.thumbnailUrl ? (
+            <Image source={{ uri: stream.thumbnailUrl }} className="h-full w-full opacity-60" resizeMode="cover" />
+          ) : null}
+        </View>
+      ) : rewound ? (
+        <HLSPlayer
+          key={`rewound-${rewound.start}-${rewound.url}`}
+          src={rewound.url}
+          poster={stream.thumbnailUrl}
+          // A recording: the platform player's own scrub bar and skip buttons are the point here.
+          isLive={false}
+          startAtSec={rewound.start}
+          onProgress={setPositionSec}
+          progressIntervalMs={1000}
+        />
       ) : (
         <HLSPlayer
+          key="live"
           src={stream.hlsUrl}
           poster={stream.thumbnailUrl}
           // Removes seeking. Without it the platform player offers a scrub bar
@@ -227,7 +340,7 @@ export default function StreamScreen() {
           a full-screen card before the next one starts. Timings come from the
           dashboard, so the app and the site announce the same thing. */}
       {stream.isLive ? <ChannelOverlayHost nowNext={nowNext} /> : null}
-      {stream.isLive ? (
+      {stream.isLive && !rewound ? (
         <View className="absolute left-3 bottom-3 flex-row items-center gap-1.5 rounded bg-red-600/90 px-2 py-1">
           <View className="size-1.5 rounded-full bg-white" />
           <Text className="text-[11px] font-bold text-white">
@@ -236,6 +349,30 @@ export default function StreamScreen() {
         </View>
       ) : null}
     </View>
+  );
+
+  const rewindBar =
+    stream.isLive && !gated && dvr.data?.available ? (
+      <RewindBar
+        mode={rewound ? "rewound" : "live"}
+        onAirSec={recordedSec}
+        behindSec={Math.max(0, recordedSec - positionSec)}
+        opening={opening}
+        // The live feed sits about 20 s behind its edge, so 30 s back is 50 s from the recording's end.
+        onFromStart={() => void rewindTo(0)}
+        onBack30={() => void rewindTo(recordedSec - 50)}
+        onGoLive={() => setRewound(null)}
+        iconColor={palette.fg}
+      />
+    ) : null;
+
+  const channelVideos = (
+    <ChannelVideos
+      streamId={stream.id}
+      isLive={stream.isLive}
+      endedAt={stream.endedAt}
+      recorded={!stream.isMainChannel}
+    />
   );
 
   const headerBlock = (
@@ -306,7 +443,9 @@ export default function StreamScreen() {
               style={{ maxWidth: 880 }}
             >
               {playerBlock}
+              {rewindBar}
               {headerBlock}
+              <View className="pt-5">{channelVideos}</View>
               <View className="px-4 pt-5">
                 <AboutContent stream={stream} />
               </View>
@@ -328,6 +467,7 @@ export default function StreamScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <View className="flex-1 bg-background">
         {playerBlock}
+        {rewindBar}
         {headerBlock}
 
         <Tabs defaultValue="chat" className="flex-1">
@@ -336,6 +476,10 @@ export default function StreamScreen() {
               <TabsTrigger value="chat">
                 <MessageSquare color={palette.muted} size={14} />
                 <Text className="text-sm font-medium text-foreground">Chat</Text>
+              </TabsTrigger>
+              <TabsTrigger value="videos">
+                <Film color={palette.muted} size={14} />
+                <Text className="text-sm font-medium text-foreground">Videos</Text>
               </TabsTrigger>
               <TabsTrigger value="about">
                 <Info color={palette.muted} size={14} />
@@ -346,6 +490,12 @@ export default function StreamScreen() {
 
           <TabsContent value="chat" className="mt-3">
             <LiveChat streamId={stream.id} />
+          </TabsContent>
+
+          <TabsContent value="videos" className="mt-3">
+            <ScrollView className="flex-1" contentContainerClassName="pb-8">
+              {channelVideos}
+            </ScrollView>
           </TabsContent>
 
           <TabsContent value="about" className="mt-3">

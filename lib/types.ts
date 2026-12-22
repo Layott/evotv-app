@@ -261,6 +261,10 @@ export interface Stream {
   startedAt: ISODate | null;
   endedAt: ISODate | null;
   hlsUrl: string;
+  /** The 24/7 flagship. It is never recorded, so it has no rewind and no replays. */
+  isMainChannel?: boolean;
+  /** Where the broadcast comes from; replays exist only for our own RTMP ingest. */
+  ingestKind?: "manual" | "cloudflare" | "rtmp";
   /**
    * Set by the API when it withheld `hlsUrl` because the caller is signed out.
    * Lets a client tell "no video source configured yet" apart from "you are not
@@ -308,7 +312,12 @@ export interface VodChapter {
 
 export interface Vod {
   id: UUID;
+  /** The channel (streams row) it belongs to, or null. */
   streamId: UUID | null;
+  /** True when this is the replay of a broadcast; false for an uploaded video. */
+  isReplay?: boolean;
+  /** URL slug; null on old rows, which are addressed by id. */
+  slug?: string | null;
   title: string;
   description: string;
   gameId: UUID;

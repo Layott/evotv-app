@@ -3,6 +3,8 @@ import { Pressable, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
 
 import { Volume2, VolumeX } from "@/components/icons";
+import { ViewerMark } from "@/components/stream/viewer-mark";
+import { useScreenSeat } from "@/hooks/useScreenSeat";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
 
 const DOUBLE_TAP_MS = 300;
@@ -27,6 +29,8 @@ export function TileVideo({ streamId, url, muted, paused, onTap, onDoubleTap }: 
     p.loop = false;
   });
   useStreamHeartbeat(streamId, !paused);
+  // Every tile on this phone is the same device, so together they hold one of the plan's screens.
+  const seat = useScreenSeat(player);
 
   React.useEffect(() => {
     player.muted = muted;
@@ -81,7 +85,15 @@ export function TileVideo({ streamId, url, muted, paused, onTap, onDoubleTap }: 
           </Text>
         </View>
       </Pressable>
-      {failed ? (
+      {seat.code ? <ViewerMark code={seat.code} /> : null}
+      {seat.refused ? (
+        <View
+          className="absolute inset-0 items-center justify-center px-4"
+          style={{ backgroundColor: "rgba(0,0,0,0.92)" }}
+        >
+          <Text className="text-center text-sm text-white">{seat.refused}</Text>
+        </View>
+      ) : failed ? (
         <View
           className="absolute inset-0 items-center justify-center px-4"
           style={{ backgroundColor: "rgba(0,0,0,0.85)" }}

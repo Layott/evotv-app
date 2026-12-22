@@ -14,6 +14,7 @@ import { useIsFocused } from "@react-navigation/native";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { TileVideo } from "@/components/multi-stream/tile";
+import { withToken } from "@/lib/playback-src";
 import { ArrowLeft, Maximize, Plus, Volume2, VolumeX, X } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/components/providers";
@@ -47,7 +48,7 @@ const REFRESH_MS = 30_000;
 const VISIBLE_SHARE = 0.25;
 
 /** A new ticket for the same stream must not restart its picture. */
-const baseOf = (url: string) => url.replace(/[?&]k=[^&]*/, "");
+const baseOf = (url: string) => withToken(url, "");
 
 export default function MultiStreamScreen() {
   const palette = useTokens();

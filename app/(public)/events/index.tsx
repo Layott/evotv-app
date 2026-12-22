@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { listEvents } from "@/lib/api/events";
 import { listGames } from "@/lib/api/games";
 import type { EsportsEvent, EventTier } from "@/lib/types";
+import { LiveBadge } from "@/components/common/live-dot";
 
 type SortKey = "soonest" | "prize";
 
@@ -24,60 +26,6 @@ function formatNgn(n: number): string {
   return `₦${n.toLocaleString()}`;
 }
 
-function tierStyle(t: string): {
-  backgroundColor: string;
-  color: string;
-} {
-  switch (t) {
-    case "s":
-      return {
-        backgroundColor: "rgba(245,158,11,0.3)",
-        color: "#fcd34d",
-      };
-    case "a":
-    case "b":
-      return {
-        backgroundColor: "rgba(70,227,206,0.3)",
-        color: "#67e8f9",
-      };
-    default:
-      return {
-        backgroundColor: "#103133",
-        color: "#d4d4d4",
-      };
-  }
-}
-
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{
-        backgroundColor: "rgba(239,68,68,0.25)",
-      }}
-    >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: "#ef4444",
-        }}
-      />
-      <Text
-        style={{
-          fontSize: 10,
-          fontWeight: "600",
-          letterSpacing: 1,
-          color: "#fca5a5",
-        }}
-      >
-        LIVE
-      </Text>
-    </View>
-  );
-}
-
 function EventCard({
   event,
   gameName,
@@ -87,7 +35,6 @@ function EventCard({
 }) {
   const palette = useTokens();
   const router = useRouter();
-  const tier = tierStyle(event.tier);
   return (
     <PressableScale
       onPress={() => router.push(`/events/${event.id}`)}
@@ -106,28 +53,6 @@ function EventCard({
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
         />
-        <View
-          className="absolute left-2 top-2 rounded-md px-1.5 py-0.5"
-          style={{
-            backgroundColor: tier.backgroundColor,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 10,
-              fontWeight: "600",
-              letterSpacing: 1,
-              color: tier.color,
-            }}
-          >
-            {event.tier.toUpperCase()}
-          </Text>
-        </View>
-        {event.status === "live" ? (
-          <View className="absolute left-2 top-9">
-            <LiveBadge />
-          </View>
-        ) : null}
       </View>
       <View className="flex-1 gap-1 p-3">
         <Text
@@ -136,9 +61,13 @@ function EventCard({
         >
           {event.title}
         </Text>
-        {gameName ? (
-          <Text style={{ fontSize: 11, color: "#67e8f9" }}>{gameName}</Text>
-        ) : null}
+        <View className="flex-row items-center gap-1.5">
+          {event.status === "live" ? <LiveBadge /> : null}
+          <StatusChip tone={event.tier === "s" ? "positive" : "neutral"}>Tier {event.tier.toUpperCase()}</StatusChip>
+          {gameName ? (
+            <Text style={{ fontSize: 11, color: "#67e8f9" }}>{gameName}</Text>
+          ) : null}
+        </View>
         <View className="flex-row items-center gap-3">
           <View className="flex-row items-center gap-1">
             <Calendar size={11} color={palette.muted} />
@@ -157,9 +86,9 @@ function EventCard({
           </View>
         </View>
         <View className="mt-auto flex-row items-center gap-1 pt-1">
-          <Trophy size={13} color="#fcd34d" />
+          <Trophy size={13} color={palette.fg} />
           <Text
-            style={{ fontSize: 13, fontWeight: "600", color: "#fcd34d" }}
+            style={{ fontSize: 13, fontWeight: "600", color: palette.fg }}
           >
             {formatNgn(event.prizePoolNgn)}
           </Text>
@@ -173,22 +102,20 @@ function Chip({
   active,
   onPress,
   label,
-  toneActive,
 }: {
   active: boolean;
   onPress: () => void;
   label: string;
-  toneActive?: { backgroundColor: string; color: string };
 }) {
   const palette = useTokens();
   return (
     <Pressable
       onPress={onPress}
-      className="rounded-full border px-3 py-1 active:opacity-70"
+      className="rounded-full px-3 py-1 active:opacity-70"
       style={{
         backgroundColor: active
-          ? toneActive?.backgroundColor ?? "rgba(70,227,206,0.1)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
       }}
     >
       <Text
@@ -196,7 +123,7 @@ function Chip({
           fontSize: 12,
           fontWeight: "500",
           color: active
-            ? toneActive?.color ?? "#67e8f9"
+            ? "#05191B"
             : palette.muted,
         }}
       >
@@ -299,14 +226,12 @@ export default function EventsScreen() {
           <View className="flex-row flex-wrap items-center gap-2">
             <Text style={{ fontSize: 11, color: palette.muted }}>Tier:</Text>
             {(["s", "a", "b", "c"] as EventTier[]).map((t) => {
-              const tone = tierStyle(t);
               return (
                 <Chip
                   key={t}
                   active={tierFilter === t}
                   onPress={() => setTierFilter(tierFilter === t ? null : t)}
                   label={t.toUpperCase()}
-                  toneActive={tone}
                 />
               );
             })}

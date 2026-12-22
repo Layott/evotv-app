@@ -55,7 +55,7 @@ export function ForensicPage() {
           description="Track what admins did and when. Watermark / piracy tracking ships with the Phase 4 streaming infra rollout."
         />
 
-        <View className="rounded-2xl bg-amber-500/20 bg-amber-500/5 p-4">
+        <View className="rounded-2xl bg-muted  p-4">
           <View className="flex-row items-center gap-2">
             <AlertTriangle size={16} color="#F59E0B" />
             <Text className="text-sm font-semibold text-foreground">
@@ -75,9 +75,9 @@ export function ForensicPage() {
         >
           <View
             className="h-10 w-10 items-center justify-center rounded-lg"
-            style={{ backgroundColor: "rgba(168,85,247,0.12)" }}
+            style={{ backgroundColor: "#103133" }}
           >
-            <ScanLine size={18} color="#A855F7" />
+            <ScanLine size={18} color="#46E3CE" />
           </View>
           <View className="flex-1">
             <Text className="text-sm font-semibold text-foreground">

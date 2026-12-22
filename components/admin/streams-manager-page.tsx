@@ -48,6 +48,7 @@ import { SectionLinks } from "./section-links";
 import { StatusBadge } from "./status-badge";
 import { ContentTagsEditor, MaturityEditor } from "./content-meta-editors";
 import { formatCompact, timeAgo } from "./utils";
+import { LiveBadge } from "@/components/common/live-dot";
 
 export function StreamsManagerPage() {
   const queryClient = useQueryClient();
@@ -397,14 +398,12 @@ export function StreamsManagerPage() {
                 </Text>
                 <View className="mt-1 flex-row items-center gap-2">
                   {row.isLive ? (
-                    <StatusBadge tone="red" dot>
-                      LIVE
-                    </StatusBadge>
+                    <LiveBadge />
                   ) : (
                     <StatusBadge tone="neutral">Offline</StatusBadge>
                   )}
                   {row.isPremium ? (
-                    <StatusBadge tone="amber">Premium</StatusBadge>
+                    <StatusBadge tone="neutral">Premium</StatusBadge>
                   ) : null}
                   <Text className="text-xs text-muted-foreground">
                     {formatCompact(row.viewerCount ?? 0)} viewers
@@ -460,14 +459,12 @@ export function StreamsManagerPage() {
 
                 <View className="flex-row flex-wrap gap-2">
                   {selected.isLive ? (
-                    <StatusBadge tone="red" dot>
-                      LIVE
-                    </StatusBadge>
+                    <LiveBadge />
                   ) : (
                     <StatusBadge tone="neutral">Offline</StatusBadge>
                   )}
                   {selected.isPremium ? (
-                    <StatusBadge tone="amber">Premium</StatusBadge>
+                    <StatusBadge tone="neutral">Premium</StatusBadge>
                   ) : null}
                   <StatusBadge tone="neutral">{selected.streamerType}</StatusBadge>
                   <StatusBadge tone="neutral">{selected.language}</StatusBadge>
@@ -565,10 +562,10 @@ export function StreamsManagerPage() {
                     <Pressable
                       onPress={() => restoreMut.mutate(selected)}
                       disabled={restoreMut.isPending}
-                      className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-emerald-500/20 bg-emerald-500/15 px-3 py-3"
+                      className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-brand-400  px-3 py-3"
                     >
-                      <RotateCcw size={14} color="#10B981" />
-                      <Text className="text-sm font-semibold text-emerald-400">
+                      <RotateCcw size={14} color="#05191B" />
+                      <Text className="text-sm font-semibold text-ink">
                         {restoreMut.isPending ? "Restoring…" : "Restore"}
                       </Text>
                     </Pressable>
@@ -578,10 +575,10 @@ export function StreamsManagerPage() {
                         <Pressable
                           onPress={() => handleForceEnd(selected)}
                           disabled={forceEndMut.isPending}
-                          className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-amber-500/20 bg-amber-500/15 px-3 py-3"
+                          className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-muted  px-3 py-3"
                         >
                           <Square size={14} color="#F59E0B" />
-                          <Text className="text-sm font-semibold text-amber-400">
+                          <Text className="text-sm font-semibold text-foreground">
                             {forceEndMut.isPending ? "Ending…" : "Force-end"}
                           </Text>
                         </Pressable>
@@ -589,10 +586,10 @@ export function StreamsManagerPage() {
                       <Pressable
                         onPress={() => handleDelete(selected)}
                         disabled={deleteMut.isPending}
-                        className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-destructive/20 bg-destructive/15 px-3 py-3"
+                        className="flex-1 flex-row items-center justify-center gap-2 rounded-lg bg-red-600  px-3 py-3"
                       >
-                        <Trash2 size={14} color="#EF4444" />
-                        <Text className="text-sm font-semibold text-destructive">
+                        <Trash2 size={14} color="#FFFFFF" />
+                        <Text className="text-sm font-semibold text-white">
                           {deleteMut.isPending ? "Deleting…" : "Delete"}
                         </Text>
                       </Pressable>
@@ -636,7 +633,7 @@ function FilterPill({
     <Pressable
       onPress={onPress}
       className={`rounded-full border px-3 py-1 ${
-        active ? "border-cyan-500 bg-cyan-500/10" : "border-border bg-card"
+        active ? "bg-muted" : "border-border bg-card"
       }`}
     >
       <Text
@@ -736,7 +733,7 @@ function ScheduleEditor({
             onSave(parsed.toISOString(), Math.round(d));
           }}
           disabled={!canSave || !dirty || isPending}
-          className="flex-1 items-center rounded-lg bg-cyan-500/20 bg-cyan-500/15 px-3 py-2"
+          className="flex-1 items-center rounded-lg bg-muted  px-3 py-2"
           style={{ opacity: !canSave || !dirty || isPending ? 0.5 : 1 }}
         >
           <Text className="text-xs font-semibold text-cyan-300">
@@ -830,7 +827,7 @@ function HlsUrlEditor({
             onSave(trimmed);
           }}
           disabled={!dirty || !valid || isPending}
-          className="flex-1 items-center rounded-lg bg-cyan-500/20 bg-cyan-500/15 px-3 py-2"
+          className="flex-1 items-center rounded-lg bg-muted  px-3 py-2"
           style={{ opacity: !dirty || !valid || isPending ? 0.5 : 1 }}
         >
           <Text className="text-xs font-semibold text-cyan-300">
@@ -988,7 +985,7 @@ function PlayoutFileEditor({
       </View>
 
       {current ? (
-        <View className="mb-3 flex-row items-center gap-2 rounded-md bg-cyan-500/25 px-2 py-1.5">
+        <View className="mb-3 flex-row items-center gap-2 rounded-md bg-muted px-2 py-1.5">
           <Text className="flex-1 text-xs text-cyan-200" numberOfLines={1}>
             {current}
           </Text>
@@ -1032,7 +1029,7 @@ function PlayoutFileEditor({
                 disabled={isPending || active}
                 className={`flex-row items-center gap-2 rounded-md border px-2 py-2 ${
                   active
-                    ? "border-cyan-500 bg-cyan-500/10"
+                    ? "bg-muted"
                     : "border-border bg-card"
                 }`}
               >

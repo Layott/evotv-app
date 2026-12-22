@@ -7,22 +7,22 @@ export function RankBadge({ rank }: { rank: number }) {
   const palette = useTokens();
   if (rank === 1) {
     return (
-      <View className="h-7 w-7 items-center justify-center rounded-full bg-amber-500/25">
-        <Medal size={14} color="#FCD34D" />
+      <View className="h-7 w-7 items-center justify-center rounded-full bg-brand-400">
+        <Medal size={14} color="#05191B" />
       </View>
     );
   }
   if (rank === 2) {
     return (
-      <View className="h-7 w-7 items-center justify-center rounded-full bg-neutral-500/25">
+      <View className="h-7 w-7 items-center justify-center rounded-full bg-muted">
         <Medal size={14} color={palette.fg} />
       </View>
     );
   }
   if (rank === 3) {
     return (
-      <View className="h-7 w-7 items-center justify-center rounded-full border border-orange-700/40 bg-orange-700/10">
-        <Trophy size={14} color="#FB923C" />
+      <View className="h-7 w-7 items-center justify-center rounded-full bg-muted">
+        <Trophy size={14} color={palette.fg} />
       </View>
     );
   }

@@ -6,7 +6,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 
 export const AFRICAN_COUNTRIES = [
@@ -30,24 +29,18 @@ export type CountryCode = (typeof AFRICAN_COUNTRIES)[number]["code"];
 export interface CountrySelectProps {
   value: string;
   onValueChange: (v: string) => void;
-  invalid?: boolean;
 }
 
-export function CountrySelect({
-  value,
-  onValueChange,
-  invalid,
-}: CountrySelectProps) {
+export function CountrySelect({ value, onValueChange }: CountrySelectProps) {
+  // Named here: the list is not mounted until opened, so the generic select
+  // would show the bare code.
+  const name = AFRICAN_COUNTRIES.find((c) => c.code === value)?.name;
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger
-        className={
-          invalid
-            ? "h-11 w-full border border-red-500 bg-card text-foreground"
-            : "h-11 w-full border border-border bg-card text-foreground"
-        }
-      >
-        <SelectValue placeholder="Select country" />
+      <SelectTrigger className="h-[48px] w-full rounded-xl border-0 bg-card px-4">
+        <Text className="text-base text-foreground">
+          {name ?? "Select country"}
+        </Text>
       </SelectTrigger>
       <SelectContent>
         {AFRICAN_COUNTRIES.map((c) => (

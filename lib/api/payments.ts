@@ -1,7 +1,10 @@
 import { api } from "./_client";
+import type { TierId } from "./subs";
 
 export interface InitPlanCheckoutInput {
-  plan: "premium";
+  plan: TierId;
+  /** Charge the card every month. Card only. */
+  autoRenew: boolean;
 }
 
 export interface InitCheckoutResult {

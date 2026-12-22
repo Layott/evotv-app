@@ -43,7 +43,7 @@ export * from "./rewards";
 //
 // Features the app shows as ComingSoon, waiting on backend routes rather than
 // on client work: pick'em, predictions, tips listings, fantasy, creators,
-// watch parties, USSD, cast, embed, captions, commentary, forensic marks,
+// USSD, cast, embed, captions, commentary, forensic marks,
 // auto-clips, partners. Each had a module here or under lib/mock that returned
 // fabricated rows; they were deleted rather than left to be wired up by
 // somebody who assumed they were real.

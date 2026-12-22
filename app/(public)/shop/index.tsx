@@ -39,19 +39,18 @@ function Chip({
   return (
     <Pressable
       onPress={onPress}
-      className="rounded-full border px-3 py-1.5 active:opacity-70"
+      className="rounded-full px-3 py-1.5 active:opacity-70"
       style={{
-        borderColor: active ? "rgba(70,227,206,0.5)" : palette.subtle,
         backgroundColor: active
-          ? "rgba(70,227,206,0.15)"
-          : "rgba(15,15,15,0.6)",
+          ? "#46E3CE"
+          : palette.subtle,
       }}
     >
       <Text
         style={{
           fontSize: 12,
           fontWeight: "600",
-          color: active ? "#67e8f9" : "#d4d4d4",
+          color: active ? "#05191B" : "#d4d4d4",
         }}
       >
         {label}

@@ -51,7 +51,9 @@ export interface Show {
   primaryCreatorHandle: string;
   totalSeasons: number;
   totalEpisodes: number;
-  rating: number; // 0-10
+  /** Average of the viewer reviews, out of 5. Null when there are none. */
+  rating: number | null;
+  ratingCount: number;
   releasedAt: ISODate;
   /** Optional tags surfaced on show landing chips: "Action", "Talk show", etc. */
   tags: string[];
@@ -59,6 +61,8 @@ export interface Show {
   maturityRating?: MaturityRating;
   /** Free-form content descriptors ("violence", "language", ...). Optional. */
   contentTags?: string[];
+  /** Paid. An episode's own value overrides its show's. */
+  isPremium?: boolean;
 }
 
 export interface Season {
@@ -71,6 +75,9 @@ export interface Season {
 }
 
 export interface Episode {
+  /** Sold on its own (pay per view): the server says so and whether it is still to be bought. */
+  paid?: true;
+  requiresPurchase?: true;
   id: UUID;
   showId: UUID;
   seasonId: UUID;
@@ -96,6 +103,8 @@ export interface Episode {
   /** Premiere drop time (used for countdown UI on upcoming episodes). */
   premiereAt: ISODate;
   releasedAt: ISODate;
+  /** Paid. An episode's own value overrides its show's. */
+  isPremium?: boolean;
 }
 
 export interface EpisodeProgress {
@@ -258,6 +267,9 @@ export interface Match {
 export type StreamerType = "official" | "creator";
 
 export interface Stream {
+  /** Sold on its own (pay per view): the server says so and whether it is still to be bought. */
+  paid?: true;
+  requiresPurchase?: true;
   id: UUID;
   title: string;
   description: string;
@@ -320,6 +332,9 @@ export interface VodChapter {
 }
 
 export interface Vod {
+  /** Sold on its own (pay per view): the server says so and whether it is still to be bought. */
+  paid?: true;
+  requiresPurchase?: true;
   id: UUID;
   /** The channel (streams row) it belongs to, or null. */
   streamId: UUID | null;
@@ -404,6 +419,8 @@ export interface ChatMessage {
   userHandle: string;
   userAvatarUrl: string;
   userRole: Role;
+  /** The paid plan shown beside the name. Absent for free viewers. */
+  memberPlan?: SubscriptionTier;
   body: string;
   createdAt: ISODate;
   isDeleted: boolean;
@@ -436,19 +453,24 @@ export interface Follow {
   createdAt: ISODate;
 }
 
-export type SubscriptionTier = "free" | "premium";
+export type SubscriptionTier = "free" | "supporter" | "premium" | "plus";
 export type SubscriptionStatus = "active" | "past_due" | "canceled" | "paused";
 
 export interface Subscription {
   id: UUID;
   userId: UUID;
   tier: SubscriptionTier;
+  /** Absent from older backends. */
+  planName?: string;
   status: SubscriptionStatus;
   provider: "paystack" | "stripe" | "mock";
   providerSubId: string;
   currentPeriodEnd: ISODate;
   priceNgn: number;
   createdAt: ISODate;
+  /** Absent from older backends. */
+  autoRenew?: boolean;
+  nextChargeAt?: ISODate | null;
 }
 
 export interface ProductVariant {
@@ -499,6 +521,8 @@ export interface Order {
   items: OrderItem[];
   subtotalNgn: number;
   shippingNgn: number;
+  /** What a discount code took off. Absent from older answers. */
+  discountNgn?: number;
   totalNgn: number;
   shipping: {
     fullName: string;

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -144,7 +145,7 @@ export default function TeamDetailScreen() {
           <View
             style={{
               minHeight: 240,
-              backgroundColor: "rgba(70,227,206,0.3)",
+              backgroundColor: palette.subtle,
               position: "relative",
             }}
           >
@@ -220,17 +221,18 @@ export default function TeamDetailScreen() {
                 </View>
               </View>
             </View>
-            <Pressable
+            <NeedsAccount action="follow">
+              <Pressable
               onPress={onFollow}
-              className="mt-4 self-start flex-row items-center gap-2 rounded-md px-4 py-2 active:opacity-80"
+              className="mt-4 h-12 self-start flex-row items-center gap-2 rounded-md px-4 active:opacity-80"
               style={{
                 backgroundColor: following
-                  ? "rgba(70,227,206,0.1)"
+                  ? palette.subtle
                   : palette.brand,
               }}
             >
               {following ? (
-                <Bell size={14} color="#67e8f9" />
+                <Bell size={14} color={palette.fg} />
               ) : (
                 <BellOff size={14} color="#000" />
               )}
@@ -238,12 +240,13 @@ export default function TeamDetailScreen() {
                 style={{
                   fontSize: 13,
                   fontWeight: "600",
-                  color: following ? "#67e8f9" : "#000",
+                  color: following ? palette.fg : "#000",
                 }}
               >
                 {following ? "Following" : "Follow"}
               </Text>
             </Pressable>
+            </NeedsAccount>
             </View>
           </View>
         </View>
@@ -454,8 +457,8 @@ export default function TeamDetailScreen() {
                         className="rounded px-2 py-0.5"
                         style={{
                           backgroundColor: won
-                            ? "rgba(70,227,206,0.1)"
-                            : "rgba(244,63,94,0.1)",
+                            ? "#46E3CE"
+                            : "#DC2626",
                         }}
                       >
                         <Text
@@ -463,7 +466,7 @@ export default function TeamDetailScreen() {
                             fontSize: 10,
                             fontWeight: "700",
                             letterSpacing: 1,
-                            color: won ? "#67e8f9" : "#fda4af",
+                            color: won ? "#05191B" : "#FFFFFF",
                           }}
                         >
                           {won ? "W" : "L"}

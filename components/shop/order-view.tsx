@@ -1,4 +1,5 @@
 import * as React from "react";
+import { StatusChip, type ChipTone } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -31,42 +32,14 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   refunded: "Refunded",
 };
 
-const STATUS_COLORS: Record<OrderStatus, { bg: string; border: string; text: string }> = {
-  pending: {
-    bg: "rgba(38,38,38,1)",
-    border: "rgba(64,64,64,1)",
-    text: "#9FBDBD",
-  },
-  paid: {
-    bg: "rgba(56,189,248,0.15)",
-    border: "rgba(56,189,248,0.4)",
-    text: "#7dd3fc",
-  },
-  processing: {
-    bg: "rgba(56,189,248,0.15)",
-    border: "rgba(56,189,248,0.4)",
-    text: "#7dd3fc",
-  },
-  shipped: {
-    bg: "rgba(245,158,11,0.15)",
-    border: "rgba(245,158,11,0.4)",
-    text: "#fcd34d",
-  },
-  delivered: {
-    bg: "rgba(56,189,248,0.15)",
-    border: "rgba(56,189,248,0.4)",
-    text: "#7dd3fc",
-  },
-  cancelled: {
-    bg: "rgba(239,68,68,0.15)",
-    border: "rgba(239,68,68,0.4)",
-    text: "#fca5a5",
-  },
-  refunded: {
-    bg: "rgba(38,38,38,1)",
-    border: "rgba(64,64,64,1)",
-    text: "#9FBDBD",
-  },
+const STATUS_TONE: Record<OrderStatus, ChipTone> = {
+  pending: "neutral",
+  paid: "positive",
+  processing: "neutral",
+  shipped: "neutral",
+  delivered: "positive",
+  cancelled: "danger",
+  refunded: "neutral",
 };
 
 function readLocalOrder(id: string): Order | null {
@@ -79,17 +52,7 @@ interface StatusBadgeProps {
 }
 
 function StatusBadge({ status }: StatusBadgeProps) {
-  const c = STATUS_COLORS[status];
-  return (
-    <Badge
-      className="border"
-      style={{ borderColor: c.border, backgroundColor: c.bg }}
-    >
-      <Text className="text-xs font-semibold" style={{ color: c.text }}>
-        {STATUS_LABEL[status]}
-      </Text>
-    </Badge>
-  );
+  return <StatusChip tone={STATUS_TONE[status]}>{STATUS_LABEL[status]}</StatusChip>;
 }
 
 interface OrderViewProps {
@@ -222,18 +185,9 @@ export function OrderView({ id }: OrderViewProps) {
                 <View
                   key={s.key}
                   className={cn(
-                    "rounded-xl border p-3",
-                    active
-                      ? "bg-brand/5"
-                      : "border-border bg-background",
+                    "rounded-xl p-3",
+                    active ? "bg-muted" : "bg-background",
                   )}
-                  style={
-                    active
-                      ? {
-                          borderColor: "rgba(70,227,206,0.4)",
-                        }
-                      : undefined
-                  }
                 >
                   <View className="flex-row items-center gap-3">
                     <View
@@ -305,6 +259,14 @@ export function OrderView({ id }: OrderViewProps) {
                 {formatNgn(order.subtotalNgn)}
               </Text>
             </View>
+            {order.discountNgn ? (
+              <View className="flex-row items-center justify-between">
+                <Text className="text-sm text-muted-foreground">Discount</Text>
+                <Text className="text-sm text-foreground">
+                  -{formatNgn(order.discountNgn)}
+                </Text>
+              </View>
+            ) : null}
             <View className="flex-row items-center justify-between">
               <Text className="text-sm text-muted-foreground">Shipping</Text>
               <Text className="text-sm text-foreground">

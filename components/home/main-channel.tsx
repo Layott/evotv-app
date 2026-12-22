@@ -1,13 +1,14 @@
 import * as React from "react";
 import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Eye, Lock, Play } from "@/components/icons";
+import { Lock, Play } from "@/components/icons";
 
 import type { MainChannelResponse } from "@/lib/api/channel";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { PressableScale } from "@/components/common/pressable-scale";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tokens, useTokens } from "@/lib/theme/tokens";
+import { LiveBadge } from "@/components/common/live-dot";
 
 /**
  * The flagship channel, pinned to the top of home.
@@ -39,20 +40,6 @@ function formatViewers(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
   return String(n);
-}
-
-function LiveBadge() {
-  return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{ backgroundColor: "rgba(239,68,68,0.12)" }}
-    >
-      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#ef4444" }} />
-      <Text style={{ fontSize: 10, fontWeight: "600", letterSpacing: 1, color: "#fca5a5" }}>
-        LIVE
-      </Text>
-    </View>
-  );
 }
 
 export function MainChannel({ data, loading }: Props) {
@@ -90,7 +77,7 @@ export function MainChannel({ data, loading }: Props) {
             <View className="absolute inset-0 items-center justify-center">
               <View
                 className="h-14 w-14 items-center justify-center rounded-full"
-                style={{ backgroundColor: "rgba(5,25,27,0.72)" }}
+                style={{ backgroundColor: "#05191B" }}
               >
                 {channel.requiresAuth ? (
                   <Lock color={palette.fg} size={22} />
@@ -99,29 +86,23 @@ export function MainChannel({ data, loading }: Props) {
                 )}
               </View>
             </View>
-            <View className="absolute left-3 top-3 flex-row items-center gap-2">
-              {channel.isLive ? <LiveBadge /> : null}
-              {channel.isLive && (channel.viewerCount ?? 0) > 0 ? (
-                <View
-                  className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-                  style={{ backgroundColor: "rgba(5,25,27,0.72)" }}
-                >
-                  <Eye color={palette.muted} size={11} />
-                  <Text style={{ fontSize: 10, color: palette.muted }}>
-                    {formatViewers(channel.viewerCount ?? 0)}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
           </View>
 
           <View className="gap-1 p-4">
-            <Text
-              numberOfLines={1}
-              style={{ fontSize: 18, fontWeight: "700", color: palette.fg }}
-            >
-              {channel.title}
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <Text
+                numberOfLines={1}
+                style={{ flexShrink: 1, fontSize: 18, fontWeight: "700", color: palette.fg }}
+              >
+                {channel.title}
+              </Text>
+              {channel.isLive ? <LiveBadge /> : null}
+              {channel.isLive && (channel.viewerCount ?? 0) > 0 ? (
+                <Text style={{ fontSize: 11, color: palette.muted }}>
+                  {formatViewers(channel.viewerCount ?? 0)} watching
+                </Text>
+              ) : null}
+            </View>
 
             {/* On air: what is playing. Off air: when it comes back. Never a
                 bare "offline", which tells a viewer nothing they can act on. */}

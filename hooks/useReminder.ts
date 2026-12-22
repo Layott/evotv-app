@@ -6,7 +6,9 @@ import {
   createReminder,
   deleteReminder,
   listReminders,
+  type EpgReminder,
 } from "@/lib/api/reminders";
+import { toast } from "sonner-native";
 
 const LOCAL_LEAD_MIN = 15;
 const SERVER_LEAD_MIN = 60;
@@ -45,21 +47,37 @@ export function useReminder(
     return remindersQ.data.some((r) => r.targetId === targetId);
   }, [remindersQ.data, targetId]);
 
+  // The bell flips at once; the server is told after and a refusal flips it back.
+  const flip = async (on: boolean) => {
+    await queryClient.cancelQueries({ queryKey: ["reminders"] });
+    const before = queryClient.getQueryData<EpgReminder[]>(["reminders"]);
+    const rest = (before ?? []).filter((r) => r.targetId !== targetId);
+    queryClient.setQueryData(
+      ["reminders"],
+      on ? [...rest, { targetId, airsAt, leadMin: SERVER_LEAD_MIN } as EpgReminder] : rest,
+    );
+    return { before };
+  };
+  const undo = (context?: { before?: EpgReminder[] }) => {
+    queryClient.setQueryData(["reminders"], context?.before);
+    toast.error("Could not update the reminder. Try again.");
+  };
+
   const createMut = useMutation({
     mutationFn: () =>
       createReminder({ targetId, airsAt, leadMin: SERVER_LEAD_MIN }),
-    onSuccess: async () => {
-      await scheduleLocalNotification(targetId, airsAt);
-      queryClient.invalidateQueries({ queryKey: ["reminders"] });
-    },
+    onMutate: () => flip(true),
+    onSuccess: () => scheduleLocalNotification(targetId, airsAt),
+    onError: (_err, _vars, context) => undo(context),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["reminders"] }),
   });
 
   const deleteMut = useMutation({
     mutationFn: () => deleteReminder(targetId),
-    onSuccess: async () => {
-      await cancelLocalNotification(targetId);
-      queryClient.invalidateQueries({ queryKey: ["reminders"] });
-    },
+    onMutate: () => flip(false),
+    onSuccess: () => cancelLocalNotification(targetId),
+    onError: (_err, _vars, context) => undo(context),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["reminders"] }),
   });
 
   const toggle = React.useCallback(() => {

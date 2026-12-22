@@ -1,9 +1,10 @@
 import * as React from "react";
+import { useEntitlements } from "@/hooks/useEntitlements";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { ShieldCheck } from "@/components/icons";
+import { BadgeCheck, Check, ShieldCheck } from "@/components/icons";
 import { toast } from "sonner-native";
 
 import { Button } from "@/components/ui/button";
@@ -26,9 +27,13 @@ import {
   type CartLine,
 } from "@/components/shop/cart-store";
 import { syncRemove } from "@/lib/storage/persist";
+import { DiscountField } from "@/components/shop/discount-field";
+import { useCartQuote } from "@/components/shop/use-cart-quote";
 import { getProductById } from "@/lib/api/products";
 import { createOrder } from "@/lib/api/orders";
 import { initPlanCheckout } from "@/lib/api/payments";
+import { getPlanState, isOnSale, listTiers } from "@/lib/api/subs";
+import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api/_client";
 import * as WebBrowser from "expo-web-browser";
 import { formatNgn } from "@/components/profile/ngn";
@@ -74,9 +79,6 @@ const NG_STATES = [
   "FCT Abuja",
 ];
 
-const SHIPPING_FEE = 2500;
-const FREE_SHIPPING_MIN = 50_000;
-
 interface ResolvedLine extends CartLine {
   product: Product;
   unit: number;
@@ -99,14 +101,33 @@ const PHONE_REGEX = /^\+234[0-9\s-]{7,}$/;
 export default function CheckoutScreen() {
   const palette = useTokens();
   const router = useRouter();
+  const { includedPlans } = useEntitlements();
   const { user } = useAuth();
   const params = useLocalSearchParams<{ plan?: string }>();
-  const isSubscription = params.plan === "premium";
+  const isSubscription = !!params.plan;
+  // The plan and its price come from the server's ladder; a plan that is not on
+  // sale gets no pay button.
+  const tiersQ = useQuery({
+    queryKey: ["tiers"],
+    queryFn: () => listTiers(),
+    enabled: isSubscription,
+  });
+  const planTier = tiersQ.data?.find((t) => t.id === params.plan && isOnSale(t));
+  // What this payment changes about a plan they already hold, in the server's
+  // words. An older server sends none.
+  const planQ = useQuery({
+    queryKey: ["plan-change", params.plan],
+    queryFn: () => getPlanState(params.plan),
+    enabled: isSubscription && !!user,
+  });
+  const change = planQ.data?.change;
 
   const [lines, setLines] = React.useState<CartLine[]>([]);
   const [products, setProducts] = React.useState<Record<string, Product>>({});
   const [loading, setLoading] = React.useState(true);
   const [processing, setProcessing] = React.useState(false);
+  // Ticked to start with (owner, 22 December 2026).
+  const [autoRenew, setAutoRenew] = React.useState(true);
 
   const [fields, setFields] = React.useState<ShippingFields>({
     fullName: user?.displayName ?? "",
@@ -159,14 +180,14 @@ export default function CheckoutScreen() {
     })
     .filter((r): r is ResolvedLine => r !== null);
 
-  const cartSubtotal = resolved.reduce((s, r) => s + r.subtotal, 0);
-  const subtotal = isSubscription ? 4_500 : cartSubtotal;
-  const shipping = isSubscription
-    ? 0
-    : cartSubtotal >= FREE_SHIPPING_MIN
-      ? 0
-      : SHIPPING_FEE;
-  const total = subtotal + shipping;
+  const cart = useCartQuote(isSubscription ? [] : resolved);
+  const { quote } = cart;
+  const subtotal = isSubscription ? (planTier?.priceNgn ?? 0) : quote?.subtotalNgn;
+  const shipping = isSubscription ? 0 : quote?.shippingNgn;
+  const total = isSubscription ? subtotal : quote?.totalNgn;
+  const money = (value: number | undefined) => (value === undefined ? "..." : formatNgn(value));
+  // Reused while the same order is being retried, new as soon as it changes.
+  const attempt = React.useRef({ body: "", key: "" });
 
   function validate(): boolean {
     if (isSubscription) return true;
@@ -195,8 +216,13 @@ export default function CheckoutScreen() {
     // bumps the user's role to `premium` once the provider callback
     // lands.
     if (isSubscription) {
+      if (!planTier) return;
       try {
-        const res = await initPlanCheckout({ plan: "premium" });
+        const res = await initPlanCheckout({
+          plan: planTier.id,
+          // No box on screen (an older backend) means no monthly charge.
+          autoRenew: Boolean(planTier.renewal) && autoRenew,
+        });
         if (res.redirectUrl) {
           try {
             await WebBrowser.openBrowserAsync(res.redirectUrl);
@@ -205,16 +231,23 @@ export default function CheckoutScreen() {
           }
         }
         setProcessing(false);
-        toast.success("Premium upgrade started");
+        toast.success(`${planTier.name} upgrade started`);
         router.replace("/(public)/home");
       } catch (err) {
         setProcessing(false);
         if (err instanceof ApiError) {
-          const body = err.body as { error?: string } | null;
-          if (err.status === 401) {
+          const body = err.body as { error?: string; code?: string } | null;
+          const body409 = err.body as { message?: string } | null;
+          if (body?.code === "TIER_NOT_ON_SALE") {
+            toast.error("That plan is not available right now.");
+          } else if (err.status === 401) {
             toast.error("Sign in again to upgrade");
-          } else if (err.status === 409) {
-            toast.error("You already have an active subscription");
+          } else if (body?.code === "ALREADY_RENEWING" || body?.code === "CHECKOUT_PENDING") {
+            toast.error(body409?.message ?? "You already renew every month. See Billing.");
+          } else if (body?.code === "RENEWAL_STOP_FAILED") {
+            toast.error("We could not reach Paystack. Nothing was charged.");
+          } else if (body?.code === "PAYMENT_UNAVAILABLE") {
+            toast.error("We could not reach Paystack. Nothing was charged.");
           } else if (err.status === 422) {
             toast.error(body?.error ?? "Invalid plan");
           } else {
@@ -229,7 +262,8 @@ export default function CheckoutScreen() {
 
     // Real /api/orders flow for product cart.
     try {
-      const res = await createOrder({
+      const order = {
+        discountCode: quote?.discountCode ?? undefined,
         items: resolved.map((r) => ({
           productId: r.product.id,
           variantId: r.variantId,
@@ -244,7 +278,15 @@ export default function CheckoutScreen() {
           state: fields.state,
           country: fields.country || "Nigeria",
         },
-      });
+      };
+      const body = JSON.stringify(order);
+      if (attempt.current.body !== body) {
+        attempt.current = {
+          body,
+          key: `app-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
+        };
+      }
+      const res = await createOrder({ ...order, idempotencyKey: attempt.current.key });
 
       // Cart is consumed once the order row is created, regardless of
       // payment outcome. If payment fails the user can pay from
@@ -271,7 +313,13 @@ export default function CheckoutScreen() {
       setProcessing(false);
       if (err instanceof ApiError) {
         const body = err.body as { error?: string; code?: string } | null;
-        if (err.status === 409 && body?.code === "out_of_stock") {
+        if (body?.code?.startsWith("CODE_") || body?.code === "RATE_LIMITED") {
+          // The server's own sentence says what is wrong with the code.
+          toast.error(err.message);
+          cart.retry();
+        } else if (body?.code === "PAYMENT_UNAVAILABLE") {
+          toast.error(err.message);
+        } else if (err.status === 409 && body?.code === "out_of_stock") {
           toast.error("One of your items just sold out");
         } else if (err.status === 422) {
           toast.error(body?.error ?? "Invalid order");
@@ -297,6 +345,56 @@ export default function CheckoutScreen() {
     );
   }
 
+  // Staff and comped accounts are never asked to pay for what they have.
+  if (isSubscription && planTier && includedPlans.includes(planTier.id)) {
+    return (
+      <>
+        <Stack.Screen options={{ title: "Checkout" }} />
+        <View className="flex-1 items-center justify-center bg-background px-4">
+          <Text className="text-center text-xl font-bold text-foreground">
+            Your account already includes {planTier.name}
+          </Text>
+          <Button
+            onPress={() => router.replace("/")}
+            className="mt-5 h-12 bg-brand"
+            textClassName="text-black"
+          >
+            Back to home
+          </Button>
+        </View>
+      </>
+    );
+  }
+
+  // A link to a plan that is not sold must not offer a pay button.
+  if (isSubscription && !planTier) {
+    return (
+      <>
+        <Stack.Screen options={{ title: "Checkout" }} />
+        <View className="flex-1 items-center justify-center bg-background px-4">
+          {tiersQ.isPending ? (
+            <Spinner size="large" />
+          ) : (
+            <>
+              <Text className="text-center text-xl font-bold text-foreground">
+                {tiersQ.isError
+                  ? "Plans are not loading"
+                  : "That plan is not available right now"}
+              </Text>
+              <Button
+                onPress={() => router.replace("/(public)/upgrade")}
+                className="mt-5 h-12 bg-brand"
+                textClassName="text-black"
+              >
+                See Premium
+              </Button>
+            </>
+          )}
+        </View>
+      </>
+    );
+  }
+
   if (!isSubscription && resolved.length === 0) {
     return (
       <>
@@ -310,7 +408,7 @@ export default function CheckoutScreen() {
           </Text>
           <Button
             onPress={() => router.replace("/(public)/shop")}
-            className="mt-5 bg-brand"
+            className="mt-5 h-12 bg-brand"
             textClassName="text-black"
           >
             Go to shop
@@ -323,7 +421,7 @@ export default function CheckoutScreen() {
   return (
     <>
       <Stack.Screen
-        options={{ title: isSubscription ? "Confirm Premium" : "Checkout" }}
+        options={{ title: planTier ? `Confirm ${planTier.name}` : "Checkout" }}
       />
       <ScrollView
         className="flex-1 bg-background"
@@ -332,7 +430,7 @@ export default function CheckoutScreen() {
       >
         <View className="px-4 pt-5">
           <Text className="text-2xl font-bold text-foreground">
-            {isSubscription ? "Confirm Premium" : "Checkout"}
+            {planTier ? `Confirm ${planTier.name}` : "Checkout"}
           </Text>
         </View>
 
@@ -346,21 +444,21 @@ export default function CheckoutScreen() {
               {isSubscription ? (
                 <View className="flex-row items-center gap-3 py-3">
                   <View
-                    className="h-14 w-14 items-center justify-center overflow-hidden rounded-lg"
-                    style={{ backgroundColor: "rgba(245,158,11,0.2)" }}
-                  >
-                    <Text style={{ color: "#fbbf24", fontSize: 20 }}>★</Text>
+                    className="h-14 w-14 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                    <BadgeCheck size={24} color={palette.brand} />
                   </View>
                   <View className="flex-1">
                     <Text className="text-sm font-semibold text-foreground">
-                      EVO TV Premium
+                      EVO TV {planTier?.name}
                     </Text>
                     <Text className="text-xs text-muted-foreground">
-                      Billed monthly
+                      {autoRenew && planTier?.renewal
+                        ? "Renews every month"
+                        : `One payment for ${planTier?.periodDays} days`}
                     </Text>
                   </View>
                   <Text className="text-sm font-semibold text-foreground">
-                    {formatNgn(4500)}
+                    {money(subtotal)}
                   </Text>
                 </View>
               ) : (
@@ -401,9 +499,17 @@ export default function CheckoutScreen() {
               <View className="flex-row items-center justify-between">
                 <Text className="text-sm text-muted-foreground">Subtotal</Text>
                 <Text className="text-sm text-foreground">
-                  {formatNgn(subtotal)}
+                  {money(subtotal)}
                 </Text>
               </View>
+              {!isSubscription && quote?.discountNgn ? (
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-sm text-muted-foreground">Discount</Text>
+                  <Text className="text-sm" style={{ color: palette.brand }}>
+                    -{formatNgn(quote.discountNgn)}
+                  </Text>
+                </View>
+              ) : null}
               {!isSubscription ? (
                 <View className="flex-row items-center justify-between">
                   <Text className="text-sm text-muted-foreground">Shipping</Text>
@@ -411,7 +517,7 @@ export default function CheckoutScreen() {
                     {shipping === 0 ? (
                       <Text style={{ color: palette.brand }}>Free</Text>
                     ) : (
-                      formatNgn(shipping)
+                      money(shipping)
                     )}
                   </Text>
                 </View>
@@ -421,12 +527,41 @@ export default function CheckoutScreen() {
                   Total
                 </Text>
                 <Text className="text-base font-bold text-foreground">
-                  {formatNgn(total)}
+                  {money(total)}
                 </Text>
               </View>
             </View>
+            {!isSubscription ? <DiscountField cart={cart} /> : null}
           </View>
         </View>
+
+        {isSubscription && planTier?.renewal ? (
+          <View className="mt-4 px-4">
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: autoRenew }}
+              accessibilityLabel={planTier.renewal.label}
+              onPress={() => setAutoRenew((v) => !v)}
+              className="min-h-11 flex-row items-start gap-3 rounded-2xl bg-card p-5"
+            >
+              <View
+                className={`h-6 w-6 items-center justify-center rounded-md ${
+                  autoRenew ? "bg-brand" : "bg-muted"
+                }`}
+              >
+                {autoRenew ? <Check size={16} color="#000000" /> : null}
+              </View>
+              <View className="flex-1">
+                <Text className="text-sm font-semibold text-foreground">
+                  {planTier.renewal.label}
+                </Text>
+                <Text className="text-xs leading-5 text-muted-foreground">
+                  {autoRenew ? planTier.renewal.onNote : planTier.renewal.offNote}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        ) : null}
 
         {/* Shipping (cart only) */}
         {!isSubscription ? (
@@ -551,7 +686,7 @@ export default function CheckoutScreen() {
               <View className="flex-row items-center gap-3">
                 <View
                   className="h-9 w-9 items-center justify-center rounded-lg"
-                  style={{ backgroundColor: "rgba(0,195,247,0.15)" }}
+                  style={{ backgroundColor: "#011B33" }}
                 >
                   <Text
                     className="text-base font-extrabold"
@@ -565,22 +700,42 @@ export default function CheckoutScreen() {
                     Pay with Paystack
                   </Text>
                   <Text className="text-xs text-muted-foreground">
-                    Cards, bank transfer, USSD, Opay.
+                    {isSubscription && autoRenew && planTier?.renewal
+                      ? "Card only."
+                      : "Cards, bank transfer, USSD, Opay."}
                   </Text>
                 </View>
               </View>
             </View>
 
+            {isSubscription && change?.sentence ? (
+              <View className="mt-3 gap-1">
+                <Text className="text-sm leading-5 text-foreground">{change.sentence}</Text>
+                {change.allowed ? null : (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={() => router.push("/(authed)/settings/billing" as never)}
+                    className="min-h-11 justify-center active:opacity-70"
+                  >
+                    <Text className="text-sm font-semibold text-brand">Open Billing</Text>
+                  </Pressable>
+                )}
+              </View>
+            ) : null}
+
             <View className="mt-4 gap-2">
               <Button
                 onPress={finishOrder}
-                disabled={processing}
-                className="bg-brand"
+                disabled={
+                  processing ||
+                  (isSubscription ? change?.allowed === false : !quote || cart.checking)
+                }
+                className="h-12 bg-brand"
                 textClassName="text-black"
               >
                 {processing
                   ? "Processing..."
-                  : `Pay ${formatNgn(total)} with Paystack`}
+                  : `Pay ${money(total)} with Paystack`}
               </Button>
             </View>
 

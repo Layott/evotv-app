@@ -1,10 +1,10 @@
 import * as React from "react";
+import { StatusChip } from "@/components/common/status-chip";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import type { Product } from "@/lib/types";
-import { Badge } from "@/components/ui/badge";
 import { ImageWithFallback } from "@/components/common/image-with-fallback";
 import { Price } from "@/components/ui/price";
 
@@ -41,29 +41,6 @@ export function ProductCard({ product }: { product: Product }) {
           fallbackLabel={product.name}
           tintSeed={product.id}
         />
-        <View className="absolute left-2 top-2">
-          <Badge
-            className="border-border bg-background"
-            textClassName="capitalize text-foreground"
-          >
-            {product.category}
-          </Badge>
-        </View>
-        {product.featured ? (
-          <View className="absolute right-2 top-2">
-            <Badge
-              style={{
-                borderColor: "rgba(245,158,11,0.4)",
-                backgroundColor: "rgba(245,158,11,0.2)",
-              }}
-              textClassName="text-xs"
-            >
-              <Text style={{ fontSize: 10, color: "#fcd34d", fontWeight: "600" }}>
-                Featured
-              </Text>
-            </Badge>
-          </View>
-        ) : null}
       </View>
       <View className="flex-1 p-3">
         <Text
@@ -72,6 +49,10 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {product.name}
         </Text>
+        <View className="mt-2 flex-row flex-wrap gap-1.5">
+          <StatusChip className="capitalize">{product.category}</StatusChip>
+          {product.featured ? <StatusChip tone="positive">Featured</StatusChip> : null}
+        </View>
         <Price
           ngn={product.priceNgn}
           style={{

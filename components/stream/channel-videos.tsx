@@ -57,14 +57,12 @@ function Row({ vods }: { vods: Vod[] }) {
             {v.thumbnailUrl ? (
               <Image source={{ uri: v.thumbnailUrl }} className="h-full w-full" resizeMode="cover" />
             ) : null}
-            <View className="absolute bottom-1.5 right-1.5 rounded bg-black/80 px-1.5 py-0.5">
-              <Text className="font-mono text-[11px] text-white">{duration(v.durationSec)}</Text>
-            </View>
           </View>
           <Text className="mt-2 text-sm font-medium text-foreground" numberOfLines={2}>
             {v.title}
           </Text>
           <Text className="mt-0.5 text-xs text-muted-foreground">{aired(v.publishedAt)}</Text>
+          <Text className="font-mono text-xs text-muted-foreground">{duration(v.durationSec)}</Text>
         </Pressable>
       ))}
     </ScrollView>

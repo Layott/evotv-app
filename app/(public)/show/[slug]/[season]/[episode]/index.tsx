@@ -7,6 +7,8 @@ import { ArrowLeft, ChevronRight, Forward } from "@/components/icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { BuyAccess, LockedForSale } from "@/components/access/BuyAccess";
 import { LockedVideo } from "@/components/stream/locked-video";
 import {
   getEpisodeProgress,
@@ -15,9 +17,9 @@ import {
   setEpisodeProgress,
 } from "@/lib/api/shows";
 import { useAuth } from "@/components/providers";
+import { WatchTogether } from "@/components/parties/watch-together";
 
 const BRAND = "#46E3CE";
-const BRAND_RGBA = (a: number) => `rgba(70,227,206,${a})`;
 
 function formatRuntime(sec: number): string {
   const m = Math.floor(sec / 60);
@@ -152,10 +154,14 @@ export default function EpisodePlayerScreen() {
       <View className="flex-1 bg-background">
         {/* PLAYER */}
         <View className="relative bg-black">
-          {episode.hlsUrl ? (
+          {episode.requiresPurchase && !episode.requiresAuth ? (
+            <LockedForSale />
+          ) : episode.hlsUrl ? (
             <HLSPlayer
               src={episode.hlsUrl}
               poster={episode.thumbnailUrl}
+              // Early access is a paid window, so it is treated as premium until the release date.
+              premium={(episode.isPremium ?? show.isPremium) || Date.parse(episode.releasedAt ?? "") > Date.now()}
               onProgress={onPlayerProgress}
               startAtSec={startAtSec}
               onEnded={onPlayerEnded}
@@ -183,7 +189,7 @@ export default function EpisodePlayerScreen() {
               onPress={() => setSkipDismissed(true)}
               className="absolute bottom-12 right-4 flex-row items-center gap-1.5 rounded-md px-3 py-2 active:opacity-80"
               style={{
-                backgroundColor: "rgba(0,0,0,0.7)",
+                backgroundColor: "#000000",
               }}
             >
               <Forward size={14} color={BRAND} />
@@ -197,8 +203,10 @@ export default function EpisodePlayerScreen() {
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
         >
           <View className="px-4 pt-4 gap-3">
+            {episode.paid ? <BuyAccess itemType="episode" itemId={episode.id} title={episode.title} /> : null}
             <Pressable
               onPress={() => router.push(`/show/${show.slug}` as never)}
               className="flex-row items-center gap-1.5"
@@ -223,6 +231,7 @@ export default function EpisodePlayerScreen() {
             <Text className="text-sm text-foreground/85">
               {episode.synopsis}
             </Text>
+            {episode.hlsUrl ? <WatchTogether targetType="episode" targetId={episode.id} /> : null}
           </View>
 
           {/* UP NEXT */}
@@ -267,6 +276,10 @@ export default function EpisodePlayerScreen() {
               </Pressable>
             </View>
           ) : null}
+
+          <View className="px-4 pt-8">
+            <ReviewsSection targetType="episode" targetId={episode.id} />
+          </View>
         </ScrollView>
       </View>
     </>

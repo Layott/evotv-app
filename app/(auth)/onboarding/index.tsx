@@ -3,6 +3,7 @@ import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Link, Stack, useRouter } from "expo-router";
+import { afterSignIn } from "@/lib/return-path";
 import {
   ArrowLeft,
   ArrowRight,
@@ -218,7 +219,7 @@ export default function OnboardingScreen() {
       toast.success("You're all set", {
         description: "Welcome to EVO TV.",
       });
-      router.replace("/(public)/home");
+      router.replace(afterSignIn());
     } finally {
       setSubmitting(false);
     }
@@ -493,7 +494,7 @@ function StepTeams({
             // Selection is a stronger fill, never a ring.
             className={cn(
               "flex-row items-center gap-3 rounded-lg p-3",
-              isSelected ? "bg-brand/25" : "bg-background",
+              isSelected ? "bg-muted" : "bg-background",
             )}
           >
             <View
@@ -602,6 +603,7 @@ function StepPreferences({
   onLanguageChange: (l: UserPrefs["language"]) => void;
   onQualityChange: (q: UserPrefs["playback"]["defaultQuality"]) => void;
 }) {
+  const palette = useTokens();
   return (
     <View className="gap-6">
       <View className="gap-2">
@@ -617,7 +619,7 @@ function StepPreferences({
                 accessibilityState={{ selected: active }}
                 className={cn(
                   "flex-1 items-center justify-center rounded-lg px-3 py-2.5",
-                  active ? "bg-brand/25" : "bg-background",
+                  active ? "bg-muted" : "bg-background",
                 )}
               >
                 <Text
@@ -673,7 +675,7 @@ function StepPreferences({
                 accessibilityState={{ selected: active }}
                 className={cn(
                   "flex-1 items-center justify-center rounded-lg py-2",
-                  active ? "bg-brand/25" : "bg-background",
+                  active ? "bg-muted" : "bg-background",
                 )}
               >
                 <Text
@@ -693,7 +695,7 @@ function StepPreferences({
       <View
         className="flex-row items-start gap-2 rounded-lg p-3"
         style={{
-          backgroundColor: "rgba(70,227,206,0.25)",
+          backgroundColor: palette.subtle,
         }}
       >
         <Checkbox

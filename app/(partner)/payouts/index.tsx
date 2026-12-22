@@ -16,13 +16,13 @@ function formatNgn(n: number): string {
 function statusClass(s: Payout["status"]): string {
   switch (s) {
     case "paid":
-      return "bg-emerald-500/15 text-emerald-300";
+      return "bg-brand-400 text-ink";
     case "approved":
-      return "bg-blue-500/15 text-blue-300";
+      return "bg-muted text-blue-300";
     case "failed":
-      return "bg-rose-500/15 text-rose-300";
+      return "bg-red-600 text-white";
     default:
-      return "bg-amber-500/15 text-amber-300";
+      return "bg-amber-400 text-ink";
   }
 }
 
@@ -53,8 +53,8 @@ export default function PayoutsScreen() {
               ))}
             </View>
           ) : payoutsQ.isError ? (
-            <View className="mt-5 rounded-xl bg-rose-500/20 bg-rose-500/5 p-4">
-              <Text className="text-sm text-rose-300">
+            <View className="mt-5 rounded-xl bg-red-600  p-4">
+              <Text className="text-sm text-white">
                 {(payoutsQ.error as Error)?.message ?? "Failed to load"}
               </Text>
             </View>

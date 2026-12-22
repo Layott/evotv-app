@@ -82,7 +82,7 @@ function Row({
       onPress={onPress}
       className={cn(
         "flex-row items-start gap-3 border-b border-border p-4 active:bg-muted/40",
-        unread ? "bg-brand/5" : "",
+        unread ? "bg-muted" : "",
       )}
     >
       <View className="relative">

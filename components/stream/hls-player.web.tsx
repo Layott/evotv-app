@@ -6,6 +6,7 @@ import { Play } from "@/components/icons";
 import Hls from "hls.js";
 
 import { cn } from "@/lib/utils";
+import type { PlayerControls } from "@/lib/player-controls";
 
 export interface HlsPlayerProps {
   src: string;
@@ -34,6 +35,10 @@ export interface HlsPlayerProps {
    * from the browser and are removed by not asking for them.
    */
   isLive?: boolean;
+  /** Hands the screen a way to read and move the player, for a watch party. */
+  onControls?: (controls: PlayerControls | null) => void;
+  /** A premium item: no casting, AirPlay, picture in picture or download. */
+  premium?: boolean;
 }
 
 export function HlsPlayer({
@@ -43,6 +48,7 @@ export function HlsPlayer({
   muted = true,
   controls = true,
   isLive = false,
+  premium = false,
   className,
   onLoad,
   onError,
@@ -50,6 +56,7 @@ export function HlsPlayer({
   progressIntervalMs = 15_000,
   startAtSec,
   onEnded,
+  onControls,
 }: HlsPlayerProps) {
   const palette = useTokens();
   const videoRef = React.useRef<HTMLVideoElement | null>(null);
@@ -57,6 +64,23 @@ export function HlsPlayer({
   const [errored, setErrored] = React.useState(false);
   // One-shot seek latch - never re-seek if user has manually scrubbed.
   const seekedRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!onControls) return;
+    const el = () => videoRef.current;
+    onControls({
+      ready: () => (el()?.readyState ?? 0) >= 3,
+      playing: () => Boolean(el() && !el()!.paused),
+      position: () => el()?.currentTime ?? 0,
+      duration: () => el()?.duration ?? 0,
+      seek: (sec) => {
+        if (el()) el()!.currentTime = sec;
+      },
+      play: () => void el()?.play().catch(() => {}),
+      pause: () => el()?.pause(),
+    });
+    return () => onControls(null);
+  }, [onControls]);
 
   React.useEffect(() => {
     const video = videoRef.current;
@@ -228,6 +252,9 @@ export function HlsPlayer({
       {React.createElement("video", {
         ref: videoRef,
         playsInline: true,
+        ...(premium
+          ? { disablePictureInPicture: true, disableRemotePlayback: true, "x-webkit-airplay": "deny" }
+          : {}),
         /*
          * Left as the browser's full control set, including the scrub bar.
          *
@@ -264,7 +291,7 @@ export function HlsPlayer({
               style={{
                 width: 64,
                 height: 64,
-                backgroundColor: "rgba(70,227,206,0.9)",
+                backgroundColor: "#46E3CE",
               }}
             >
               <Play size={28} color={palette.bg} />

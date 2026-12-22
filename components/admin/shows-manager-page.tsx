@@ -139,7 +139,7 @@ export function ShowsManagerPage() {
                     <StatusBadge tone={show.status === "airing" ? "emerald" : "neutral"}>
                       {show.status}
                     </StatusBadge>
-                    <StatusBadge tone={show.isPremium ? "amber" : "neutral"}>
+                    <StatusBadge tone={show.isPremium ? "neutral" : "neutral"}>
                       {show.isPremium ? "Paid" : "Free"}
                     </StatusBadge>
                   </View>
@@ -475,7 +475,7 @@ function ShowDetail({
                             {episode.hlsUrl ? "" : " · no video"}
                           </Text>
                         </View>
-                        <StatusBadge tone={episode.isPremium ? "amber" : "neutral"}>
+                        <StatusBadge tone={episode.isPremium ? "neutral" : "neutral"}>
                           {episode.isPremium ? "Paid" : "Free"}
                         </StatusBadge>
                       </Pressable>

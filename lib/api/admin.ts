@@ -254,6 +254,8 @@ export interface AdminSubscriptionRow {
   currentPeriodEnd: string;
   priceNgn: number;
   createdAt: string;
+  autoRenew?: boolean;
+  nextChargeAt?: string | null;
   userEmail: string;
   userName: string;
   userHandle: string | null;
@@ -528,4 +530,19 @@ export function reviewCreatorApplication(
       body: note ? { status, note } : { status },
     },
   );
+}
+
+/** One row of the server's role catalog (`GET /api/admin/roles`). */
+export interface RoleInfo {
+  value: Role;
+  label: string;
+  summary: string;
+  isStaff: boolean;
+  assignable: boolean;
+}
+
+/** The roles that exist. Screens ask this instead of listing them. */
+export async function listRoles(): Promise<RoleInfo[]> {
+  const res = await api<{ data: RoleInfo[] }>("/api/admin/roles");
+  return res.data;
 }

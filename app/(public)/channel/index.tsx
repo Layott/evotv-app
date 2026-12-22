@@ -8,6 +8,7 @@ import { Clock, Eye, Info, Radio } from "@/components/icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { getMainChannel, listLiveStreams } from "@/lib/api/streams";
 import { listTrendingClips } from "@/lib/api/vods";
 import { listEvents } from "@/lib/api/events";
@@ -94,6 +95,7 @@ export default function ChannelScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
       >
         {/* Hero */}
         <View
@@ -517,6 +519,12 @@ export default function ChannelScreen() {
             ))}
           </View>
         </View>
+
+        {channel ? (
+          <View className="mt-10">
+            <ReviewsSection targetType="stream" targetId={channel.id} />
+          </View>
+        ) : null}
 
         {/* Info */}
         <View

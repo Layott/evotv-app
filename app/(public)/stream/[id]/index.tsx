@@ -12,7 +12,7 @@ import {
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Eye, Lock, MessageSquare, Info, Play, Film } from "@/components/icons";
+import { ArrowLeft, Eye, Lock, MessageSquare, Info, Play, Film, Star } from "@/components/icons";
 import { format } from "date-fns";
 
 import { getStreamById, getStreamDvr } from "@/lib/api/streams";
@@ -34,6 +34,7 @@ import { LiveChat } from "@/components/stream/live-chat";
 import { ChannelOverlayHost } from "@/components/stream/channel-overlay-host";
 import { getMainChannel } from "@/lib/api/channel";
 import { ReportButton } from "@/components/common/report-button";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { useAuth } from "@/components/providers";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
 import type { Stream } from "@/lib/types";
@@ -437,7 +438,11 @@ export default function StreamScreen() {
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <View className="flex-1 bg-background flex-row">
-          <ScrollView className="flex-1" contentContainerClassName="pb-12">
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="pb-12"
+            keyboardShouldPersistTaps="handled"
+          >
             <View
               className="w-full mx-auto"
               style={{ maxWidth: 880 }}
@@ -448,6 +453,9 @@ export default function StreamScreen() {
               <View className="pt-5">{channelVideos}</View>
               <View className="px-4 pt-5">
                 <AboutContent stream={stream} />
+              </View>
+              <View className="px-4 pt-8">
+                <ReviewsSection targetType="stream" targetId={stream.id} />
               </View>
             </View>
           </ScrollView>
@@ -485,6 +493,10 @@ export default function StreamScreen() {
                 <Info color={palette.muted} size={14} />
                 <Text className="text-sm font-medium text-foreground">About</Text>
               </TabsTrigger>
+              <TabsTrigger value="reviews">
+                <Star color={palette.muted} size={14} />
+                <Text className="text-sm font-medium text-foreground">Reviews</Text>
+              </TabsTrigger>
             </TabsList>
           </View>
 
@@ -501,6 +513,16 @@ export default function StreamScreen() {
           <TabsContent value="about" className="mt-3">
             <ScrollView className="flex-1" contentContainerClassName="px-4 pb-8 gap-4">
               <AboutContent stream={stream} />
+            </ScrollView>
+          </TabsContent>
+
+          <TabsContent value="reviews" className="mt-3">
+            <ScrollView
+              className="flex-1"
+              contentContainerClassName="px-4 pb-8"
+              keyboardShouldPersistTaps="handled"
+            >
+              <ReviewsSection targetType="stream" targetId={stream.id} />
             </ScrollView>
           </TabsContent>
         </Tabs>

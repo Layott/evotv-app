@@ -8,6 +8,7 @@ import { Bell, BellOff, ListTree, Play } from "@/components/icons";
 import { EventHero } from "@/components/events/event-hero";
 import { CountdownTimer } from "@/components/events/countdown-timer";
 import { TeamRoster } from "@/components/events/team-roster";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import {
@@ -153,6 +154,7 @@ export default function EventDetailScreen() {
       <ScrollView
         className="flex-1 bg-background"
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        keyboardShouldPersistTaps="handled"
       >
         <EventHero event={event} game={gameQ.data} />
 
@@ -332,6 +334,10 @@ export default function EventDetailScreen() {
               ))}
             </View>
           )}
+        </View>
+
+        <View className="mt-8">
+          <ReviewsSection targetType="event" targetId={event.id} />
         </View>
       </ScrollView>
     </>

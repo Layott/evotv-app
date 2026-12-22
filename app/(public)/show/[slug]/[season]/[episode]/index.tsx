@@ -7,6 +7,7 @@ import { ArrowLeft, ChevronRight, Forward } from "@/components/icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { HLSPlayer } from "@/components/stream/hls-player";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import {
   getEpisodeProgress,
   getShowWithSeasonsBySlug,
@@ -185,6 +186,7 @@ export default function EpisodePlayerScreen() {
         <ScrollView
           className="flex-1"
           contentContainerStyle={{ paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
         >
           <View className="px-4 pt-4 gap-3">
             <Pressable
@@ -255,6 +257,10 @@ export default function EpisodePlayerScreen() {
               </Pressable>
             </View>
           ) : null}
+
+          <View className="px-4 pt-8">
+            <ReviewsSection targetType="episode" targetId={episode.id} />
+          </View>
         </ScrollView>
       </View>
     </>

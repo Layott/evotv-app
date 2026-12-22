@@ -37,6 +37,7 @@ import { ReportButton } from "@/components/common/report-button";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { useAuth } from "@/components/providers";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
+import { useCanMultiStream } from "@/hooks/useCanMultiStream";
 import type { Stream } from "@/lib/types";
 
 /** `HH:MM` on the device's clock, which is the channel's clock in Lagos. */
@@ -64,6 +65,7 @@ export default function StreamScreen() {
   const router = useRouter();
   const streamId = id ?? "";
   const { isFollowing, toggleFollow } = useAuth();
+  const canWatchSeveral = useCanMultiStream();
   const { width } = useWindowDimensions();
   const isWide = Platform.OS === "web" && width >= WIDE_BREAKPOINT;
 
@@ -381,6 +383,15 @@ export default function StreamScreen() {
       <Text className="text-base font-semibold text-foreground" numberOfLines={2}>
         {stream.title}
       </Text>
+      {canWatchSeveral && stream.isLive ? (
+        <Pressable
+          onPress={() => router.push(`/multi-stream?add=${encodeURIComponent(stream.id)}`)}
+          accessibilityRole="button"
+          className="h-11 items-center justify-center self-start rounded-md bg-secondary px-5 active:opacity-80"
+        >
+          <Text className="text-sm font-semibold text-foreground">Watch several</Text>
+        </Pressable>
+      ) : null}
       <View className="flex-row items-center gap-3">
         {typeof stream.viewerCount === "number" ? (
           <View className="flex-row items-center gap-1">

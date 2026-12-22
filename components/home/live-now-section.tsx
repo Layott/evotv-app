@@ -1,3 +1,4 @@
+import { useCanMultiStream } from "@/hooks/useCanMultiStream";
 import * as React from "react";
 import { useTokens } from "@/lib/theme/tokens";
 import { FlatList, Pressable, Text, View } from "react-native";
@@ -67,6 +68,7 @@ function SkeletonCard() {
 export function LiveNow({ streams, games, loading }: LiveNowProps) {
   const palette = useTokens();
   const router = useRouter();
+  const canWatchSeveral = useCanMultiStream();
   const gameMap = React.useMemo(
     () => new Map(games.map((g) => [g.id, g])),
     [games],
@@ -85,6 +87,16 @@ export function LiveNow({ streams, games, loading }: LiveNowProps) {
           </Text>
         </Pressable>
       </View>
+
+      {canWatchSeveral && streams.length > 0 ? (
+        <Pressable
+          onPress={() => router.push("/multi-stream")}
+          accessibilityRole="button"
+          className="mx-4 h-12 items-center justify-center rounded-md bg-brand active:opacity-80"
+        >
+          <Text className="text-sm font-semibold text-background">Watch several</Text>
+        </Pressable>
+      ) : null}
 
       {loading ? (
         <FlatList

@@ -20,7 +20,7 @@ import { listPlayers } from "@/lib/api/players";
 import { listLiveStreams } from "@/lib/api/streams";
 import { syncGet, syncSet } from "@/lib/storage/persist";
 import type { Team } from "@/lib/types";
-import { LiveDot } from "@/components/common/live-dot";
+import { LiveBadge } from "@/components/common/live-dot";
 
 const REMINDERS_KEY = "evotv_reminders_v1";
 
@@ -250,23 +250,8 @@ export default function EventDetailScreen() {
             ) : null}
             {event.status === "live" ? (
               <View className="gap-2">
-                <View
-                  className="self-start flex-row items-center gap-2 rounded-md px-2.5 py-1"
-                  style={{
-                    backgroundColor: "rgba(239,68,68,0.25)",
-                  }}
-                >
-                  <LiveDot size={8} />
-                  <Text
-                    style={{
-                      fontSize: 11,
-                      fontWeight: "600",
-                      letterSpacing: 1,
-                      color: "#fca5a5",
-                    }}
-                  >
-                    LIVE NOW
-                  </Text>
+                <View className="flex-row">
+                  <LiveBadge />
                 </View>
                 <Text className="text-sm text-muted-foreground">
                   Event in progress.

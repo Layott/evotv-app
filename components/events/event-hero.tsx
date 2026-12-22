@@ -102,9 +102,6 @@ export function EventHero({ event, game }: EventHeroProps) {
                 TIER {(event.tier ?? "").toUpperCase()}
               </Text>
             </View>
-            {event.status === "live" ? (
-              <LiveBadge label="LIVE NOW" />
-            ) : null}
             {event.status === "completed" ? (
               <View
                 className="rounded-md px-2 py-0.5"
@@ -129,6 +126,7 @@ export function EventHero({ event, game }: EventHeroProps) {
             {event.title}
           </Text>
           <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">
+            {event.status === "live" ? <LiveBadge /> : null}
             {game ? (
               <Text style={{ fontSize: 11, color: "#67e8f9" }}>{game.name}</Text>
             ) : null}

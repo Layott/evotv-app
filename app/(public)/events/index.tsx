@@ -94,11 +94,6 @@ function EventCard({
             {event.tier.toUpperCase()}
           </Text>
         </View>
-        {event.status === "live" ? (
-          <View className="absolute left-2 top-9">
-            <LiveBadge />
-          </View>
-        ) : null}
       </View>
       <View className="flex-1 gap-1 p-3">
         <Text
@@ -107,9 +102,12 @@ function EventCard({
         >
           {event.title}
         </Text>
-        {gameName ? (
-          <Text style={{ fontSize: 11, color: "#67e8f9" }}>{gameName}</Text>
-        ) : null}
+        <View className="flex-row items-center gap-1.5">
+          {event.status === "live" ? <LiveBadge /> : null}
+          {gameName ? (
+            <Text style={{ fontSize: 11, color: "#67e8f9" }}>{gameName}</Text>
+          ) : null}
+        </View>
         <View className="flex-row items-center gap-3">
           <View className="flex-row items-center gap-1">
             <Calendar size={11} color={palette.muted} />

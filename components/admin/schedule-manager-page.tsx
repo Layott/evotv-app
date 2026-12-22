@@ -63,6 +63,7 @@ import { PageHeader } from "./page-header";
 import { HowTo } from "./how-to";
 import { StatusBadge } from "./status-badge";
 import { timeAgo } from "./utils";
+import { LiveBadge } from "@/components/common/live-dot";
 
 const DEFAULT_STREAMER = "EVO TV Channel";
 const DEFAULT_DURATION = "60";
@@ -806,9 +807,7 @@ export function ScheduleManagerPage() {
                   </Text>
                 </View>
                 {stream.isLive ? (
-                  <StatusBadge tone="red" dot>
-                    LIVE
-                  </StatusBadge>
+                  <LiveBadge />
                 ) : null}
               </View>
               <Text
@@ -1621,9 +1620,7 @@ function KindBadge({ kind }: { kind: EpgRow["kind"] }) {
 function StateBadge({ state }: { state: EpgRow["state"] }) {
   if (state === "live") {
     return (
-      <StatusBadge tone="red" dot>
-        LIVE
-      </StatusBadge>
+      <LiveBadge />
     );
   }
   if (state === "scheduled") {

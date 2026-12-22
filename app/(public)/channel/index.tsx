@@ -12,7 +12,7 @@ import { getMainChannel, listLiveStreams } from "@/lib/api/streams";
 import { listTrendingClips } from "@/lib/api/vods";
 import { listEvents } from "@/lib/api/events";
 import { listScheduleForDay, type EpgRow } from "@/lib/api/schedule";
-import { LiveBadge, LiveDot } from "@/components/common/live-dot";
+import { LiveBadge } from "@/components/common/live-dot";
 
 function fmtViewers(n: number) {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
@@ -327,24 +327,6 @@ export default function ChannelScreen() {
                         }}
                         contentFit="cover"
                       />
-                      <View
-                        className="absolute left-2 top-2 flex-row items-center gap-1 rounded-md px-1.5 py-0.5"
-                        style={{
-                          backgroundColor: "rgba(239,68,68,0.25)",
-                        }}
-                      >
-                        <LiveDot size={4} />
-                        <Text
-                          style={{
-                            fontSize: 10,
-                            fontWeight: "600",
-                            letterSpacing: 1,
-                            color: "#fca5a5",
-                          }}
-                        >
-                          LIVE
-                        </Text>
-                      </View>
                       {typeof s.viewerCount === "number" ? (
                         <View
                           className="absolute right-2 top-2 rounded-md px-1.5 py-0.5"
@@ -365,9 +347,12 @@ export default function ChannelScreen() {
                       >
                         {s.title}
                       </Text>
-                      <Text style={{ fontSize: 11, color: palette.muted }}>
-                        {s.streamerName}
-                      </Text>
+                      <View className="mt-1 flex-row items-center gap-1.5">
+                        <Text style={{ fontSize: 11, color: palette.muted }}>
+                          {s.streamerName}
+                        </Text>
+                        <LiveBadge />
+                      </View>
                     </View>
                   </Pressable>
                 ))}

@@ -37,7 +37,7 @@ import { ReportButton } from "@/components/common/report-button";
 import { useAuth } from "@/components/providers";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
 import type { Stream } from "@/lib/types";
-import { LiveDot } from "@/components/common/live-dot";
+import { LiveBadge } from "@/components/common/live-dot";
 
 /** `HH:MM` on the device's clock, which is the channel's clock in Lagos. */
 function clock(iso: string): string {
@@ -341,14 +341,6 @@ export default function StreamScreen() {
           a full-screen card before the next one starts. Timings come from the
           dashboard, so the app and the site announce the same thing. */}
       {stream.isLive ? <ChannelOverlayHost nowNext={nowNext} /> : null}
-      {stream.isLive && !rewound ? (
-        <View className="absolute left-3 bottom-3 flex-row items-center gap-1.5 rounded bg-red-600/90 px-2 py-1">
-          <LiveDot color="#fff" />
-          <Text className="text-[11px] font-bold text-white">
-            Live
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 
@@ -382,6 +374,7 @@ export default function StreamScreen() {
         {stream.title}
       </Text>
       <View className="flex-row items-center gap-3">
+        {stream.isLive ? <LiveBadge /> : null}
         {typeof stream.viewerCount === "number" ? (
           <View className="flex-row items-center gap-1">
             <Eye color={palette.muted} size={14} />

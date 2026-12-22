@@ -212,11 +212,6 @@ function EpgCard({
             {pillar.label.toUpperCase()}
           </Text>
         </View>
-        {isLive ? (
-          <View className="absolute left-2 top-9">
-            <LiveBadge />
-          </View>
-        ) : null}
         {upNext ? (
           <View className="absolute left-2 top-9">
             <UpNextBadge />
@@ -233,6 +228,7 @@ function EpgCard({
           />
         ) : null}
         <View className="flex-row items-center gap-1 pr-7">
+          {isLive ? <LiveBadge /> : null}
           <Clock size={11} color={palette.muted} />
           <Text style={{ fontSize: 11, color: palette.muted, fontWeight: "500" }}>
             {formatTime(row.airsAt)}

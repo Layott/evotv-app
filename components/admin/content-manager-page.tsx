@@ -59,6 +59,7 @@ import { PageHeader } from "./page-header";
 import { HowTo } from "./how-to";
 import { StatusBadge } from "./status-badge";
 import { formatDate, formatNgn, formatNumber } from "./utils";
+import { LiveBadge } from "@/components/common/live-dot";
 
 type ContentTab = "games" | "teams" | "players" | "events";
 
@@ -372,12 +373,11 @@ export function ContentManagerPage() {
                           {row.format}
                         </Text>
                       </View>
-                      <StatusBadge
-                        tone={statusTone}
-                        dot={row.status === "live"}
-                      >
-                        {row.status}
-                      </StatusBadge>
+                      {row.status === "live" ? (
+                        <LiveBadge />
+                      ) : (
+                        <StatusBadge tone={statusTone}>{row.status}</StatusBadge>
+                      )}
                     </View>
                     <Text className="mt-1.5 text-xs text-muted-foreground">
                       {formatDate(row.startsAt)} · {formatNgn(row.prizePoolNgn)}

@@ -2,6 +2,7 @@ import * as React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import { Radio, RotateCcw, SkipBack } from "@/components/icons";
+import { LiveBadge } from "@/components/common/live-dot";
 
 /**
  * Live rewind controls under the player (22 December 2026: "Build it all"), the app twin of the website's bar.
@@ -83,9 +84,10 @@ export function RewindBar({
         {opening ? (
           <ActivityIndicator size="small" />
         ) : (
-          <Text className="text-xs text-muted-foreground">
-            <Text className="font-semibold text-red-400">Live</Text> · on air {clock(onAirSec)}
-          </Text>
+          <View className="flex-row items-center gap-2">
+            <LiveBadge />
+            <Text className="text-xs text-muted-foreground">on air {clock(onAirSec)}</Text>
+          </View>
         )}
       </View>
     </View>

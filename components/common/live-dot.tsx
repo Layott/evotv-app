@@ -56,16 +56,15 @@ export function LiveDot({
   );
 }
 
-/** The small "LIVE" chip used on cards and heroes. */
-export function LiveBadge({ label = "LIVE" }: { label?: string }) {
+/**
+ * The one "LIVE" label: a solid red fill with white text and no dot. It sits in
+ * the text row beside a name, never on top of a thumbnail or the player.
+ */
+export function LiveBadge() {
   return (
-    <View
-      className="flex-row items-center gap-1 rounded-md px-2 py-0.5"
-      style={{ backgroundColor: "rgba(239,68,68,0.25)" }}
-    >
-      <LiveDot />
-      <Text style={{ fontSize: 10, fontWeight: "600", letterSpacing: 1, color: "#fca5a5" }}>
-        {label}
+    <View className="rounded-md bg-live px-2 py-0.5">
+      <Text className="text-white" style={{ fontSize: 10, fontWeight: "500" }}>
+        LIVE
       </Text>
     </View>
   );

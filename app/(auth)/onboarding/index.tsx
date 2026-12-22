@@ -3,6 +3,7 @@ import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Link, Stack, useRouter } from "expo-router";
+import { afterSignIn } from "@/lib/return-path";
 import {
   ArrowLeft,
   ArrowRight,
@@ -218,7 +219,7 @@ export default function OnboardingScreen() {
       toast.success("You're all set", {
         description: "Welcome to EVO TV.",
       });
-      router.replace("/(public)/home");
+      router.replace(afterSignIn());
     } finally {
       setSubmitting(false);
     }

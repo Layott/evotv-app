@@ -41,6 +41,8 @@ export interface PartyRoom {
   };
   memberCount: number;
   maxMembers: number;
+  /** No seat can be had, idle ones included. */
+  full: boolean;
   viewer: { signedIn: boolean; isHost: boolean; isMember: boolean; removed: boolean };
   members: Array<{ userId: string; name: string; avatarUrl: string | null; isHost: boolean; here: boolean }>;
   sync: SyncState | null;
@@ -70,6 +72,10 @@ export type PartyFrame =
 
 /** The website, which is where an invite link opens. In production the API is `api.` in front of it. */
 const SITE_URL = BASE_URL.replace("//api.", "//").replace(/\/+$/, "");
+/** An invite token as the website makes them. Anything else in a link is not one and is never sent on (R85). */
+export const isInviteToken = (token: unknown): token is string =>
+  typeof token === "string" && /^[A-Za-z0-9_-]{16,64}$/.test(token);
+
 export const inviteLink = (token: string) => `${SITE_URL}/watch-parties/${token}`;
 
 async function data<T>(path: string, opts?: Parameters<typeof api>[1]): Promise<T> {

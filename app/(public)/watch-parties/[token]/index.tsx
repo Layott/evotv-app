@@ -14,12 +14,14 @@ import { usePartyEvents } from "@/hooks/usePartyEvents";
 import { useStreamHeartbeat } from "@/hooks/useStreamHeartbeat";
 import { useTokens } from "@/lib/theme/tokens";
 import { newerState } from "@/lib/parties-sync";
+import { clearReturnPath, setReturnPath } from "@/lib/return-path";
 import { ApiError } from "@/lib/api/_client";
 import {
   endRoom,
   getPartyMessages,
   getRoom,
   inviteLink,
+  isInviteToken,
   joinRoom,
   leaveRoom,
   LOCK_SENTENCE,
@@ -34,7 +36,9 @@ const say = (err: unknown) => toast.error(err instanceof Error ? err.message : "
 
 /** The watch party room, and what an invite shows before you are in it. */
 export default function WatchPartyScreen() {
-  const { token } = useLocalSearchParams<{ token: string }>();
+  const { token: linked } = useLocalSearchParams<{ token: string }>();
+  // A link can carry anything; only something shaped like an invite reaches the server.
+  const token = isInviteToken(linked) ? linked : null;
   const { user, isLoading } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -62,6 +66,12 @@ export default function WatchPartyScreen() {
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/(public)/home" as never));
   const data = room.data;
+  const missing = !token || (room.error instanceof ApiError && room.error.status === 404);
+
+  // Signed in and here: the invite has been followed.
+  React.useEffect(() => {
+    if (user) clearReturnPath();
+  }, [user, token]);
 
   return (
     <>
@@ -75,15 +85,13 @@ export default function WatchPartyScreen() {
             {data?.name ?? "Watch party"}
           </Text>
         </View>
-        {!data && room.isError ? (
+        {!data && (missing || room.isError) ? (
           <View className="gap-3 px-4 pt-6">
             <Text className="text-lg font-bold text-foreground">
-              {room.error instanceof ApiError && room.error.status === 404
-                ? "That watch party does not exist"
-                : "The party did not load"}
+              {missing ? "That watch party does not exist" : "The party did not load"}
             </Text>
-            <Button className="h-12" onPress={() => room.refetch()}>
-              Try again
+            <Button className="h-12" onPress={missing ? back : () => room.refetch()}>
+              {missing ? "Go back" : "Try again"}
             </Button>
           </View>
         ) : !data || joining ? (
@@ -93,7 +101,7 @@ export default function WatchPartyScreen() {
             <Skeleton className="h-6 w-1/2" />
           </View>
         ) : data.viewer.isMember ? (
-          <Room data={data} refetch={refetch} />
+          <Room key={data.token} data={data} refetch={refetch} />
         ) : (
           <Invite data={data} onJoin={join} />
         )}
@@ -110,7 +118,7 @@ function BackIcon() {
 function Invite({ data, onJoin }: { data: PartyRoom; onJoin: () => void }) {
   const router = useRouter();
   const { media, viewer } = data;
-  const full = data.memberCount >= data.maxMembers;
+  const { full } = data;
   const lock = media.locked && media.locked !== "sign_in" ? LOCK_SENTENCE[media.locked] : null;
   return (
     <View className="flex-1">
@@ -139,7 +147,13 @@ function Invite({ data, onJoin }: { data: PartyRoom; onJoin: () => void }) {
       {data.ended || viewer.removed ? null : (
         <View className="px-4 pb-8 pt-3">
           {!viewer.signedIn ? (
-            <Button className="h-12" onPress={() => router.push("/(auth)/login" as never)}>
+            <Button
+              className="h-12"
+              onPress={() => {
+                setReturnPath(`/watch-parties/${data.token}`);
+                router.push("/(auth)/login" as never);
+              }}
+            >
               Sign in to join
             </Button>
           ) : (
@@ -162,6 +176,8 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
     data.sync ? { state: data.sync, at: Date.now() } : null,
   );
   const [messages, setMessages] = React.useState<PartyMessage[] | null>(null);
+  const [chatFailed, setChatFailed] = React.useState(false);
+  const [sending, setSending] = React.useState<string | null>(null);
   const [text, setText] = React.useState("");
   const [confirming, setConfirming] = React.useState(false);
   const scroll = React.useRef<ScrollView>(null);
@@ -176,7 +192,12 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
     });
   }, []);
   const loadChat = React.useCallback(() => {
-    getPartyMessages(token).then(add).catch(say);
+    getPartyMessages(token)
+      .then((list) => {
+        setChatFailed(false);
+        add(list);
+      })
+      .catch(() => setChatFailed(true));
   }, [token, add]);
   React.useEffect(loadChat, [loadChat]);
 
@@ -213,6 +234,8 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
     }
     try {
       await (viewer.isHost ? endRoom(token) : leaveRoom(token));
+      // This screen stays mounted as a hidden tab, so it has to learn that it is out.
+      refetch();
       if (router.canGoBack()) router.back();
       else router.replace("/(public)/home" as never);
     } catch (err) {
@@ -222,13 +245,16 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
 
   const send = async () => {
     const body = text.trim();
-    if (!body) return;
+    if (!body || sending) return;
     setText("");
+    setSending(body);
     try {
       add([await sendPartyChat(token, body)]);
     } catch (err) {
       setText(body);
       say(err);
+    } finally {
+      setSending(null);
     }
   };
 
@@ -285,9 +311,13 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
       >
-        {messages === null ? (
+        {messages === null && chatFailed ? (
+          <Pressable onPress={loadChat} accessibilityRole="button" className="h-12 justify-center">
+            <Text className="text-sm font-semibold text-foreground">Chat did not load. Tap to try again.</Text>
+          </Pressable>
+        ) : messages === null ? (
           <Text className="text-sm text-muted-foreground">Loading chat</Text>
-        ) : messages.length === 0 ? (
+        ) : messages.length === 0 && !sending ? (
           <Text className="text-sm text-muted-foreground">Nobody has said anything yet.</Text>
         ) : (
           messages.map((m) => (
@@ -297,6 +327,7 @@ function Room({ data, refetch }: { data: PartyRoom; refetch: () => void }) {
             </Text>
           ))
         )}
+        {sending ? <Text className="pb-2 text-sm text-muted-foreground">{sending}</Text> : null}
       </ScrollView>
 
       <View className="gap-2 px-4 pb-6 pt-2">

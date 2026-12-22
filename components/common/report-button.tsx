@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { ApiError } from "@/lib/api/_client";
 import { useTokens } from "@/lib/theme/tokens";
 import {
@@ -84,7 +85,7 @@ export function ReportButton({
   const openModal = () => setOpen(true);
 
   return (
-    <>
+    <NeedsAccount>
       {trigger ? (
         trigger(openModal)
       ) : (
@@ -173,6 +174,6 @@ export function ReportButton({
           </Pressable>
         </Pressable>
       </Modal>
-    </>
+    </NeedsAccount>
   );
 }

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -169,7 +170,8 @@ export default function ChannelPublicPage() {
             </View>
           </View>
 
-          <Button
+          <NeedsAccount action="follow">
+            <Button
             className={cn(
               "mt-4 h-12",
               followedByMe ? "bg-muted" : "bg-brand",
@@ -185,6 +187,7 @@ export default function ChannelPublicPage() {
             />
             {followedByMe ? "Following" : "Follow"}
           </Button>
+          </NeedsAccount>
 
           {channel.description ? (
             <Text className="mt-4 text-sm text-neutral-300">

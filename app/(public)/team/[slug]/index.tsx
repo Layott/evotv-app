@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
@@ -220,7 +221,8 @@ export default function TeamDetailScreen() {
                 </View>
               </View>
             </View>
-            <Pressable
+            <NeedsAccount action="follow">
+              <Pressable
               onPress={onFollow}
               className="mt-4 h-12 self-start flex-row items-center gap-2 rounded-md px-4 active:opacity-80"
               style={{
@@ -244,6 +246,7 @@ export default function TeamDetailScreen() {
                 {following ? "Following" : "Follow"}
               </Text>
             </Pressable>
+            </NeedsAccount>
             </View>
           </View>
         </View>

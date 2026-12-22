@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import { Pressable, Share, Text, View } from "react-native";
 import { useVideoPlayer, VideoView } from "expo-video";
@@ -400,7 +401,8 @@ export default function ClipDetailScreen() {
                         {relTime(clip.createdAt)}
                       </Text>
                     </View>
-                    <Button
+                    <NeedsAccount action="follow">
+                      <Button
                       size="sm"
                       variant={followed ? "outline" : "default"}
                       className={followed ? "" : "bg-brand"}
@@ -409,6 +411,7 @@ export default function ClipDetailScreen() {
                     >
                       {followed ? "Following" : "Follow"}
                     </Button>
+                    </NeedsAccount>
                   </View>
                   <Text
                     className="text-sm text-white"

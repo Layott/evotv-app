@@ -1,4 +1,5 @@
 import * as React from "react";
+import { NeedsAccount } from "@/components/common/needs-account";
 import { useTokens } from "@/lib/theme/tokens";
 import {
   Image,
@@ -431,7 +432,8 @@ export default function StreamScreen() {
         <View className="flex-row items-center gap-2">
           {stream.isLive ? <WatchTogether targetType="stream" targetId={stream.id} /> : null}
           <ReportButton targetType="stream" targetId={stream.id} />
-          <Button
+          <NeedsAccount action="follow">
+            <Button
             variant={followed ? "outline" : "default"}
             size="sm"
             onPress={() => toggleFollow("streamer", stream.id)}
@@ -440,6 +442,7 @@ export default function StreamScreen() {
           >
             {followed ? "Following" : "Follow"}
           </Button>
+          </NeedsAccount>
         </View>
       </View>
     </View>

@@ -45,6 +45,17 @@ type Change =
 
 const PENDING_ID = "pending";
 
+/** What the server knew when it marked a review verified. */
+const VERIFIED_LABEL: Record<ReviewTargetType, string> = {
+  product: "Verified purchase",
+  plan: "Verified member",
+  show: "Watched it",
+  episode: "Watched it",
+  vod: "Watched it",
+  stream: "Watched it",
+  event: "Watched it",
+};
+
 /** What it takes to be allowed to write, in words. */
 function howToQualify(targetType: ReviewTargetType): string {
   if (targetType === "product") return "Reviews open once you have bought this.";
@@ -190,7 +201,15 @@ function TextAction({
   );
 }
 
-function ReviewRow({ review, canReport }: { review: Review; canReport: boolean }) {
+function ReviewRow({
+  review,
+  canReport,
+  verifiedLabel,
+}: {
+  review: Review;
+  canReport: boolean;
+  verifiedLabel: string;
+}) {
   const name = review.author.name || review.author.handle || "EVO TV member";
   return (
     <View className="gap-2">
@@ -209,7 +228,7 @@ function ReviewRow({ review, canReport }: { review: Review; canReport: boolean }
               {formatDateOnly(review.createdAt)}
             </Text>
             {review.verified ? (
-              <Text className="text-xs font-medium text-brand">Verified</Text>
+              <Text className="text-xs font-medium text-brand">{verifiedLabel}</Text>
             ) : null}
           </View>
         </View>
@@ -399,7 +418,11 @@ export function ReviewsSection({
               {mine.body ? (
                 <Text className="text-sm leading-5 text-foreground">{mine.body}</Text>
               ) : null}
-              {mine.id === PENDING_ID ? (
+              {mine.hidden ? (
+                <Text className="text-xs text-muted-foreground">
+                  A moderator has hidden this review, so it cannot be changed.
+                </Text>
+              ) : mine.id === PENDING_ID ? (
                 <Text className="text-xs text-muted-foreground">Posting</Text>
               ) : confirming ? (
                 <View className="flex-row items-center gap-5">
@@ -443,7 +466,12 @@ export function ReviewsSection({
           {others.length > 0 ? (
             <View className="gap-6 pt-2">
               {others.map((r) => (
-                <ReviewRow key={r.id} review={r} canReport={viewer.signedIn} />
+                <ReviewRow
+                  key={r.id}
+                  review={r}
+                  canReport={viewer.signedIn}
+                  verifiedLabel={VERIFIED_LABEL[targetType]}
+                />
               ))}
             </View>
           ) : null}

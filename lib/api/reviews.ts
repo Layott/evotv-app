@@ -39,7 +39,8 @@ export interface ReviewViewer {
   signedIn: boolean;
   canReview: boolean;
   reason?: string;
-  mine?: { id: string; rating: number; body: string } | null;
+  /** `hidden`: a moderator took it down, so it can no longer be changed. */
+  mine?: { id: string; rating: number; body: string; hidden?: boolean } | null;
 }
 
 export interface ReviewsPage {

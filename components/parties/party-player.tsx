@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import { HLSPlayer } from "@/components/stream/hls-player";
 import { Button } from "@/components/ui/button";
-import { correction, HOST_TICK_MS, type SyncState } from "@/lib/parties-sync";
+import { correction, hostQuiet, HOST_TICK_MS, type SyncState } from "@/lib/parties-sync";
 import type { PlayerControls } from "@/lib/player-controls";
 import { sendHostState, type PartyRoom } from "@/lib/api/watch-parties";
 
@@ -73,10 +73,13 @@ export function PartyPlayer({
       if (isHost) {
         if (!restored) {
           // Back to where the party was before telling anybody anything.
-          const at = receivedRef.current?.state.positionSec ?? 0;
+          const state = receivedRef.current?.state;
+          const at = state?.positionSec ?? 0;
           if (at > 1) player.seek(at);
+          // This player starts on its own: a party left paused stays paused until the host presses play.
+          if (state && !state.playing) player.pause();
           restored = true;
-          was = { ...now, position: at };
+          was = { playing: state?.playing ?? now.playing, position: at, at: now.at };
           return;
         }
         const expected = was.position + (was.playing ? (now.at - was.at) / 1000 : 0);
@@ -88,7 +91,14 @@ export function PartyPlayer({
         }
       } else {
         // Only ever paused by the party while the host is paused, so this one was the guest.
-        if (receivedRef.current?.state.playing && was.playing && !now.playing && now.position < player.duration() - 1) {
+        const heard = receivedRef.current;
+        if (
+          heard?.state.playing &&
+          !hostQuiet(now.at - heard.at) &&
+          was.playing &&
+          !now.playing &&
+          now.position < player.duration() - 1
+        ) {
           setDetached(true);
         }
         follow();

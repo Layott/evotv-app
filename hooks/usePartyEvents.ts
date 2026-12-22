@@ -26,8 +26,8 @@ export function usePartyEvents(token: string, enabled: boolean, onFrame: (frame:
       if (cancelled) return;
       source = new EventSource(partyEventsUrl(token), {
         headers: session ? { Authorization: `Bearer ${session}` } : {},
-        // The library's own reconnect is off: this one backs off.
-        pollingInterval: 0,
+        // The library reconnects after the server closes the feed cleanly, as it does on a deploy.
+        pollingInterval: 5000,
       });
       source.addEventListener("open", () => {
         backoff = 1000;
@@ -40,11 +40,19 @@ export function usePartyEvents(token: string, enabled: boolean, onFrame: (frame:
           /* a broken frame is skipped */
         }
       });
-      source.addEventListener("error", () => {
+      source.addEventListener("error", (event) => {
         if (cancelled) return;
-        source?.close();
-        timer = setTimeout(() => void connect(), backoff);
-        backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
+        const failed = source;
+        const status = "xhrStatus" in event ? event.xhrStatus : 0;
+        if (status >= 400 && status < 500) {
+          // Refused: removed, ended or signed out. Closed a tick later, or the library schedules another try.
+          setTimeout(() => failed?.close(), 0);
+        } else if (status < 200) {
+          // The network dropped, which the library does not retry.
+          failed?.close();
+          timer = setTimeout(() => void connect(), backoff);
+          backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
+        }
       });
     };
     void connect();

@@ -13,6 +13,9 @@ export const DRIFT_LIMIT_SEC = 2;
 export const HOST_TICK_MS = 5_000;
 export const MAX_EXTRAPOLATE_SEC = 30;
 
+/** Nothing heard from a playing host for too long. */
+export const hostQuiet = (elapsedMs: number) => elapsedMs > MAX_EXTRAPOLATE_SEC * 1000;
+
 export function newerState(current: SyncState | null, next: SyncState): SyncState {
   return current && next.seq <= current.seq ? current : next;
 }
@@ -28,11 +31,13 @@ export function correction(
   player: { positionSec: number; paused: boolean; durationSec: number },
 ): { seekTo?: number; play?: boolean; pause?: boolean } {
   let target = expectedPosition(state, elapsedMs);
+  // A host who has gone quiet has stopped: playing on would only seek the guest back, over and over.
+  const playing = state.playing && !hostQuiet(elapsedMs);
   const atEnd = player.durationSec > 0 && target >= player.durationSec - 0.5;
   if (atEnd) target = player.durationSec;
   const out: { seekTo?: number; play?: boolean; pause?: boolean } = {};
   if (Math.abs(player.positionSec - target) > DRIFT_LIMIT_SEC) out.seekTo = target;
-  if (state.playing && player.paused && !atEnd) out.play = true;
-  if (!state.playing && !player.paused) out.pause = true;
+  if (playing && player.paused && !atEnd) out.play = true;
+  if (!playing && !player.paused) out.pause = true;
   return out;
 }

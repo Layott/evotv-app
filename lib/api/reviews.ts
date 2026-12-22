@@ -1,3 +1,4 @@
+import { solveBotCheck } from "@/lib/bot-check";
 import { api, ApiError } from "./_client";
 
 /**
@@ -53,15 +54,6 @@ interface Envelope<T> {
   data: T;
 }
 
-/**
- * The `x-bot-check` value for a new review (R68). The one place this app gets
- * it: point it at the solver in `lib/bot-check.ts` once that lands. Until then
- * no header is sent and the server answers BOT_CHECK_REQUIRED.
- */
-async function getBotCheckHeader(): Promise<string | null> {
-  return null;
-}
-
 export async function listReviews(
   targetType: ReviewTargetType,
   targetId: string,
@@ -79,11 +71,12 @@ export async function createReview(input: {
   rating: number;
   body: string;
 }): Promise<Review> {
-  const botCheck = await getBotCheckHeader();
+  // Proof of work (R68): a new review is the one write here that needs it.
+  const botCheck = await solveBotCheck();
   const res = await api<Envelope<Review>>("/api/reviews", {
     method: "POST",
     body: input,
-    headers: botCheck ? { "x-bot-check": botCheck } : undefined,
+    headers: { "x-bot-check": botCheck },
   });
   return res.data;
 }

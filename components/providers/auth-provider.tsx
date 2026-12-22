@@ -7,6 +7,7 @@ import { api, ApiError, setToken } from "@/lib/api/_client";
 import { getMyMemberships, type PublisherMembership } from "@/lib/api/partner";
 import { getMyProfile, markOnboarded } from "@/lib/api/me";
 import { persist } from "@/lib/storage/persist";
+import { solveBotCheck } from "@/lib/bot-check";
 
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3060";
@@ -200,6 +201,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const res = await api<SignInResponse>("/api/auth/sign-up/email", {
       method: "POST",
       body: input,
+      // Sign-up is refused without a solved bot check (R68).
+      headers: { "x-bot-check": await solveBotCheck() },
     });
     await setToken(res.token);
     setUser(toProfile(res.user));

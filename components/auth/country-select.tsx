@@ -43,8 +43,8 @@ export function CountrySelect({
       <SelectTrigger
         className={
           invalid
-            ? "h-11 w-full border border-red-500 bg-card text-foreground"
-            : "h-11 w-full border border-border bg-card text-foreground"
+            ? "h-11 w-full border-0 bg-card text-foreground"
+            : "h-11 w-full border-0 bg-card text-foreground"
         }
       >
         <SelectValue placeholder="Select country" />

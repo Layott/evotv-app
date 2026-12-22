@@ -76,7 +76,8 @@ function applyChange(cache: Cache, change: Change): Cache {
             };
       return {
         ...page,
-        viewer: { ...page.viewer, mine },
+        // With the review gone the form is theirs again, not a refusal.
+        viewer: { ...page.viewer, mine, canReview: change.kind === "delete" },
         items:
           change.kind === "delete"
             ? page.items.filter((r) => r.id !== change.id)
@@ -256,15 +257,18 @@ function ReviewRow({
   );
 }
 
-export function ReviewsSection({
-  targetType,
-  targetId,
-  title = "Reviews",
-}: {
+type SectionProps = {
   targetType: ReviewTargetType;
   targetId: string;
   title?: string;
-}) {
+};
+
+/** Keyed by the thing, so a draft typed for one never carries to the next. */
+export function ReviewsSection(props: SectionProps) {
+  return <ReviewsBlock key={`${props.targetType}:${props.targetId}`} {...props} />;
+}
+
+function ReviewsBlock({ targetType, targetId, title = "Reviews" }: SectionProps) {
   const router = useRouter();
   const qc = useQueryClient();
   const { isAuthenticated } = useAuth();
@@ -422,8 +426,11 @@ export function ReviewsSection({
                 <Text className="text-xs text-muted-foreground">
                   A moderator has hidden this review, so it cannot be changed.
                 </Text>
-              ) : mine.id === PENDING_ID ? (
-                <Text className="text-xs text-muted-foreground">Posting</Text>
+              ) : change.isPending ? (
+                // One write at a time, so a rollback never restores a stale one.
+                <Text className="text-xs text-muted-foreground">
+                  {mine.id === PENDING_ID ? "Posting" : "Saving"}
+                </Text>
               ) : confirming ? (
                 <View className="flex-row items-center gap-5">
                   <Text className="flex-1 text-sm text-muted-foreground">

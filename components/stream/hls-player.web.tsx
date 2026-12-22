@@ -69,7 +69,8 @@ export function HlsPlayer({
       if (
         !seekedRef.current &&
         typeof startAtSec === "number" &&
-        startAtSec > 0
+        // 0 is a real place to start: live rewind opens a broadcast at its very beginning.
+        startAtSec >= 0
       ) {
         seekedRef.current = true;
         try {
@@ -86,13 +87,21 @@ export function HlsPlayer({
       onError?.(event);
     };
 
+    /*
+     * hls.js first, native second (22 December 2026), the order the website's player settled on in August.
+     * Desktop Chrome answers "maybe" to canPlayType for HLS and then cannot play it: the element sat at
+     * readyState 0 with MEDIA_ERR_SRC_NOT_SUPPORTED and the app on the web said "Stream unavailable" for every
+     * live channel. Where Media Source Extensions exist, hls.js is the reliable path; native is for Safari and
+     * iOS, which genuinely play HLS themselves and cannot run hls.js.
+     */
     const nativeHlsSupported =
       video.canPlayType("application/vnd.apple.mpegurl") !== "" ||
       video.canPlayType("application/x-mpegURL") !== "";
+    const useHlsJs = Hls.isSupported();
 
-    if (nativeHlsSupported) {
+    if (!useHlsJs && nativeHlsSupported) {
       video.src = src;
-    } else if (Hls.isSupported()) {
+    } else if (useHlsJs) {
       /*
        * Matched to the web app's `video-player.tsx`, which was tuned against
        * the real broadcast on 11 August. The two players point at the same
@@ -113,10 +122,17 @@ export function HlsPlayer({
        * the player drags the viewer forward out of a seek they asked for and
        * evicts the DVR window it is offering them.
        */
+      // Where to open (live rewind, a saved position): hls.js's own start position, so it never loads the live
+      // edge first and moves there after a manual seek, which is what an EVENT recording did.
+      const startPosition = typeof startAtSec === "number" && startAtSec >= 0 ? startAtSec : -1;
+      if (startPosition >= 0) seekedRef.current = true;
       hls = new Hls({
         enableWorker: true,
+        startPosition,
         liveSyncDurationCount: 6,
-        liveMaxLatencyDurationCount: 200,
+        // A recording opened for rewind is an EVENT playlist, which hls.js treats as live; off live it must never
+        // drag the viewer forward, however long the broadcast has run.
+        liveMaxLatencyDurationCount: isLive ? 200 : Number.MAX_SAFE_INTEGER,
         maxBufferLength: 60,
         maxMaxBufferLength: 120,
         backBufferLength: 300,

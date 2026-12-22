@@ -99,7 +99,8 @@ export function HlsPlayer({
         if (
           !seekedRef.current &&
           typeof startAtSec === "number" &&
-          startAtSec > 0
+          // 0 is a real place to start: live rewind opens a broadcast at its very beginning.
+          startAtSec >= 0
         ) {
           seekedRef.current = true;
           try {

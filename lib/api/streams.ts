@@ -1,4 +1,4 @@
-import type { MaturityRating, Stream } from "@/lib/types";
+import type { MaturityRating, Stream, Vod } from "@/lib/types";
 import { api, ApiError } from "./_client";
 
 export interface ListStreamsOpts {
@@ -28,6 +28,33 @@ export async function getStreamById(id: string): Promise<Stream | null> {
     if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
+}
+
+/**
+ * Whether a live broadcast can be rewound, and where its recording plays from (22 December 2026). The website
+ * asks the same endpoint, so the two always offer rewind on the same broadcasts. `available: false` for the 24/7
+ * channel, a channel with replays off, or a signed-out viewer (`requiresAuth`).
+ */
+export interface StreamDvr {
+  available: boolean;
+  requiresAuth?: boolean;
+  url?: string;
+  startedAt?: string;
+  durationSec?: number;
+}
+
+export async function getStreamDvr(id: string): Promise<StreamDvr> {
+  try {
+    return await api<StreamDvr>(`/api/streams/${encodeURIComponent(id)}/dvr`);
+  } catch {
+    // Rewind is an extra; a failed ask leaves the live feed exactly as it was.
+    return { available: false };
+  }
+}
+
+/** A channel's past broadcasts and the videos filed under it, newest first. Same endpoint as the website. */
+export async function getChannelVideos(id: string): Promise<{ replays: Vod[]; uploads: Vod[] }> {
+  return api<{ replays: Vod[]; uploads: Vod[] }>(`/api/streams/${encodeURIComponent(id)}/videos`);
 }
 
 /**

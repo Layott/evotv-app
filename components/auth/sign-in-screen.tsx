@@ -59,7 +59,9 @@ const createSchema = z
       .refine((c) => AFRICAN_COUNTRIES.some((a) => a.code === c), {
         message: "Select a country",
       }),
-    acceptTerms: z.literal(true, { message: "You must accept the terms" }),
+    acceptTerms: z.literal(true, {
+      errorMap: () => ({ message: authErrorSentence(new Error("TERMS_REQUIRED")) }),
+    }),
   })
   .refine((d) => d.password === d.confirmPassword, {
     path: ["confirmPassword"],

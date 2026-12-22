@@ -10,6 +10,7 @@ const SENTENCES: Record<string, string> = {
   BOT_CHECK_FAILED: BOT,
   RATE_LIMITED: "Too many tries. Wait a minute, then try again.",
   VALIDATION_FAILED: "Check what you typed and try again.",
+  TERMS_REQUIRED: "Accept the Terms and Privacy Policy to create an account.",
   INVALID_EMAIL: "Enter a valid email address.",
   INVALID_EMAIL_OR_PASSWORD: "That email and password do not match.",
   INVALID_PASSWORD: "That email and password do not match.",

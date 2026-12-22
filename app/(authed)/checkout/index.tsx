@@ -234,6 +234,8 @@ export default function CheckoutScreen() {
             toast.error("Sign in again to upgrade");
           } else if (body?.code === "ALREADY_RENEWING") {
             toast.error("Premium already renews automatically. See Billing.");
+          } else if (body?.code === "RENEWAL_STOP_FAILED") {
+            toast.error("We could not reach Paystack. Nothing was charged.");
           } else if (body?.code === "PAYMENT_UNAVAILABLE") {
             toast.error("We could not reach Paystack. Nothing was charged.");
           } else if (err.status === 422) {

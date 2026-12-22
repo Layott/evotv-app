@@ -59,14 +59,6 @@ export async function getActiveSubscription(
   return res.subscription;
 }
 
-/** POST /api/subscriptions/card-link - Paystack's page for changing the card. */
-export async function getCardUpdateLink(): Promise<string> {
-  const res = await api<{ data: { url: string } }>("/api/subscriptions/card-link", {
-    method: "POST",
-  });
-  return res.data.url;
-}
-
 /** POST /api/subscriptions/cancel - auth required. Also turns off automatic renewal. */
 export function cancelSubscription(_userId?: string): Promise<{ ok: true }> {
   return api<{ ok: true }>("/api/subscriptions/cancel", { method: "POST" });

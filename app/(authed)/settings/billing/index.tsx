@@ -20,12 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/components/providers";
-import {
-  cancelSubscription,
-  getActiveSubscription,
-  getCardUpdateLink,
-} from "@/lib/api";
-import * as WebBrowser from "expo-web-browser";
+import { cancelSubscription, getActiveSubscription } from "@/lib/api";
 import { formatNgn } from "@/components/profile/ngn";
 import type { Subscription } from "@/lib/types";
 
@@ -34,6 +29,9 @@ const PROVIDER_LABELS: Record<Subscription["provider"], string> = {
   stripe: "Stripe",
   mock: "Test provider",
 };
+
+/** The server's rule, in its words. */
+const FAILED_CHARGE = "If a monthly charge fails, you keep Premium for 3 days, then it ends.";
 
 export default function BillingScreen() {
   const palette = useTokens();
@@ -62,7 +60,11 @@ export default function BillingScreen() {
     try {
       await cancelSubscription();
       // The paid days stay, so the plan stays on screen.
-      setSub((s) => (s ? { ...s, status: "canceled", autoRenew: false } : s));
+      setSub((s) =>
+        s
+          ? { ...s, status: s.status === "past_due" ? "past_due" : "canceled", autoRenew: false }
+          : s,
+      );
       toast.success("Done. Premium runs to the end of the period you paid for.");
     } catch (err) {
       toast.error("Nothing was changed", {
@@ -70,14 +72,6 @@ export default function BillingScreen() {
       });
     } finally {
       setCancelling(false);
-    }
-  };
-
-  const updateCard = async () => {
-    try {
-      await WebBrowser.openBrowserAsync(await getCardUpdateLink());
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Try again in a moment.");
     }
   };
 
@@ -144,7 +138,7 @@ export default function BillingScreen() {
                     </Text>
                     <Text className="text-xs text-muted-foreground">
                       {sub.status === "past_due"
-                        ? "Your last payment was declined. Update your card, or turn off automatic renewal."
+                        ? `Your last payment was declined. ${FAILED_CHARGE} Pay again with another card to carry on.`
                         : sub.autoRenew
                           ? `Renews automatically. Your card is charged ${formatNgn(sub.priceNgn)} on ${day(sub.nextChargeAt ?? sub.currentPeriodEnd)}.`
                           : `Ends ${day(sub.currentPeriodEnd)}. Nothing is charged automatically.`}
@@ -164,12 +158,7 @@ export default function BillingScreen() {
                   >
                     {sub ? "See Premium" : "Upgrade"}
                   </Button>
-                  {sub?.autoRenew && sub.status === "past_due" ? (
-                    <Button className="h-11 bg-secondary" textClassName="text-foreground" onPress={() => void updateCard()}>
-                      Update card
-                    </Button>
-                  ) : null}
-                  {sub && sub.status !== "canceled" ? (
+                  {sub && sub.status !== "canceled" && (sub.autoRenew || sub.status === "active") ? (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button
@@ -191,7 +180,9 @@ export default function BillingScreen() {
                           </AlertDialogTitle>
                           <AlertDialogDescription>
                             {sub.autoRenew ? "Your card is not charged again. " : ""}
-                            Premium stays until {day(sub.currentPeriodEnd)}.
+                            {sub.status === "past_due"
+                              ? FAILED_CHARGE
+                              : `Premium stays until ${day(sub.currentPeriodEnd)}.`}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
